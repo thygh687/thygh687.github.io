@@ -191,3 +191,28 @@ footer.site a { color: #888; }
 .course-tabs a:hover { text-decoration: none; background: #e2e8f0; color: #111; }
 .course-tabs a.active { background: #2563eb; color: #fff; box-shadow: 0 2px 8px rgba(37, 99, 235, .35); }
 .course-tabs a.active:hover { background: #1d4ed8; color: #fff; }
+
+/* 课程页左侧分类栏：只在宽屏显示，窄屏隐藏（窄屏用顶部两个分类切换） */
+.wrap-wide.course-layout { max-width: 1180px; }
+.course-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; }
+.course-layout > section { grid-column: 2; min-width: 0; }
+.sidebar {
+  grid-column: 1; grid-row: 1 / span 100; align-self: start;
+  position: sticky; top: 20px;
+  background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px;
+  font-size: 15px; line-height: 1.6;
+}
+.sidebar h3 { font-size: 14px; color: #888; margin: 12px 0 6px; font-weight: 600; }
+.sidebar h3:first-child { margin-top: 0; }
+.sidebar ul { list-style: none; }
+.sidebar li { margin: 2px 0; }
+.sidebar a { color: #444; display: block; padding: 3px 8px; border-radius: 6px; }
+.sidebar a:hover { text-decoration: none; background: #eef2ff; color: #1a73e8; }
+.sidebar a.active { color: #1a73e8; font-weight: 700; background: #e8f0fe; }
+.sidebar .side-cat { display: block; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 16px; }
+.sidebar .side-cat.active { background: #2563eb; color: #fff; }
+.sidebar .side-cat.active:hover { background: #1d4ed8; color: #fff; }
+@media (max-width: 1000px) {
+  .course-layout { display: block; }
+  .sidebar { display: none; }
+}
