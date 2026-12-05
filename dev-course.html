@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习开发 · 课程目录 · 网络安全手记</title>
+<meta name="description" content="学习开发：软件开发通用基础课，5 个模块 19 课，从零开始，目标是能清楚地给 AI 提需求并验收。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap-wide">
+    <header class="site">
+      <div class="name"><a href="index.html">网络安全手记</a></div>
+      <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+      <nav>
+        <a href="index.html">首页</a>
+        <a href="course.html">课程</a>
+        <a href="about.html">关于</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <div class="wrap-wide">
+      <section class="section">
+        <h1 style="font-size: 28px; margin-bottom: 8px;">学习开发：软件开发通用基础课</h1>
+        <p style="color: #666; margin-bottom: 8px;">这门课是为“想用 AI 开发软件、插件、网站，但连基础都还不会”的人准备的。学完之后，你不需要自己从零手写一个大软件，但你要能做到三件事：把想要的东西说清楚、把 AI 做出来的东西判断对不对、把出问题的地方讲明白。AI 是替你把想清楚的东西做出来，不是替你想清楚。</p>
+        <p style="color: #666;">全套 5 个模块、19 课，按通用基础的顺序排：先弄明白软件是怎么运行的，再学数据和逻辑、界面和交互、数据存储和网络，最后学开发流程和怎么跟 AI 协作。每课讲透一个知识点，不精简、不跳步。每课都有文字讲解、一个图、一段老师经验、动手做的步骤和避坑提示。动手都在自己的电脑和自己造的测试数据上做，不动生产数据，也不在真实网站上练手。</p>
+        <p style="color: #666; margin-top: 8px;">另一门课是<a href="course.html">网络安全课：从小白到网络安全工程师（10 个模块 226 章 + 预备课 22 课）→</a>，两门课分开，各学各的。</p>
+      </section>
+
+      <section class="section" id="teacher">
+        <h2 class="section-title">老师的话 <span>先学通用基础，再分方向</span></h2>
+        <p style="color: #666; margin-bottom: 8px;">学开发最容易走的弯路，是还没弄明白软件是怎么回事，就直接去学某一门语言、某一个框架的语法。语法会忘，概念不会忘：变量、判断、循环、函数、接口、数据库，这些概念在哪种语言、哪种软件里都一样。所以这门课先讲通用基础，不绑定某一种软件类型。通用基础打牢了，再去学网站、桌面软件、插件，学的都是“把已经懂的东西换一种写法”，速度会快很多。</p>
+        <p style="color: #666;">这门课的例子用 JavaScript 为主，因为随手笔记、书签管理器、私人存储网站这些项目都是这个体系：网站、桌面软件、插件，一套东西能通三种。你不用先学会写代码，先学会看懂、改动、判断，这三样够用了，写代码的手感是在一次次改动里长出来的。</p>
+      </section>
+
+      <section class="section" id="levels">
+        <h2 class="section-title">学习目标与等级 <span>学到哪一步，算哪一级</span></h2>
+        <p style="color: #666; margin-bottom: 16px;">每学完一部分，就升一级。每一级都写清楚了学完什么、会什么、怎么自测，走到哪心里有数。</p>
+        <h3>第 1 级 · 知道软件是怎么回事</h3>
+        <p><strong>学完：</strong>模块一（第 1–3 课）。<br><strong>会什么：</strong>讲清楚软件是什么、程序和进程的区别、文件和路径是怎么回事、软件跑起来之后在干什么。<br><strong>自测：</strong>打开任务管理器，指着一行进程说出它占了多少内存、为什么关掉窗口不等于退出软件。</p>
+        <h3>第 2 级 · 看得懂代码在干什么</h3>
+        <p><strong>学完：</strong>模块二（第 4–8 课）。<br><strong>会什么：</strong>看懂变量、数据类型、判断、循环、函数和对象；能读懂一段短的 JavaScript 代码在干什么。<br><strong>自测：</strong>不看笔记讲出“等号是装进去不是等于”是什么意思；给一段代码加一行判断，让它在密码太短时提示。</p>
+        <h3>第 3 级 · 知道界面和程序是怎么拼起来的</h3>
+        <p><strong>学完：</strong>模块三（第 9–11 课）。<br><strong>会什么：</strong>讲清楚窗口、按钮、事件是怎么触发逻辑的；HTML、CSS、JavaScript 各管什么；Electron 是怎么把网页包成桌面软件的。<br><strong>自测：</strong>画出随手笔记“点悬浮球、弹出小窗口、点保存”这条线上的三个环节各是谁在干活。</p>
+        <h3>第 4 级 · 知道数据和网络是怎么回事</h3>
+        <p><strong>学完：</strong>模块四（第 12–15 课）。<br><strong>会什么：</strong>讲清楚数据存在哪里、JSON 长什么样、API 是怎么问答的、登录和权限管的是什么、浏览器插件由哪几块组成。<br><strong>自测：</strong>写出一条笔记记录的 JSON；讲出 FormWatcher 是怎么“问”到新提交的。</p>
+        <h3>第 5 级 · 能清楚地给 AI 提需求并验收</h3>
+        <p><strong>学完：</strong>模块五（第 16–19 课）。<br><strong>会什么：</strong>把一个想法拆成一页清单；按模板给 AI 写提示词；自己先测一遍，带着报错、日志和截图回去改；知道打包、版本、更新和回退是怎么回事。<br><strong>自测：</strong>不看模板，独立写出一份“记笔记软件”的需求，包含目标、功能清单、约束、数据怎么存、验收标准。</p>
+        <p style="color: #666; margin-top: 16px;">再往上是分方向：网站、桌面软件、浏览器插件，各往深处走。通用基础课只送到门口，门口之后选一条路走下去。</p>
+      </section>
+
+      <section class="section" id="pitfalls">
+        <h2 class="section-title">新手最容易走的弯路 <span>先知道，别踩</span></h2>
+        <p style="color: #666; margin-bottom: 12px;">这些都是初学者最常踩的坑，提前知道能省很多时间：</p>
+        <ol>
+          <li>只看不动手 —— 看懂不等于会了，每课的“动手做”必须自己做一遍。</li>
+          <li>一句话丢给 AI 就等结果 —— AI 猜错了你也不知道错在哪，需求要先在自己脑子里想清楚，再写给 AI。</li>
+          <li>一次让 AI 做太多 —— 一次只做一个功能，做完测一下，行了再做下一个。</li>
+          <li>只说“不行” —— 报错要原样发，截图要截到关键处，期望是什么、实际是什么要讲清楚。</li>
+          <li>在真实数据、真实网站上练手 —— 所有练习都在自己的电脑和自己造的测试数据上做。</li>
+          <li>贪多 —— 一次只学一课，学完再往下走；同时开好几门课，最后哪门都没学完。</li>
+        </ol>
+      </section>
+
+      <section class="course-stage" id="dev-m1">
+        <h2>模块一：软件是怎么运行的 <span>3 课 · 已上线</span></h2>
+        <p>软件最底层的样子：它是什么、存在哪、跑起来之后在干什么。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/dev-01-software-runs.html">第 1 课：软件到底是什么，怎么运行的</a><span>指令加数据，硬盘、内存、CPU 是怎么配合的</span></li>
+          <li><a href="posts/dev-02-files-paths.html">第 2 课：文件、文件夹和路径：AI 最常让你找错的地方</a><span>绝对路径与相对路径，当前工作目录是怎么回事</span></li>
+          <li><a href="posts/dev-03-process-thread-memory.html">第 3 课：程序、进程、线程与内存：软件跑起来之后在干什么</a><span>程序、进程、线程的区别，内存越占越多是怎么回事</span></li>
+        </ol>
+        <p>模块一学完，先停一下：<a href="posts/dev-summary-m1.html">模块一小结：软件跑起来的全过程 →</a></p>
+      </section>
+
+      <section class="course-stage" id="dev-m2">
+        <h2>模块二：数据和逻辑 <span>5 课 · 已上线</span></h2>
+        <p>所有编程语言的共同底座：数据放哪、怎么选路、怎么重复、怎么打包。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/dev-04-variables.html">第 4 课：变量：贴了标签的盒子</a><span>变量名、赋值是“装进去”，名字起得好才好读</span></li>
+          <li><a href="posts/dev-05-data-types.html">第 5 课：数据类型：数字、文字、真假、列表、字典</a><span>类型错了会出什么问题，JSON 长什么样</span></li>
+          <li><a href="posts/dev-06-conditionals.html">第 6 课：条件判断：程序的岔路口</a><span>if/else，多个条件怎么组合</span></li>
+          <li><a href="posts/dev-07-loops.html">第 7 课：循环：让电脑替你重复</a><span>for/while，什么时候停，死循环怎么来的</span></li>
+          <li><a href="posts/dev-08-functions-objects.html">第 8 课：函数与对象：把步骤打包，把东西装起来</a><span>函数是打包好的步骤，对象是装在一起的数据</span></li>
+        </ol>
+        <p>模块二学完，先停一下：<a href="posts/dev-summary-m2.html">模块二小结：数据和逻辑的五块拼图 →</a></p>
+      </section>
+
+      <section class="course-stage" id="dev-m3">
+        <h2>模块三：界面和交互 <span>3 课 · 已上线</span></h2>
+        <p>用户看得见、点得到的那一层，是怎么和后面的逻辑接起来的。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/dev-09-ui-components-events.html">第 9 课：界面是怎么构成的：窗口、按钮、输入框、事件</a><span>控件、布局、点击和输入是怎么触发逻辑的</span></li>
+          <li><a href="posts/dev-10-web-html-css-js.html">第 10 课：网页三件套：HTML、CSS、JavaScript</a><span>结构、样子、动作，三者怎么分工</span></li>
+          <li><a href="posts/dev-11-electron-desktop.html">第 11 课：桌面软件是怎么包出来的：Electron 主进程与界面进程</a><span>把网页包成 exe，主进程和界面进程各管什么</span></li>
+        </ol>
+        <p>模块三学完，先停一下：<a href="posts/dev-summary-m3.html">模块三小结：从一张脸，到一个能用的软件 →</a></p>
+      </section>
+
+      <section class="course-stage" id="dev-m4">
+        <h2>模块四：数据存储和网络 <span>4 课 · 已上线</span></h2>
+        <p>软件怎么记住东西、怎么和外界说话、底线的安全是怎么守的。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/dev-12-data-storage.html">第 12 课：数据存在哪里：文件、JSON、数据库</a><span>三种存法怎么选，选错了会怎样</span></li>
+          <li><a href="posts/dev-13-network-api.html">第 13 课：网络请求与 API：软件怎么和外界说话</a><span>请求与响应，API 是别人开好的接口</span></li>
+          <li><a href="posts/dev-14-login-permissions-encryption.html">第 14 课：登录、权限与加密：软件的安全底线</a><span>登录是认人，权限是认事，密码不要明文存</span></li>
+          <li><a href="posts/dev-15-browser-extension.html">第 15 课：浏览器插件是怎么构成的：manifest、弹窗、后台脚本</a><span>插件由哪几块组成，能碰到什么、碰不到什么</span></li>
+        </ol>
+        <p>模块四学完，先停一下：<a href="posts/dev-summary-m4.html">模块四小结：数据、网络与安全底线 →</a></p>
+      </section>
+
+      <section class="course-stage" id="dev-m5">
+        <h2>模块五：开发流程和 AI 协作 <span>4 课 · 已上线</span></h2>
+        <p>从一个想法到一个能用的软件，再到能长期维护：需求、提示词、测试、发布。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/dev-16-break-down-requirements.html">第 16 课：需求怎么拆：从一个想法到一页清单</a><span>用户是谁、解决什么、功能清单、不要什么、验收标准</span></li>
+          <li><a href="posts/dev-17-ai-prompts.html">第 17 课：怎么给 AI 提需求：提示词模板与验收标准</a><span>可直接复制的提示词模板，差例子与好例子对照</span></li>
+          <li><a href="posts/dev-18-testing-debugging.html">第 18 课：怎么测试和改 bug：报错、日志、截图怎么发才有用</a><span>期望是什么、实际是什么、怎么复现</span></li>
+          <li><a href="posts/dev-19-release-maintain.html">第 19 课：怎么发布和维护：打包、版本、更新、回退</a><span>版本号的规矩，出了问题怎么回到上一版</span></li>
+        </ol>
+        <p>模块五学完，先停一下：<a href="posts/dev-summary-m5.html">模块五小结：从一个想法到一个能用的软件 →</a></p>
+      </section>
+    </div>
+  </main>
+
+  <div class="wrap-wide">
+    <footer class="site">
+      <a href="index.html">首页</a> · <a href="course.html">课程</a> · <a href="about.html">关于</a><br>
+      网络安全手记 · 2026 · 本站由 GitHub Pages 托管
+    </footer>
+  </div>
+</body>
+</html>
