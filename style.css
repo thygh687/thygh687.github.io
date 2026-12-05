@@ -183,10 +183,11 @@ footer.site a { color: #888; }
 .lesson-nav a { font-size: 15px; }
 
 /* 课程分类切换：网络安全 / 学习开发 */
-.course-tabs { display: flex; gap: 10px; margin: 18px 0 6px; flex-wrap: wrap; }
+.course-tabs { display: inline-flex; gap: 6px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 999px; padding: 5px; margin: 20px 0 16px; flex-wrap: wrap; }
 .course-tabs a {
-  display: inline-block; padding: 8px 22px; border: 1px solid #2563eb; border-radius: 20px;
-  color: #2563eb; font-size: 16px; font-weight: 600; background: #fff;
+  display: inline-block; padding: 10px 30px; border: none; border-radius: 999px;
+  color: #334155; font-size: 17px; font-weight: 700; background: transparent; line-height: 1.4;
 }
-.course-tabs a:hover { text-decoration: none; background: #eff6ff; }
-.course-tabs a.active { background: #2563eb; color: #fff; }
+.course-tabs a:hover { text-decoration: none; background: #e2e8f0; color: #111; }
+.course-tabs a.active { background: #2563eb; color: #fff; box-shadow: 0 2px 8px rgba(37, 99, 235, .35); }
+.course-tabs a.active:hover { background: #1d4ed8; color: #fff; }
