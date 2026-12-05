@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习开发 第 8 课：函数与对象：把步骤打包，把东西装起来 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a><a href="../dev-course.html" class="active">学习开发</a></div>
+    <article>
+      <h1>学习开发 第 8 课：函数与对象：把步骤打包，把东西装起来</h1>
+      <div class="meta"><span class="tag">通用基础</span>2026-12-05 · 模块二</div>
+      <p><a href="dev-07-loops.html">上一课</a>我们讲了循环：让计算机替你重复。但程序写长了会冒出一个新问题：同一组步骤要在好几个地方用。“保存一条记录”这个步骤，写笔记时要用一次，导入旧数据时又要用一次；“检查密码强度”注册时用一次，改密码时又用一次。难道每次都把十几行代码抄一遍？抄一遍不难，难的是以后要改：规则变了，抄过的地方要一处一处改，漏掉一处就是一个 bug。这一课讲两个打包工具：函数是把“步骤”打包，对象是把“相关的数据和操作”装在一起。它们是模块二的收官内容，也是从“会写几行代码”到“会组织一个程序”的分界线。</p>
+      <p>先说清楚这一课的两个主角分别是什么。函数：把一组步骤打包，起个名字，以后想用就喊它的名字，顺便把需要的数据递进去，完事它把结果还给你。对象：把相关的数据（属性）和操作这些数据的步骤（方法）装进一个盒子里，对外只留一个名字。函数解决的是“步骤到处重复”的问题，对象解决的是“数据和操作散得到处都是”的问题。这一课的例子就用你最熟悉的随手笔记：把“保存一条记录”打包成函数，再把整个笔记本做成一个对象。</p>
+      <h2>函数：把步骤打包，起个名字</h2>
+      <p>生活里你每天都在用“函数”。去面馆点一碗牛肉面，你不用告诉厨师“先烧水、再下面、煮三分钟、捞出来、加汤、放牛肉”——你只说“牛肉面一碗”，厨师就知道整套步骤。你喊的名字就是函数名，“牛肉面”是你要的东西。编程里的函数也一样：写一次步骤，起个名字，以后想用就喊它的名字。</p>
+      <p>函数有三个部分：名字、参数、返回值。名字就是你喊它的那一声，比如 <code>saveNote</code>（保存一条笔记）。参数是“递进去的数据”：保存笔记需要内容、分类、时间，这些就是参数，调用的时候把值递进去。返回值是“完事还给你的结果”：保存成功了，函数可以返回 <code>true</code> 或者返回保存好的那条记录；保存失败了（比如内容是空的），返回 <code>false</code>，调用的地方就知道“这次没存上”。</p>
+      <pre><code>// 定义一个函数：把"保存一条记录"的步骤打包起来
+function saveNote(content, category) {
+  if (content === "") {
+    return false; // 内容是空的，存不了，返回 false
+  }
+  let note = {
+    content: content,
+    category: category,
+    time: new Date().toLocaleString(),
+    done: false
+  };
+  console.log("已保存：" + note.content);
+  return note; // 把保存好的记录还回去
+}
+
+// 调用它：喊名字，递进参数
+let first = saveNote("修电脑", "工作");
+let second = saveNote("", "工作"); // 内容为空，返回 false
+console.log(second); // false</code></pre>
+      <p>注意这个例子里的几个要点。第一，<code>return</code> 有两个作用：把结果还回去，同时立刻结束函数——<code>return false</code> 那一行之后的代码，内容为空时是不会执行的。这就是第 6 课提到的“提前返回”：先把不通过的情况处理掉，后面的代码就不用再套一层判断，读起来是平的而不是楼梯状的。第二，函数里的变量（比如 <code>note</code>）只活在函数里面，函数跑完就消失了，外面是看不到它的。这叫作用域：函数是一个独立的小房间，里面的东西不会漏到外面来，也不会跟外面的同名变量打架。这个特性是好事：每个函数只管自己的事，互不干扰。</p>
+      <p>第三，参数和返回值让函数变得“通用”：同一个 <code>saveNote</code>，递进“修电脑”就存一条修电脑的记录，递进“买牛奶”就存一条买牛奶的记录。写函数的时候要想清楚“哪些东西是每次调用都不一样的”——那些就是参数；“哪些东西是固定的步骤”——那些写死在函数体里。参数想得越准，函数越好用；参数想偏了，函数要么太死（什么都写死了，换个场景就用不了），要么太活（参数十几个，调用一次要递十几个值，还不如不打包）。</p>
+      <h2>什么时候该打包成函数：第二次出现的时候</h2>
+      <p>新手最常问的问题是：“我怎么知道一段代码该不该打包成函数？”经验法则很简单：同一组步骤第二次出现的时候，就该打包了。第一次出现，先老老实实写出来；第二次发现“这段我刚才写过”，立刻停下来，把它抽成函数，两处都改成调用函数。为什么是第二次不是第一次？因为第一次你还不知道这组步骤会不会再出现、参数该怎么定；到了第二次，两个使用场景摆在一起，哪些是共同的、哪些是不同的，一眼就看得出来。</p>
+      <p>函数还有一个更重要的作用：把大问题拆成小问题。一个“保存并整理今天所有笔记”的大任务，可以拆成几个函数：一个负责校验内容合不合格，一个负责把记录存进列表，一个负责按分类数一数今天各写了几条。每个函数只做一件事，每个都好写、好测、好改。拆得好，程序就清晰；拆不好，程序就成了一团乱麻。怎么判断拆得好不好？一个简单的标准：函数的名字能不能一句话说清它是干什么的。如果名字要写成 <code>saveAndCheckAndCount</code> 才能说清，那它干的事太多了，该拆。</p>
+      <p>还有一个判断标准是长度：一个函数如果超过二三十行，就值得停下来想想是不是能拆成两三个小函数。当然这不是硬性规定，有些步骤天生就长；但“短函数”是一个值得追求的方向：函数越短，越容易一眼看懂、越容易测试、越不容易藏 bug。以后你给 AI 下指令也会用到这个思路：不是扔给 AI 一个“做个随手笔记”的大任务，而是拆成“先写保存一条记录的函数、再写按分类统计的函数”这样的小任务，AI 每次只做一件小事，出错的概率小得多。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="函数打包与调用示意图">
+          <defs>
+            <marker id="d8ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="20" y="30" width="150" height="60" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="95" y="56" text-anchor="middle" font-size="14" fill="#1a1a2e">调用处 1</text>
+          <text x="95" y="78" text-anchor="middle" font-size="13" fill="#1a1a2e">saveNote("修电脑")</text>
+          <rect x="20" y="130" width="150" height="60" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="95" y="156" text-anchor="middle" font-size="14" fill="#1a1a2e">调用处 2</text>
+          <text x="95" y="178" text-anchor="middle" font-size="13" fill="#1a1a2e">saveNote("买牛奶")</text>
+          <rect x="20" y="230" width="150" height="40" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="95" y="255" text-anchor="middle" font-size="14" fill="#1a1a2e">调用处 3：导入旧数据</text>
+          <line x1="170" y1="60" x2="330" y2="80" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d8ar)"/>
+          <line x1="170" y1="160" x2="330" y2="140" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d8ar)"/>
+          <line x1="170" y1="250" x2="330" y2="210" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d8ar)"/>
+          <rect x="330" y="40" width="210" height="200" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="435" y="68" text-anchor="middle" font-size="15" fill="#1a1a2e">函数 saveNote</text>
+          <text x="435" y="98" text-anchor="middle" font-size="13" fill="#1a1a2e">1. 内容是空的？返回 false</text>
+          <text x="435" y="124" text-anchor="middle" font-size="13" fill="#1a1a2e">2. 打包成一条记录对象</text>
+          <text x="435" y="150" text-anchor="middle" font-size="13" fill="#1a1a2e">3. 存进列表，打印"已保存"</text>
+          <text x="435" y="176" text-anchor="middle" font-size="13" fill="#1a1a2e">4. return 保存好的记录</text>
+          <text x="435" y="208" text-anchor="middle" font-size="13" fill="#666">步骤只写一次，处处能用</text>
+          <text x="280" y="275" text-anchor="middle" font-size="13" fill="#666">三处调用共用同一套步骤；规则变了只改函数里一处</text>
+        </svg>
+        <figcaption>图：函数是打包好的步骤——三处调用共用同一套逻辑，改规则只改一处</figcaption>
+      </figure>
+      <h2>对象：把相关的数据和操作装在一起</h2>
+      <p>第 5 课讲对象的时候，它只是一个“按名字取东西的盒子”：一条笔记记录就是一个对象，有内容、时间、分类几个字段。现在我们把对象再往前推一步：对象里不光能装数据，还能装操作这些数据的函数。装在对象里的函数有个专门的名字，叫方法（method）。数据加方法合起来，对象就从一个“死的记录”变成了一个“活的工具”。</p>
+      <p>拿随手笔记的“笔记本”当例子。一个笔记本有数据：名字、里面装着的所有记录（一个列表）；也有操作：加一条记录、数一数今天写了几条、挑出还没完成的。把数据和操作装进同一个对象：</p>
+      <pre><code>let notebook = {
+  name: "我的随手笔记",
+  notes: [], // 里面装着所有记录
+
+  // 方法：加一条记录
+  addNote: function (content, category) {
+    let note = { content: content, category: category, done: false };
+    this.notes.push(note);
+    return note;
+  },
+
+  // 方法：数一数有几条没完成
+  countUndone: function () {
+    let count = 0;
+    for (let note of this.notes) {
+      if (!note.done) {
+        count++;
+      }
+    }
+    return count;
+  }
+};
+
+notebook.addNote("修电脑", "工作");
+notebook.addNote("买牛奶", "生活");
+console.log(notebook.countUndone()); // 2</code></pre>
+      <p>这里出现了一个新词 <code>this</code>。在方法里面，<code>this</code> 指的就是这个对象自己：<code>this.notes</code> 就是 <code>notebook.notes</code>，<code>this</code> 让方法不用把对象名字写死——方法被放到哪个对象里，<code>this</code> 就是哪个对象。<code>this</code> 是 JavaScript 里最容易让人晕的概念之一，现阶段记住一条就够了：对象的方法里想用对象自己的数据，就写 <code>this.数据名</code>。更深的细节（比如把方法单独拎出来调用时 <code>this</code> 会变）以后遇到再说，先会用、不深究。</p>
+      <p>为什么要把数据和操作装在一起？因为它们本来就是一家人：操作的就是这份数据，数据也只有这些操作会动。散开放着的时候，任何地方的代码都能直接改 <code>notes</code> 列表，改错了都不知道是谁改的；装进对象之后，外面只能通过 <code>addNote</code>、<code>countUndone</code> 这样的方法来用，对象自己管着自己的数据。这就是“封装”这个词的通俗意思：把东西装起来，对外只留几个说得清的口子。书签管理器里的一条书签、一个分类，私人存储网站里的一个文件、一个用户，背后都是这样的对象：数据是它的，操作数据的办法也是它的。</p>
+      <h2>函数和对象怎么配合：从散落的步骤到工具箱</h2>
+      <p>学到这里，模块二的五课就连成一张网了。变量是盒子，类型是盒子里东西的种类，判断是岔路口，循环是重复，而函数和对象是把前面四样组织起来的办法。一个随手笔记程序可以这样组织：最底层是变量和类型（一条条记录是对象，存在列表里）；中间是判断和循环（检查内容空不空、逐条数没完成的有几条）；最上层是函数和对象（保存、统计、筛选这些步骤打包成函数，再装进笔记本对象里）。每一层只用下面一层的东西，层层往上，程序就从“一堆散落的步骤”变成了“一个有条理的工具箱”。</p>
+      <p>这种分层组织的思路，就是后面模块要讲的“模块化”和“界面”的前奏：模块三讲界面和事件，讲的是“用户点一下按钮，调用哪个函数”；后面的模块讲数据存在哪、怎么从网络上取，讲的是“函数里的数据从哪来、到哪去”。你现在不需要记住那些名词，只需要记住这个感觉：写程序不是把代码从上往下堆，而是一层一层搭积木，每块积木只做一件事，每块积木都有自己的名字。</p>
+      <p>最后说一句关于跟 AI 配合的话。模块二学完，你给 AI 写提示词的方式应该变了：以前只能说“帮我做个随手笔记”，现在可以说“写一个 saveNote 函数，参数是内容和分类，内容为空返回 false，否则返回一条带时间戳的记录对象；再写一个 notebook 对象，里面有个 notes 列表和 countUndone 方法”。提示词越具体、越贴近“函数、参数、返回值、对象、方法”这些概念，AI 给出的代码越接近你要的样子，出错也越容易定位。这就是这门课一开始说的目标：懂了基础，才能指挥 AI。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我见过两种写代码的新手：一种是什么都往一个大函数里塞，一个函数三四百行，里面判断套循环、循环套判断，改一个地方要通读全部；另一种是拆得太碎，一个函数只有两行代码，调用关系绕得像蜘蛛网，找一个功能要在十几个函数之间跳来跳去。两种都是走了极端。我的经验是：函数拆到“一句话能说清它是干什么的、十几二十行能写完”就停手，别再拆了；对象装到“这个东西的数据和操作都在这里了，外面不用再操心细节”就停手，别再装了。还有一条血泪教训：函数一旦写好、有人在用，就别悄悄改它的参数和返回值——调用它的地方全都得跟着改。我吃过一次亏：改了一个工具函数的返回值格式，忘了有三处老代码还在用旧格式，线上直接挂了一个下午。从那以后，改函数先搜一遍谁在用它，这个习惯送给你，能省掉很多个下午。</div>
+      <h2>动手做</h2>
+      <p>1. 在浏览器控制台里，把“保存一条记录”写成函数：参考本课的 <code>saveNote</code>，自己敲一遍（别复制，敲一遍记得更牢），然后调用三次，分别存“修电脑”“买牛奶”和一个空内容，看返回值有什么不同。<br>2. 给函数加一个参数：把 <code>saveNote</code> 改成三个参数（内容、分类、优先级），优先级默认是“普通”。调用时试试传两个参数和传三个参数，看看会发生什么——少传的参数在函数里是什么值？<br>3. 做一个迷你笔记本对象：照着本课的 <code>notebook</code> 写一个自己的版本，里面有 <code>notes</code> 列表、<code>addNote</code> 方法和 <code>countUndone</code> 方法。加三条记录，其中一条手动把 <code>done</code> 改成 <code>true</code>，再调用 <code>countUndone</code>，看数得对不对。<br>4. 拆分练习：回想第 7 课“逐条检查待办并数出没完成的有几条”那段代码，把“数没完成的有几条”抽成一个函数 <code>countUndone(notes)</code>，参数是一个记录列表，返回值是没完成的数量。调用它两次，传两个不同的列表，确认它对两个列表都管用——这就是“打包一次、处处能用”。</p>
+      <h2>避坑</h2>
+      <p>别把同一组步骤抄两遍：第二次出现就抽成函数，规则变了只改一处；别写“什么都干”的函数：名字一句话说不清它是干什么的，就说明它干得太多了，该拆；别忘了 return：函数里算出的结果不 return，调用的地方就拿不到，函数等于白算了；别在函数里直接改外面的变量：函数里的变量只活在函数里，靠参数递进去、靠返回值还出来，别偷偷改全局的东西；别滥用 this：现阶段只在对象的方法里用 <code>this.数据名</code>，把方法单独拎出来调用时 this 会变，别这么干；改一个已有函数的参数或返回值之前，先搜一遍谁在调用它，调用处要一起改。</p>
+      <p>函数与对象是模块二的最后一课。<a href="dev-summary-m2.html">模块二小结</a>会把这五课串起来：变量、类型、判断、循环、函数与对象是怎么一步步搭成“写程序”的完整本事的，以及学完之后你能做什么、下一步去哪。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>函数是把一组步骤打包、起个名字：参数是递进去的数据，返回值是完事还回来的结果；步骤只写一次，处处能用。</li>
+          <li>同一组步骤第二次出现就抽成函数；一个函数只做一件事，名字一句话能说清，十几二十行写完就好。</li>
+          <li><code>return</code> 既还回结果又立刻结束函数；函数里的变量只活在函数里面，靠参数进、靠返回值出。</li>
+          <li>对象不光能装数据，还能装操作数据的方法；<code>this</code> 在方法里指的就是对象自己，写 <code>this.数据名</code> 用自己的数据。</li>
+          <li>把数据和操作装在一起叫封装：对外只留几个说得清的口子，对象自己管自己的数据，改起来只改一处。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="dev-07-loops.html">← 上一课：第 7 课：循环</a>
+        <a href="../dev-course.html">课程目录</a>
+        <a href="dev-summary-m2.html">下一课：模块二小结 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

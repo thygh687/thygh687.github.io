@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习开发 第 4 课：变量：贴了标签的盒子 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a><a href="../dev-course.html" class="active">学习开发</a></div>
+    <article>
+      <h1>学习开发 第 4 课：变量：贴了标签的盒子</h1>
+      <div class="meta"><span class="tag">通用基础</span>2026-12-05 · 模块二</div>
+      <p><a href="dev-summary-m1.html">模块一小结</a>里我们把最底层的东西想通了：程序就是一步步的指令，计算机就是一个执行力极强、但不会猜你意思的新手。从这一课开始，模块二正式进入“写代码”的地盘——不再只讲“编程是怎么回事”，而是开始讲写程序时每天都要用的具体工具。第一件工具就是变量。别看它简单，它是后面所有内容的地基：第 5 课的数据类型讲的是“盒子里能装什么”，第 6 课的条件判断讲的是“看盒子里的值决定走哪条路”，第 7 课的循环讲的是“盒子里的数变着变着就停了”，第 8 课的函数讲的是“把操作盒子的步骤打包”。变量没想通，后面每一课都会磕磕绊绊；变量想通了，后面的课就是顺水推舟。</p>
+      <p>这一课的例子全部用 JavaScript 写。为什么选 JavaScript？因为你不用装任何软件就能试：打开浏览器，按 F12 打开控制台，把代码粘进去按回车，立刻就能看到结果。你以后要做的网站、插件，用的也都是它。现在先别管“浏览器控制台是什么”，动手做那一节会一步步带你打开它。</p>
+      <h2>变量是什么：先想盒子，再想名字</h2>
+      <p>程序要处理数据，数据总得有个地方放。变量就是给数据起个名字、放到一个“盒子”里，需要的时候按名字取出来。想象你的桌子上有几个盒子，每个盒子贴着标签：一个写着“用户名”，里面装着“yufei”；一个写着“登录次数”，里面装着数字 3；一个写着“今天写了几条笔记”，里面装着 5。程序里写 <code>let userName = "yufei";</code>，意思就是：拿一个盒子贴上 <code>userName</code> 的标签，把 <code>"yufei"</code> 放进去。以后任何地方写到 <code>userName</code>，计算机就去那个盒子里取东西。</p>
+      <p>注意这个比喻里的三个角色，缺一个都不行：标签是变量名，盒子是内存里的一块地方，盒子里的东西是值。初学者最容易犯的错，是只记住“名字”，忘了“值”——写代码的时候满脑子都是名字在飞，却不知道每个名字对应的盒子里现在装的是什么。养成一个习惯：每写一行代码，心里问一句“这个盒子里现在装的是什么？”这个习惯能帮你避开后面一半以上的 bug。</p>
+      <p>盒子里的东西可以换：登录次数从 3 变成 4，就是把盒子里的东西拿出来，换一个新的放进去。这就是“变量”这个名字的来历：它的值是可变的。标签一旦贴好，程序后面都认这个标签，盒子本身不会乱跑。拿随手笔记举例子：你今天写了 5 条记录，变量 <code>todayCount</code> 里装着 5；又写了一条，程序把 5 取出来加 1，再把 6 放回去——标签还是 <code>todayCount</code>，值从 5 变成了 6。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="变量是贴了标签的盒子">
+          <defs>
+            <marker id="d4ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="30" y="50" width="150" height="110" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <rect x="55" y="30" width="100" height="30" rx="6" fill="#fff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="105" y="51" text-anchor="middle" font-size="14" fill="#1a1a2e">userName</text>
+          <text x="105" y="115" text-anchor="middle" font-size="18" fill="#1a1a2e">yufei</text>
+          <rect x="205" y="50" width="150" height="110" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <rect x="230" y="30" width="100" height="30" rx="6" fill="#fff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="51" text-anchor="middle" font-size="14" fill="#1a1a2e">loginCount</text>
+          <text x="280" y="115" text-anchor="middle" font-size="18" fill="#1a1a2e">3</text>
+          <rect x="380" y="50" width="150" height="110" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <rect x="405" y="30" width="100" height="30" rx="6" fill="#fff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="455" y="51" text-anchor="middle" font-size="14" fill="#1a1a2e">todayCount</text>
+          <text x="455" y="115" text-anchor="middle" font-size="18" fill="#1a1a2e">5</text>
+          <line x1="280" y1="160" x2="280" y2="182" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d4ar)"/>
+          <text x="280" y="205" text-anchor="middle" font-size="13" fill="#666">标签是名字，盒子里是值；值可以换，标签不变</text>
+          <text x="280" y="228" text-anchor="middle" font-size="13" fill="#666">loginCount = 3 → 再登录一次 → loginCount = 4</text>
+        </svg>
+        <figcaption>图：变量就是贴了标签的盒子——名字不变，里面的值可以换</figcaption>
+      </figure>
+      <h2>赋值是“装进去”，不是“等于”</h2>
+      <p>这是本课最重要的一句话，值得单独成一节。数学里 <code>=</code> 的意思是“等于”，两边必须一样大；程序里 <code>=</code> 的意思是“把右边算出来的结果，装进左边的盒子”。这两件事完全不同，偏偏用了同一个符号，所以几乎每个初学者都会在这里晕一次。</p>
+      <p>看这行代码：<code>loginCount = loginCount + 1;</code>。在数学上这是错的——一个数不可能等于自己加一。在程序里它完全合法，而且极其常见。它的读法是分三步的：第一步，把 <code>loginCount</code> 盒子里的值取出来，假设是 3；第二步，算出 3 + 1 = 4；第三步，把 4 装回 <code>loginCount</code> 这个盒子，旧的 3 被顶掉了。整个过程里等号只出现一次，意思就是第三步那个“装进去”的动作。以后看到 <code>=</code>，心里默念“装进去”，就不会再晕。</p>
+      <p>再看一个容易混淆的例子：<code>let a = 5; let b = a;</code>。第二行不是“a 和 b 变成同一个盒子”，而是“把 a 盒子里的值 5 抄一份，装进 b 盒子”。之后 <code>a = 10;</code> 只会改 a 盒子，b 盒子里还是 5。两个盒子、两份值，各自独立。这个细节在数字、文字这类简单数据上成立；第 5 课讲到列表和对象时，你会发现“抄一份”这件事还有另一面——到时候再讲，先把简单的情况想扎实。</p>
+      <p>赋值还有一个方向性：右边是“算出一个值”，左边必须是“一个能装东西的盒子”。所以 <code>5 = loginCount;</code> 是错的——5 不是盒子，没地方装；而 <code>loginCount = 5;</code> 是对的。读代码的时候养成从右往左看的习惯：先看右边算出了什么，再看装进哪个盒子。</p>
+      <pre><code>// 把值装进盒子：= 是"装进去"，不是"等于"
+let loginCount = 3;        // 新盒子 loginCount，装进 3
+loginCount = loginCount + 1; // 取出 3，加 1，把 4 装回去
+console.log(loginCount);   // 输出 4
+
+let a = 5;
+let b = a;   // 把 a 的值抄一份装进 b
+a = 10;
+console.log(b); // 还是 5，b 不受影响</code></pre>
+      <h2>let 和 const：能变的盒子，和贴了封条的盒子</h2>
+      <p>JavaScript 里声明变量主要用两个词：<code>let</code> 和 <code>const</code>。它们的区别一句话就能说清：<code>let</code> 声明的盒子，里面的值以后可以换；<code>const</code> 声明的盒子，装进去之后就贴了封条，再想换值，程序会直接报错不让换。</p>
+      <p>什么时候用哪个？原则是：默认用 <code>const</code>，只有确定这个值以后会变，才用 <code>let</code>。听起来反直觉——初学者往往觉得“变量”就该是能变的。但实际写程序的经验是：大部分数据一旦装好就不需要再改，比如你的用户名、一条笔记的创建时间、书签管理器的默认分类名。把它们声明成 <code>const</code>，等于告诉计算机“帮我看着这个盒子，谁要是想改它就拦下来报错”。这个报错不是找麻烦，是保护：很多 bug 就是某个值在不该改的地方被改掉了，<code>const</code> 让这种错误在第一时间暴露，而不是悄悄溜过去、等到用户投诉了才发现。</p>
+      <p>而 <code>let</code> 留给真正会变的东西：计数器（登录次数、今天写了几条笔记）、累加的结果（日志里一共发现了几条可疑记录）、循环里一步步变的数（第 7 课会大量用到）。判断标准很简单：问一句“这个值以后还会不会换？”会换就 <code>let</code>，不会换就 <code>const</code>。拿不准的时候先用 <code>const</code>，真需要改的那天，程序报错会提醒你改成 <code>let</code>——报错在这里是你的朋友。</p>
+      <p>还有一个老词 <code>var</code>，你会在网上很多旧教程里看到它。它的行为有不少历史遗留的坑（比如作用域跟直觉不一样），现在写新代码基本不用它了。你只需要认识它、读得懂旧代码就行，自己写一律用 <code>let</code> 和 <code>const</code>。跟 AI 沟通的时候也可以直接说“用 let 和 const，不用 var”，这就是懂基础之后能写出的、更准确的提示词。</p>
+      <pre><code>const userName = "yufei";   // 用户名不会变：贴封条
+const maxPasswordLength = 64; // 规则值不会变：贴封条
+
+let loginCount = 0;  // 登录次数会变：用 let
+loginCount = loginCount + 1;
+
+userName = "别人";   // 报错！const 的盒子不让换值</code></pre>
+      <h2>变量名怎么起：给未来的自己写字条</h2>
+      <p>变量名是程序里唯一完全由你说了算的东西，也是最能看出一个人写代码水平的东西。计算机不在乎你把变量叫 <code>a</code> 还是叫 <code>userName</code>，它都照样运行；但三个月后回来改代码的你非常在乎。起名字不是为了应付计算机，是为了让读代码的人——包括未来的你自己——一眼看懂这个盒子里装的是什么。</p>
+      <p>第一条规则：名字要说得出意思。存用户名的盒子就叫 <code>userName</code>，别叫 <code>u</code>、<code>x</code>、<code>data1</code>。<code>data1</code> 这种名字等于在盒子上贴了张白纸：当时写的人知道它是什么，过两天就忘了。计数器可以叫 <code>count</code>，但更好的是说清“数的是什么”：<code>loginCount</code>（登录次数）、<code>todayNoteCount</code>（今天笔记数）、<code>badLineCount</code>（可疑日志行数）。名字长一点没关系，读得懂比写得短重要得多——现在的编辑器都会自动补全名字，你几乎不用多打几个字。</p>
+      <p>第二条规则：用大家都认的拼法。JavaScript 的习惯是“小驼峰”：第一个单词小写，后面的单词首字母大写，像 <code>userName</code>、<code>todayNoteCount</code>、<code>isLoggedIn</code>。这样写还有一个好处：名字里能看出词和词的分界，<code>todaynotecount</code> 读起来就费劲得多。是非类的变量（装的是“真/假”的那种，第 5 课会讲）习惯以 <code>is</code>、<code>has</code>、<code>can</code> 开头，比如 <code>isLoggedIn</code>（登录了吗）、<code>hasPassword</code>（有密码吗），读起来就像一句完整的话。</p>
+      <p>第三条规则：遵守硬性限制。名字不能以数字开头（<code>2ndName</code> 不行），不能用空格和大多数符号，不能用 JavaScript 的保留字（比如 <code>let</code>、<code>const</code>、<code>if</code> 这些词本身已经被语言占了）。中文变量名在技术上是允许的，但别用：以后跟别人协作、跟 AI 沟通、查报错信息，英文名才是通用语言。还有一条容易踩的坑：JavaScript 的变量名区分大小写，<code>userName</code> 和 <code>username</code> 是两个不同的盒子，写错一个字母，程序就会去找一个不存在的盒子然后报错。</p>
+      <p>最后说一句关于命名的长远道理：命名是编程里最难的事之一，不是因为它技术难，而是因为它考验你“想得清不清楚”。一个名字起不出来，往往不是词穷，而是你自己还没想清这个盒子里到底装的是什么。先把“这是什么”想清楚，名字自然就有了。以后你给 AI 写提示词也是一样：能把一个东西准确地命名、准确地描述，就是能指挥 AI 的开始。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我审过的代码里，因为变量名起得差而出的事故，比因为算法写错而出的事故多得多。有一次一个同事把“用户输入的密码”和“数据库里存的密码哈希”都叫 <code>password</code>，只是在两个不同的地方，某次改动把两者弄混，登录验证直接放行了所有人——查了整整一天才定位到是名字惹的祸。从那以后我给团队立了一条规矩：名字必须说清“这是什么、从哪来、是什么状态”，比如 <code>inputPassword</code> 和 <code>storedPasswordHash</code>，再忙也不许偷懒用 <code>p1</code>、<code>p2</code>。你现在一个人写代码可能觉得这是小题大做，但好习惯要在代码还短的时候养成，等代码长到几千行再改名字，就改不动了。</div>
+      <h2>动手做</h2>
+      <p>1. 打开浏览器（Chrome 或 Edge 都行），按 F12 打开开发者工具，点开“控制台（Console）”标签。在里面逐行输入：<code>let myName = "yufei";</code> 回车，再输入 <code>myName</code> 回车，看它把盒子里的值吐出来。再试 <code>myName = "小明";</code> 然后输入 <code>myName</code>，确认值变了。注意：控制台里打错了不会弄坏电脑，关掉标签页就什么都没了，放心试。<br>2. 在控制台里试试“装进去”的读法：先 <code>let score = 10;</code>，再 <code>score = score + 5;</code>，然后输入 <code>score</code> 看结果是不是 15。接着试 <code>const pi = 3.14; pi = 3;</code> 看浏览器报什么错，把报错信息读一遍——读懂报错是程序员的基本功。<br>3. 用记事本写一段“随手笔记计数器”：声明 <code>const userName = "yufei";</code> 和 <code>let todayCount = 0;</code>，再写三行 <code>todayCount = todayCount + 1;</code> 模拟写了三条笔记，最后用 <code>console.log(userName + "今天写了" + todayCount + "条笔记");</code> 输出一句话。把这几行粘进控制台运行，看输出对不对。<br>4. 改名练习：把上面那段代码里的 <code>todayCount</code> 改成 <code>c</code>，读一遍，问问自己一周后还看不看得懂；再改回 <code>todayCount</code>。体会“名字是写给人看的”这句话。</p>
+      <h2>避坑</h2>
+      <p>别把 <code>=</code> 读成“等于”：它是“装进去”，<code>loginCount = loginCount + 1</code> 完全合法，读法是“取出、加一、装回”；别用 <code>var</code> 写新代码：认得它就行，自己写只用 <code>let</code> 和 <code>const</code>；别什么都用 <code>let</code>：不会再变的值用 <code>const</code>，让计算机帮你拦住误改；别起 <code>a</code>、<code>x</code>、<code>data1</code> 这种名字：盒子上的标签是写给未来的你看的，名字要说得出意思；别忘了 JavaScript 区分大小写：<code>userName</code> 和 <code>username</code> 是两个盒子；别在没声明的情况下直接用变量：先 <code>let</code> 或 <code>const</code> 声明再用，否则程序会说找不到这个盒子。</p>
+      <p>变量这一课很短，但它是地基。<a href="dev-05-data-types.html">下一课：数据类型</a>要讲盒子里能装哪些不同的东西——数字、文字、真假、列表、字典——以及装错类型会闹出什么笑话：比如 <code>"5" + 3</code> 为什么等于 <code>"53"</code> 而不是 8。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>变量是贴了标签的盒子：标签是变量名，盒子里是值；值可以换，标签不变。</li>
+          <li>程序里的 <code>=</code> 是“装进去”不是“等于”：先算出右边的值，再装进左边的盒子；<code>x = x + 1</code> 的意思是取出、加一、装回。</li>
+          <li><code>let</code> 声明的盒子值可以换，<code>const</code> 声明的盒子装好就贴封条、再改会报错；默认用 <code>const</code>，确定会变才用 <code>let</code>。</li>
+          <li>变量名要说得出意思，用小驼峰拼法，是非类变量以 is/has/can 开头；名字区分大小写，不能以数字开头，不能用保留字。</li>
+          <li>好名字是写给未来的自己看的：想不清名字，往往是因为还没想清盒子里装的是什么。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="dev-summary-m1.html">← 上一课：模块一小结</a>
+        <a href="../dev-course.html">课程目录</a>
+        <a href="dev-05-data-types.html">下一课：第 5 课：数据类型 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

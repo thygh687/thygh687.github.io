@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模块五小结：从一个想法到一个能用的软件 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a><a href="../dev-course.html" class="active">学习开发</a></div>
+    <article>
+      <h1>模块五小结：从一个想法到一个能用的软件</h1>
+      <div class="meta"><span class="tag">小结</span>2026-12-05 · 模块五第 16–19 课</div>
+      <p>四课讲的其实是一件事：一个软件，是怎么从脑子里的一句话，变成别人手里能用的东西的。模块一到模块四打的是底子——计算机怎么工作、编程怎么写、工具怎么做出来；模块五讲的是另一半本事——做软件之前要想清楚什么、做的时候怎么跟 AI 说清楚、做完怎么验证、验证通过怎么交到用户手里。这四课不讲某一门语言的语法，讲的是不管用什么语言、做什么软件都绕不开的四个环节：拆需求、提需求、测软件、发版本。它们合起来，就是“学习开发”这门通用基础课的收官：从这里开始，你不再是“只会写几行代码的人”，而是能把一个想法完整地变成一个软件的人。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模块五四课串联与整门通用基础课的收官图">
+          <defs>
+            <marker id="dsum5ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="130" y="10" width="300" height="40" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="35" text-anchor="middle" font-size="14" fill="#1a1a2e">模块一到四：底子——原理、编程、工具</text>
+          <line x1="280" y1="50" x2="280" y2="68" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#dsum5ar)"/>
+          <rect x="130" y="70" width="300" height="40" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="95" text-anchor="middle" font-size="14" fill="#1a1a2e">第 16 课：想法 → 一页需求清单</text>
+          <line x1="280" y1="110" x2="280" y2="128" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#dsum5ar)"/>
+          <rect x="130" y="130" width="300" height="40" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="155" text-anchor="middle" font-size="14" fill="#1a1a2e">第 17 课：清单 → 给 AI 的提示词</text>
+          <line x1="280" y1="170" x2="280" y2="188" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#dsum5ar)"/>
+          <rect x="130" y="190" width="300" height="40" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="215" text-anchor="middle" font-size="14" fill="#1a1a2e">第 18 课：按验收标准测试、改 bug</text>
+          <line x1="280" y1="230" x2="280" y2="248" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#dsum5ar)"/>
+          <rect x="130" y="250" width="300" height="40" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="275" text-anchor="middle" font-size="14" fill="#1a1a2e">第 19 课：打包、定版本、发出去、能回退</text>
+          <line x1="280" y1="290" x2="280" y2="308" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#dsum5ar)"/>
+          <rect x="80" y="310" width="400" height="52" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="333" text-anchor="middle" font-size="14" fill="#1a1a2e">一个能用的软件：想法完整地走完了全程</text>
+          <text x="280" y="353" text-anchor="middle" font-size="14" fill="#1a1a2e">通用基础课到此收官，下一步分三个方向走</text>
+          <text x="280" y="400" text-anchor="middle" font-size="13" fill="#666">清单是底稿，提示词是翻译，验收标准是裁判，版本号是暗号</text>
+          <text x="280" y="424" text-anchor="middle" font-size="13" fill="#666">四个环节少了任何一个，路都走不完整</text>
+        </svg>
+        <figcaption>图：四课讲的其实是一件事——一个想法怎么完整地变成一个能用的软件</figcaption>
+      </figure>
+      <h2>这四课是怎么连起来的</h2>
+      <p>先拆需求。<a href="dev-16-break-down-requirements.html">第 16 课</a>把脑子里的一个想法拆成一页清单：用户是谁、要解决什么问题、功能清单、不要什么、验收标准。例子是真实的 FormWatcher——员工通过表单提交问题，负责人不能一直盯着表格，最后做成一个只有几 MB 的桌面提醒工具。这一课的关键认识是：想法只能聊天，清单才能干活；清单里最容易被省掉的“不要什么”，恰恰是给软件划边界、最不能省的一格。</p>
+      <p>再把清单翻译成 AI 听得懂的话。<a href="dev-17-ai-prompts.html">第 17 课</a>给了一个可以直接复制的提示词模板，七个字段——目标、背景、用户、功能清单、约束、数据怎么存、验收标准——正是第 16 课那张清单的“AI 版”。例子是记笔记软件：差例子只有一句话“帮我做个记笔记软件”，五个关键点全靠 AI 猜；好例子按模板填满，Windows 桌面、给自己用、悬浮球加小窗口、能选 15/30/60 分钟前的时间、数据存本地、不联网、不要登录，AI 照着做就行。这一课的关键认识是：AI 不会读心术，你没说的部分它一定会猜，而猜错的代价是返工。</p>
+      <p>然后验证 AI 交出来的东西。<a href="dev-18-testing-debugging.html">第 18 课</a>讲测试和改 bug：照着验收标准一条一条动手走，测正常情况、边界情况、异常情况；报错信息原样发，日志文件在软件文件夹下的 Logs 里找，截图要包含整个窗口、报错本身和你做到哪一步；描述问题用四句话——期望是什么、实际是什么、怎么复现、环境是什么。例子是 FormWatcher 空白窗口那次真实的排错：窗口出来了但控件没创建出来，原因是创建时序上的一步差错，修好之后版本号升到 v2.0.1。这一课的关键认识是：排错不是靠猜，是顺着日志和截图一步一步缩小范围。</p>
+      <p>最后把软件交出去并持续管好它。<a href="dev-19-release-maintain.html">第 19 课</a>讲发布和维护：打包是把“能跑起来所需要的一切”收拾成一个 exe 或安装包，数据文件要单独存；版本号 v1.0.0 是主版本.次版本.修订号，修 bug 只升修订号、加功能升次版本号、换代才升主版本号，随手笔记 v1.2.3 和 FormWatcher v2.0.1 都是修订号升级的真实例子；更新要附上“这次改了什么”，升级前提醒用户备份数据；出了问题先回退到上一个能用的版本，修好再发；每次改动留三行记录。这一课的关键认识是：发布不是终点，维护才是软件真正的日常。</p>
+      <p>四课连起来的方式很简单：<strong>第 16 课的清单，是第 17 课提示词的底稿；第 17 课的验收标准，是第 18 课测试的清单；第 18 课修好的 bug，是第 19 课版本号里修订号变化的原因；第 19 课留下的改动记录，又是下一轮需求的起点</strong>。四个环节环环相扣，少了任何一个，路都走不完整：没有清单，提示词无从写起；没有验收标准，测试不知道测什么；没有版本号和回退，发布出去的东西出了问题只能干着急。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>把脑子里的一个想法拆成一页需求清单：用户是谁、要解决什么问题、功能清单（一条一件事）、不要什么、验收标准（能操作、有数字、覆盖边界情况）。</li>
+        <li>能清楚地给 AI 提需求并验收：按提示词模板把清单翻译成七个字段一次写全，少了哪一项、AI 会怎么猜错，都能说得出来；拿到结果按验收标准逐条检查，追问一次只改一个地方。</li>
+        <li>按验收标准把软件从头到尾测一遍：正常、边界、异常三类情况都覆盖，用自己造的测试数据，不动真实数据。</li>
+        <li>把一个问题描述清楚：期望是什么、实际是什么、怎么复现、环境是什么，配上报错原文、日志里的关键几行和一张截全的截图。</li>
+        <li>顺着证据排错：先看日志、再缩小范围、再问为什么、修好之后加一道防线，让同样的问题下次能立刻被发现。</li>
+        <li>把软件打包成别人拿到就能用的 exe，读懂 v1.0.0、v1.2.3、v2.0.1 这样的版本号，发更新时附上改动说明，出了问题先回退再修，每次改动留三行记录。</li>
+      </ul>
+      <h2>下一步</h2>
+      <p>通用基础到这里就学完了，但这只是起点。接下来可以往三个方向走，各挑一个你最想做的开始：往<strong>网站</strong>方向走，学怎么做一个别人能在浏览器里打开的网站；往<strong>桌面软件</strong>方向走，学怎么做一个装在 Windows 上、双击就能用的程序；往<strong>插件</strong>方向走，学怎么做一个挂在浏览器或别的软件上的小插件。三个方向用的都是这门课打下的同一套底子——拆需求、给 AI 提需求、测试改 bug、发布维护——只是在不同的地方深入下去。先选一个方向，做一个真正能用的小东西出来，比三个方向同时开工要走得远得多。</p>
+      <div class="lesson-nav">
+        <a href="dev-19-release-maintain.html">← 上一课：第 19 课：怎么发布和维护</a>
+        <a href="../dev-course.html">学习开发课程目录</a>
+        <a href="../dev-course.html">← 回到学习开发课程主页</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

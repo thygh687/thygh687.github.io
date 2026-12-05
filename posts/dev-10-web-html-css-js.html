@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习开发 第 10 课：网页三件套：HTML、CSS、JavaScript · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a><a href="../dev-course.html" class="active">学习开发</a></div>
+    <article>
+      <h1>学习开发 第 10 课：网页三件套：HTML、CSS、JavaScript</h1>
+      <div class="meta"><span class="tag">通用基础</span>2026-12-05 · 模块三</div>
+      <p><a href="dev-09-ui-components-events.html">上一课</a>我们讲了界面的三件事：控件、布局、事件。这一课把同样的三件事搬到浏览器里——网页就是运行在浏览器里的界面，只不过它的零件和规矩有自己的名字：HTML 负责摆控件、CSS 负责定样子、JavaScript 负责接事件。这三样东西合起来，叫“网页三件套”。分工听起来简单，但它是整个网站开发的地基：后面不管是私人存储网站、个人博客，还是把网页包成桌面软件（<a href="dev-11-electron-desktop.html">下一课</a>），底层都是这三件套在干活。这一课的目标，是让你看到一个网页时，能一眼分清“哪部分是结构、哪部分是样子、哪部分是动作”，并且知道浏览器是按什么顺序把这三样拼成你眼前的页面的。</p>
+      <h2>HTML 是结构：先搭骨架，再谈其他</h2>
+      <p>HTML 的全名是“超文本标记语言”，名字听着吓人，做的事却很朴素：它只负责说“这个页面上有什么东西、它们之间是什么关系”。一个标题、一行文字、一个输入框、一个按钮、一张图片——每一样东西在 HTML 里都是一个“标签”，标签写在尖括号里，成对出现，里面夹着内容：</p>
+      <pre><code>&lt;h1&gt;私人存储&lt;/h1&gt;
+&lt;p&gt;请登录后查看你的文件。&lt;/p&gt;
+&lt;input type="text" placeholder="用户名"&gt;
+&lt;input type="password" placeholder="密码"&gt;
+&lt;button&gt;登录&lt;/button&gt;</code></pre>
+      <p>读这段代码不需要会写代码，只需要会读结构：<code>h1</code> 是最大号的标题，<code>p</code> 是一段文字，两个 <code>input</code> 是输入框（一个普通文本、一个密码），<code>button</code> 是一个按钮。HTML 不关心这些东西长什么样、点按钮会发生什么，它只关心“页面上有这些东西”。就像盖房子先搭骨架：骨架决定了有几间房、门开在哪里，至于墙刷什么颜色、门怎么开关，那是后面两件事。</p>
+      <p>标签可以嵌套：一个大盒子里面装几个小盒子。比如一个登录卡片，就是一个大盒子（<code>div</code>，通用容器）里面装着标题、文字、输入框和按钮。嵌套关系就是页面的“族谱”：谁是谁的孩子，谁和谁是兄弟。浏览器读 HTML 时，第一件事就是按这个族谱建一棵“文档树”，后面讲浏览器拼页面时会再说到它。写 HTML 时最常见的错误就是标签没成对、嵌套错了——好比盖房子时一面墙搭到了另一面墙外面，浏览器会尽力猜你的意思，但猜出来的样子往往不是你想要的。</p>
+      <p>还有一点：标签的名字本身就有含义。<code>h1</code> 到 <code>h6</code> 是各级标题，<code>p</code> 是段落，<code>ul</code> 和 <code>li</code> 是列表，<code>a</code> 是链接，<code>img</code> 是图片。用对标签名，页面不光人能看懂，浏览器、搜索引擎、读屏软件（给视力不好的人读页面的工具）也都能看懂。拿 <code>div</code> 冒充标题、拿 <code>span</code> 冒充按钮，是新手最常见的坏习惯：样子可能差不多，但语义丢了，以后想改样式、想加功能都会多绕很多弯。</p>
+      <h2>CSS 是样子：同一副骨架，能换无数件衣服</h2>
+      <p>如果说 HTML 是骨架，CSS 就是衣服和装修：颜色、大小、位置、间距、字体，全部归 CSS 管。CSS 的写法也是一句话的事：先“选中”页面上的某个东西，再说“把它变成什么样”：</p>
+      <pre><code>/* 选中登录卡片：白底、圆角、居中 */
+.login-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 32px;
+  width: 360px;
+  margin: 0 auto;
+}
+
+/* 选中卡片里的按钮：蓝底白字 */
+.login-card button {
+  background: #2563eb;
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: 8px;
+}</code></pre>
+      <p>这段 CSS 做了两件事：先给登录卡片定样子——白色背景、圆角、固定宽度、水平居中；再给卡片里的按钮定样子——蓝色背景、白色字。注意一个关键点：HTML 一个字没改，只是多了一份 CSS，页面就从“光秃秃的几行字”变成了一个像模像样的登录卡片。这就是“结构和样子分开”的好处：同一份 HTML，换一份 CSS，就能换一套外观；想改颜色，只改 CSS，HTML 不用动。</p>
+      <p>CSS 里最值得理解的概念是“盒模型”：页面上的每个东西，不管是按钮还是卡片，浏览器都把它当成一个盒子。盒子从里到外有四层：最里面是内容（字、图片），往外是内边距（内容和边框之间的空隙），再往外是边框，最后是外边距（盒子和别的盒子之间的距离）。新手调样式时最常遇到的困惑——“为什么两个东西之间空这么大”“为什么按钮里的字贴着边”——答案几乎都在盒模型这四层里：要么是内边距没给够，要么是外边距叠在一起了。调样式之前先想清楚“这是哪一层的问题”，能省下大把乱试的时间。</p>
+      <p>CSS 的另一个核心是“层叠”：同一个东西，可能被好几条规则同时选中，谁说了算？规矩是“越具体的规则越优先，后写的规则盖过先写的”。这既是 CSS 强大的地方，也是它最容易让人晕的地方。实用的经验是：不要写两条互相打架的规则；样式出问题时，先查“是不是有另一条规则把它盖掉了”，而不是一遍遍加大力度。很多新手调样式调到最后，满屏都是 <code>!important</code>（强制优先的标记），那就是规则打架打到失控的信号。</p>
+      <h2>JavaScript 是动作：让页面从“一张画”变成“一个工具”</h2>
+      <p>只有 HTML 和 CSS 的页面，是一张静态的画：能看，不能动。按钮点下去不会有任何反应，输入框里写了字也没人理。让页面动起来的，是 JavaScript。它的工作方式和<a href="dev-09-ui-components-events.html">上一课</a>讲的事件一模一样：找到页面上的某个东西，登记“它被点的时候要做什么”，等用户真的点了，就执行：</p>
+      <pre><code>// 找到登录按钮，登记点击时要做的事
+document.querySelector(".login-card button")
+  .addEventListener("click", function () {
+    var name = document.querySelector("input[type=text]").value;
+    var password = document.querySelector("input[type=password]").value;
+    if (name === "" || password === "") {
+      alert("用户名和密码都不能为空");
+      return;
+    }
+    // 用户名密码都填了，才发给服务器验证
+    tryLogin(name, password);
+  });</code></pre>
+      <p>这段代码做的事，和上一课随手笔记的保存按钮一模一样：取数据、判断（空着就不继续）、调逻辑、给反馈。区别只在于，网页里的控件不是桌面窗口里的控件，而是 HTML 标签变成的页面元素。JavaScript 通过“文档对象模型”（DOM）这个接口去碰页面上的东西：DOM 就是浏览器按 HTML 族谱建的那棵文档树，JavaScript 可以在树上找节点、改内容、换样式。点一下按钮，列表多一行——背后是 JavaScript 在文档树上加了一个节点，浏览器立刻把新样子画出来。</p>
+      <p>JavaScript 还有一个桌面程序没有的本事：它能和服务器说话。登录时把用户名密码发给服务器、等服务器回一句“对了”或者“错了”，靠的都是 JavaScript 发网络请求。网页能做的事，边界就在这里：一半是本地的（改页面、响应点击），一半是联网的（问服务器要数据、把数据发给服务器）。后面讲数据存在哪里时（<a href="dev-12-data-storage.html">第 12 课</a>），这条线会继续往下接。</p>
+      <h2>浏览器是怎么把三样东西拼成一个页面的</h2>
+      <p>浏览器拿到一个网页，要做四步。第一步，读 HTML，按标签的嵌套关系建一棵文档树（DOM）。第二步，读 CSS，给树上的每个节点算出样子：多大、什么颜色、放在哪里。第三步，把算好的样子画到屏幕上——这一步叫渲染，你终于看到了页面。第四步，执行 JavaScript：登记事件、发请求、改页面。页面画出来之后，JavaScript 还可以继续改文档树，每改一次，浏览器就重新画一次改动的部分。</p>
+      <p>这个顺序解释了很多日常现象。为什么有的网页先出来文字，图片后出来？因为 HTML 先被读完画出来了，图片是另外下载的，到了才补上。为什么有的页面打开时闪一下、样子变了？因为 CSS 还没下载完，浏览器先按没有样式的样子画了一次，样式到了又重画一次。为什么有的按钮点下去要等一会儿才有反应？因为处理函数里在等服务器回话，事件循环被占住了——和<a href="dev-09-ui-components-events.html">上一课</a>说的“界面冻住”是同一个道理。</p>
+      <p>理解这个顺序还有一个实际用处：出了问题知道从哪查。页面上少了一个东西，先查 HTML 里有没有这个标签；东西在但样子不对，查 CSS；样子对但点着没反应，查 JavaScript。三件套各管一摊，查问题时先分清是哪一摊的事，等于把排查范围缩小了三分之二。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="浏览器拼出页面的四个步骤">
+          <defs>
+            <marker id="d10ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="30" y="20" width="150" height="64" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="105" y="46" text-anchor="middle" font-size="14" fill="#1a1a2e">1. 读 HTML</text>
+          <text x="105" y="66" text-anchor="middle" font-size="13" fill="#666">建文档树 DOM</text>
+          <line x1="180" y1="52" x2="215" y2="52" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d10ar)"/>
+          <rect x="215" y="20" width="150" height="64" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="290" y="46" text-anchor="middle" font-size="14" fill="#1a1a2e">2. 读 CSS</text>
+          <text x="290" y="66" text-anchor="middle" font-size="13" fill="#666">给每个节点算样子</text>
+          <line x1="365" y1="52" x2="400" y2="52" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d10ar)"/>
+          <rect x="400" y="20" width="130" height="64" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="465" y="46" text-anchor="middle" font-size="14" fill="#1a1a2e">3. 渲染</text>
+          <text x="465" y="66" text-anchor="middle" font-size="13" fill="#666">画到屏幕上</text>
+          <line x1="465" y1="84" x2="465" y2="110" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d10ar)"/>
+          <rect x="365" y="110" width="200" height="64" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="465" y="136" text-anchor="middle" font-size="14" fill="#1a1a2e">4. 执行 JavaScript</text>
+          <text x="465" y="156" text-anchor="middle" font-size="13" fill="#666">登记事件 / 发请求 / 改页面</text>
+          <path d="M365 142 L120 142 L120 200" fill="none" stroke="#1a1a2e" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#d10ar)"/>
+          <rect x="30" y="200" width="180" height="64" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="120" y="226" text-anchor="middle" font-size="14" fill="#1a1a2e">页面变了 → 重新画</text>
+          <text x="120" y="246" text-anchor="middle" font-size="13" fill="#666">JS 改 DOM 后局部重绘</text>
+          <text x="280" y="295" text-anchor="middle" font-size="13" fill="#666">三件套分工明确：HTML 定结构，CSS 定样子，JS 定动作</text>
+        </svg>
+        <figcaption>图：浏览器拼出页面的四步——读 HTML 建树、读 CSS 算样子、渲染上屏、执行 JavaScript；JS 改了树，浏览器就重画</figcaption>
+      </figure>
+      <h2>例子：私人存储网站的登录页，一张居中的卡片</h2>
+      <p>拿一个真实的例子把三件套拼起来：私人存储网站的登录页。这个页面几乎是三件套分工的教科书。它的样子很简单：整个页面中间一张白色的卡片，卡片里是网站名、一行提示、用户名输入框、密码输入框、一个登录按钮。简单，但每一部分都各归其位。</p>
+      <p>HTML 负责结构：一个装卡片的大盒子，里面依次是标题、提示文字、两个输入框、一个按钮。写 HTML 的时候只想一件事：这些东西的顺序和从属关系对不对？标题在最上面，按钮在最下面，输入框在中间。这个顺序错了，后面怎么补样式都救不回来。</p>
+      <p>CSS 负责样子：卡片为什么在页面正中间？靠的是“卡片宽度固定、左右外边距自动平分”的办法，或者更现代的弹性布局——让页面本身变成一个能把孩子居中的容器。卡片为什么是圆角白底？因为 CSS 给了它背景色和圆角。登录按钮为什么是蓝的？因为 CSS 单独选中了它。还有一个细节是这个登录页真实发生过的教训：有一次登录页看起来“很丑”，查了半天才发现是样式文件被挡在了登录检查后面——没登录的人拿不到 CSS，页面就只能以没有样式的素颜示人。教训是：登录页自己的样式，必须让没登录的人也能拿到；分工再清楚，文件放错了地方也会翻车。</p>
+      <p>JavaScript 负责动作：点登录时，先在本地判断用户名和密码是不是空着（空着就提示，不发请求）；填了，就把它们发给服务器；服务器说“对了”，跳进文件列表页；说“错了”，在卡片下面显示一行红字“用户名或密码错误”。注意分工：JavaScript 只负责“什么时候发、发完怎么显示结果”，真正判断密码对不对的是服务器——密码不能只在浏览器里判断，因为浏览器里的代码用户都能看到，等于把答案贴在了考场门口。</p>
+      <p>这张卡片还说明了一个设计原则：登录页越简单越好。它只做一件事——让人登录。不要在登录页上堆新闻、堆广告、堆一堆链接，用户在登录这一步的耐心是最少的，多一个干扰就多一个人放弃。简单的页面不是偷懒，是尊重用户的注意力。</p>
+      <h2>三件套分工错了会怎样</h2>
+      <p>分工的好处，反过来想就是分工错了的代价。最常见的三种错法，新手几乎都会踩一遍。第一种：用 HTML 干 CSS 的活——为了换行写一堆 <code>&lt;br&gt;</code>，为了加粗到处写 <code>&lt;b&gt;</code>，为了调间距塞一堆空格。页面看起来暂时对了，但想统一改个样式，得满篇去找这些零散的标记，改都改不完。第二种：用 JavaScript 干 HTML 的活——页面上所有东西都是 JavaScript 现拼出来的，HTML 文件里只有一个空壳。搜索引擎读不到内容，页面加载时先白屏闪一下，出问题时连“HTML 里有没有这个标签”都没法查。第三种：用 CSS 干 JavaScript 的活——想用样式实现“点一下展开、再点一下收起”，硬写一堆取巧的规则，最后发现还是得靠 JavaScript 记状态，绕了一大圈回到原点。</p>
+      <p>判断分工对不对，有个简单的口诀：这件事是“页面上有什么”，还是“长什么样”，还是“点了会怎样”？有什么归 HTML，长什么样归 CSS，点了会怎样归 JavaScript。三句话分清楚，九成以上的纠结就没了。剩下的那一成是灰色地带——比如“鼠标移上去按钮变个颜色”，CSS 也能做，JavaScript 也能做——这时选更简单的那个：CSS 能做的，别动 JavaScript。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我带新人时，判断他网页基础扎不扎实，只问一个问题：打开一个网页，你能不能说出哪部分是 HTML、哪部分是 CSS、哪部分是 JavaScript？答不上来的人，写出来的页面往往是三样东西搅在一起：样式写在 HTML 标签里，结构靠 JavaScript 现拼，出了问题满篇找，改一个颜色要改十处。我的练习方法是：拿到任何一个页面，先在脑子里“拆”一遍——把颜色、字体、间距全部想象成去掉，剩下的是 HTML；再把按钮的反应、弹窗、跳转想象成去掉，剩下的是 CSS；最后剩下的动作，就是 JavaScript 的地盘。拆上十几个页面，分工就刻进脑子里了。还有一句忠告：别一上来就追新框架。框架是帮你更快地写三件套的工具，不是替代品；三件套不熟，框架的报错你都看不懂。先把裸的 HTML、CSS、JavaScript 写顺手，再去碰框架，那时你学的是“框架帮我省了哪些事”，而不是“这个报错是什么意思”。</div>
+      <h2>动手做</h2>
+      <p>1. 用记事本写一个最小的登录页：一个标题、两个输入框、一个按钮，保存为 .html，双击用浏览器打开。再新建一个 .css 文件写三行样式（卡片白底圆角、按钮蓝底白字），用 <code>&lt;link&gt;</code> 把它挂到 HTML 上，刷新浏览器，看页面从“光秃秃”变成“像样”的过程。<br>2. 在这个登录页里加一小段 JavaScript：点登录时，如果用户名或密码空着，就在按钮下面显示一行红字提示；都填了，就显示“正在验证……”。只在自己电脑上做，不连任何真实网站、不发任何真实请求。<br>3. 打开浏览器，访问你自己的个人博客首页（<a href="../index.html">网络安全手记</a>），按 F12 打开开发者工具，点“元素”面板：看 HTML 的嵌套结构，找到标题、导航、文章卡片分别是哪些标签；再点“样式”面板，看一条规则是怎么选中某个东西、给它定样子的。只看不动手改——看真实网站的结构是最好的教材。<br>4. 故意把登录页的 CSS 文件名写错一个字母，刷新页面，看页面变成什么样。再改回来。记住这个“素颜”长什么样：以后看到一个页面突然变丑，第一反应就该是“样式文件没拿到”。</p>
+      <h2>避坑</h2>
+      <p>别把样式写进 HTML 标签里：今天图省事写一行 <code>style="..."</code>，明天想统一改色就得满篇找；样式统一放 CSS 文件；别用标签冒充别的角色：拿 <code>div</code> 当标题、拿 <code>span</code> 当按钮，样子可能差不多，但语义丢了，以后改样式、加功能都要绕弯；别在浏览器里判断密码对不对：浏览器里的代码用户都能看到，真正的验证必须在服务器做，浏览器只做“空着就别发”这种初步检查；别让 JavaScript 现拼整个页面：HTML 里只剩一个空壳，搜索引擎读不到、加载先白屏、出问题没法查；别追着框架跑：三件套不熟，框架的报错都看不懂，先把裸的 HTML、CSS、JavaScript 写顺手；做练习时只用自己造的测试页面和测试数据，别在真实网站上改东西、别往真实网站发登录请求。</p>
+      <p>三件套的分工已经清楚了：HTML 搭骨架，CSS 穿衣服，JavaScript 让页面动起来。<a href="dev-11-electron-desktop.html">下一课：桌面软件是怎么包出来的：Electron 主进程与界面进程</a>，我们把这套网页技术整个搬进桌面：同样的 HTML、CSS、JavaScript，怎么变成一个双击就能打开的 exe，还多出托盘、快捷键、读写本地文件这些网页做不到的本事。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>网页三件套分工明确：HTML 是结构（页面上有什么、谁是谁的孩子），CSS 是样子（颜色、大小、位置、间距），JavaScript 是动作（响应事件、改页面、和服务器说话）。</li>
+          <li>HTML 标签要成对、嵌套要正确，标签名本身有语义；用对标签，浏览器、搜索引擎和读屏软件都读得懂。</li>
+          <li>CSS 的盒模型是调样式的钥匙：内容、内边距、边框、外边距四层，先想清楚是哪一层的问题再动手；样式规则会层叠打架，别满屏写强制优先。</li>
+          <li>JavaScript 通过文档树（DOM）碰页面上的东西，事件机制和桌面界面一模一样：登记处理函数，等用户动作，处理完更新页面。</li>
+          <li>浏览器拼页面的顺序是：读 HTML 建树 → 读 CSS 算样子 → 渲染上屏 → 执行 JavaScript；出了问题先分清是哪一摊的事，排查范围立刻小三分之二。</li>
+          <li>登录页是最好的分工例子：HTML 定顺序、CSS 定居中卡片的样子、JavaScript 管“空着不发、发完显示结果”；密码对不对只能由服务器判断。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="dev-09-ui-components-events.html">← 上一课：第 9 课：界面是怎么构成的：窗口、按钮、输入框、事件</a>
+        <a href="../dev-course.html">课程目录</a>
+        <a href="dev-11-electron-desktop.html">下一课：第 11 课：桌面软件是怎么包出来的：Electron 主进程与界面进程 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

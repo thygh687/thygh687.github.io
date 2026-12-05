@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习开发 第 7 课：循环：让电脑替你重复 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a><a href="../dev-course.html" class="active">学习开发</a></div>
+    <article>
+      <h1>学习开发 第 7 课：循环：让电脑替你重复</h1>
+      <div class="meta"><span class="tag">通用基础</span>2026-12-05 · 模块二</div>
+      <p><a href="dev-06-conditionals.html">上一课</a>我们讲了条件判断：程序在岔路口做一次决定，走一条路。但真实的工作很少是“决定一次就完事”：随手笔记里有 20 条待办要逐条检查、日志文件里有十万行要逐行读、书签库里有几百条书签要一个一个核对链接还通不通。把同样的判断写 20 遍、十万遍，显然不现实。循环就是解决办法：把“要重复的那组步骤”写一遍，再告诉程序“对每一个东西都做一次”或者“只要条件还成立就一直做”。计算机最擅长的事就是不知疲倦地重复——循环就是把这件它最擅长的事交到你手里的工具。</p>
+      <p>循环只有两个成员：<code>for</code>（对每一个……）和 <code>while</code>（只要……就一直……）。这一课讲透这两者分别用在什么时候、循环的三个部分（从哪开始、每次做什么、什么时候停）怎么写、死循环是怎么来的、以及循环里最常用的两个“控制阀”：<code>break</code>（提前结束）和 <code>continue</code>（跳过这一次）。例子就用最实在的场景：逐条检查待办和逐行读日志。</p>
+      <h2>for 循环：对列表里的每一个都做一次</h2>
+      <p>当你手里有一个列表、要对里面的每一个东西做同一件事，<code>for</code> 循环就是为这个场合生的。它的标准写法有三个部分，写在括号里，用分号隔开：<code>for (从哪开始; 什么时候停; 每做完一次怎么变)</code>。拿随手笔记的待办列表当例子：</p>
+      <pre><code>let todos = ["买牛奶", "修电脑", "写课程", "跑步"];
+
+for (let i = 0; i &lt; todos.length; i++) {
+  console.log("检查第 " + (i + 1) + " 条：" + todos[i]);
+}</code></pre>
+      <p>拆开看这三个部分。第一部分 <code>let i = 0</code> 是起点：声明一个计数器 <code>i</code>，从 0 开始——因为列表下标从 0 开始（第 5 课讲的），所以循环也从 0 开始数。第二部分 <code>i &lt; todos.length</code> 是“什么时候停”的条件：只要 <code>i</code> 小于列表长度就继续，<code>i</code> 到达长度那一刻就停。注意这里是“小于”不是“小于等于”：4 条内容的列表长度是 4，下标最大是 3，<code>i &lt; 4</code> 在 i = 0、1、2、3 时成立，正好跑 4 次；写成 <code>i &lt;= 4</code> 就会多跑一次，取到 <code>todos[4]</code> 这个不存在的 <code>undefined</code>。第三部分 <code>i++</code> 是“每做完一次怎么变”：<code>i++</code> 是 <code>i = i + 1</code> 的简写，每跑完一轮，计数器加一，下一轮就去取列表里的下一个。</p>
+      <p>循环体里（花括号里的部分）就是“每次做什么”：这里是打印出这一条待办的内容。程序跑起来是这样的：第 1 轮 i = 0，取 <code>todos[0]</code>“买牛奶”；第 2 轮 i = 1，取“修电脑”；一直到第 4 轮 i = 3，取“跑步”；第 5 轮开始前检查 <code>i &lt; 4</code>，i 已经是 4 了，条件为假，循环结束。整个过程里，你只写了一次“检查一条”，程序替你做了 4 次——列表里有 400 条，它就替你做 400 次，一行代码都不用加。</p>
+      <p>for 循环和第 6 课的判断经常搭档：循环负责“一个一个过”，判断负责“每个过的时候决定怎么做”。比如逐条检查待办时，只想挑出还没完成的：</p>
+      <pre><code>let notes = [
+  { content: "买牛奶", done: true },
+  { content: "修电脑", done: false },
+  { content: "写课程", done: false }
+];
+
+for (let i = 0; i &lt; notes.length; i++) {
+  if (!notes[i].done) {
+    console.log("还没做：" + notes[i].content);
+  }
+}
+// 输出：还没做：修电脑 / 还没做：写课程</code></pre>
+      <p>这就是“循环 + 判断”组合的威力：循环解决“量大”，判断解决“有条件”。日志分析、端口扫描、批量检查，骨架全是这个组合。还有一种更简洁的写法 <code>for...of</code>，不用自己管计数器：<code>for (let todo of todos) { ... }</code>，<code>todo</code> 每一轮自动就是列表里的下一条。什么时候用它？当你只需要“每一条的值”、不需要知道“这是第几条”的时候。需要下标（比如“检查第几条”）就用标准 for，只需要值就用 for...of——两个都认识，按需选用。</p>
+      <h2>while 循环：只要条件还成立，就一直做</h2>
+      <p><code>for</code> 适合“对列表里的每一个做一次”；<code>while</code> 适合“不知道要做多少次，只知道什么时候该停”。它的结构更简单：<code>while (条件) { 每次做的事 }</code>。只要括号里的条件还是真，就一直跑；条件一变假，立刻停。</p>
+      <p>举个例子：随手笔记的“今日待办”有 20 条，你想一条一条处理，直到处理完为止——但“处理”这个动作本身可能产生新的待办（比如“修电脑”处理到一半发现要“买配件”，又加一条），总条数在变，用 for 循环的固定次数就不合适了。用 while 就自然得多：</p>
+      <pre><code>let todos = ["买牛奶", "修电脑", "写课程"];
+let doneCount = 0;
+
+while (todos.length &gt; 0) {
+  let one = todos.shift(); // 取出第一条，列表少一条
+  console.log("正在做：" + one);
+  doneCount++;
+}
+console.log("全部做完，一共 " + doneCount + " 条");</code></pre>
+      <p>这个例子里 <code>shift()</code> 是把列表第一条取出来、同时让列表少一条的方法。循环条件 <code>todos.length &gt; 0</code> 的意思是“列表里还有东西”：每跑一轮列表少一条，长度减一，总有一天长度变成 0，条件为假，循环结束。while 循环的关键就在这里：循环体里必须有能让条件最终变假的东西。上面这个例子里，让条件变假的是“列表在变短”；如果循环体里什么都不改变条件，条件就永远为真——那就是死循环，下一节专门讲。</p>
+      <p>什么时候用 for、什么时候用 while？一个简单的判断标准：如果你能提前说出“要跑多少次”（比如列表有几条、1 到 100 要试多少个数），用 for；如果你只能说出“什么时候该停”（比如“直到列表空了”“直到用户输对了”“直到找到那一条”），用 while。两个都能用的场合，优先用 for——它的三个部分都写在括号里，起点、终点、步进一目了然，别人读你的代码一眼就能看明白循环的边界。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="循环逐条检查待办的流程图">
+          <defs>
+            <marker id="d7ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="180" y="10" width="200" height="38" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="34" text-anchor="middle" font-size="14" fill="#1a1a2e">开始：i = 0，待办列表有 4 条</text>
+          <line x1="280" y1="48" x2="280" y2="66" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d7ar)"/>
+          <path d="M280 66 L350 106 L280 146 L210 106 Z" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="100" text-anchor="middle" font-size="13" fill="#1a1a2e">i &lt; 列表长度？</text>
+          <text x="280" y="118" text-anchor="middle" font-size="13" fill="#1a1a2e">（什么时候停）</text>
+          <text x="368" y="96" text-anchor="middle" font-size="12" fill="#666">否 →</text>
+          <text x="185" y="96" text-anchor="middle" font-size="12" fill="#666">← 是</text>
+          <rect x="380" y="86" width="160" height="38" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="460" y="110" text-anchor="middle" font-size="14" fill="#1a1a2e">结束：4 条都检查完了</text>
+          <rect x="20" y="86" width="160" height="38" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="100" y="110" text-anchor="middle" font-size="14" fill="#1a1a2e">检查第 i 条待办</text>
+          <line x1="180" y1="105" x2="180" y2="150" stroke="#1a1a2e" stroke-width="1.5"/>
+          <rect x="100" y="150" width="160" height="38" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="180" y="174" text-anchor="middle" font-size="14" fill="#1a1a2e">这条完成了吗？（判断）</text>
+          <line x1="180" y1="188" x2="180" y2="210" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d7ar)"/>
+          <rect x="100" y="210" width="160" height="38" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="180" y="234" text-anchor="middle" font-size="14" fill="#1a1a2e">i++，回到菱形再判断</text>
+          <path d="M180 248 C60 248 60 128 205 128" fill="none" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d7ar)"/>
+          <text x="70" y="200" text-anchor="middle" font-size="12" fill="#666">下一轮</text>
+        </svg>
+        <figcaption>图：for 循环逐条检查待办——循环负责“一个一个过”，判断负责“每条怎么做”</figcaption>
+      </figure>
+      <h2>死循环是怎么来的：条件永远变不成假</h2>
+      <p>循环最容易出的错、也是最吓人的错，就是死循环：程序卡在一个地方不停地跑，页面没反应、风扇狂转，只能强制关掉。死循环只有一个成因：让循环停下来的条件，永远变不成假。for 循环里最常见的死法是忘了写 <code>i++</code>：计数器永远是 0，<code>i &lt; 4</code> 永远为真，程序就永远在检查第 0 条。while 循环里最常见的死法是循环体里没有改变条件的东西：比如 <code>while (todos.length &gt; 0)</code> 但循环体里忘了 <code>shift()</code>，列表长度永远不变，条件永远为真。</p>
+      <p>怎么防？写循环之前，先在纸上（或注释里）写下三句话：“从哪开始、每次做什么、什么时候停”。这三句话想清楚了再动笔，死循环基本就不会出现。写完之后再做一次“脑内试跑”：拿一个最小的例子（比如列表只有 1 条），在脑子里走一遍：第一轮发生了什么？计数器变了吗？条件什么时候变假？如果脑内试跑走不到“停”那一步，代码肯定有问题。</p>
+      <p>万一真的跑进了死循环怎么办？在浏览器控制台里，按 F12 的控制台一般是按 Ctrl + C 停不下来的，直接关掉这个标签页就行——控制台里跑的代码只活在这个标签页里，关掉就全停了，不会弄坏电脑。知道“怎么逃出来”，试的时候胆子就大了。还有一个保险做法：给 while 循环加一个“安全上限”，比如最多跑 1000 次就强制停，开发阶段先用上限兜底，确认逻辑没问题再放开。这个习惯在处理真实数据时尤其值钱：万一数据里有个意外情况让条件永远变不成假，上限能保证程序停下来、而不是把机器跑死。</p>
+      <h2>break 和 continue：循环里的两个控制阀</h2>
+      <p>有时候你不想等循环“自然”跑完：找到要找的东西就可以提前收工了，或者某一轮的数据有问题、想跳过这一轮直接看下一条。这两个需求分别对应 <code>break</code> 和 <code>continue</code>。<code>break</code> 的意思是“整个循环到此结束，跳出去”；<code>continue</code> 的意思是“这一轮到此为止，直接开始下一轮”。</p>
+      <p>拿逐行读日志当例子。日志有十万行，你要找第一条包含某个可疑 IP 的行：循环逐行读，读到就输出并 <code>break</code>——后面九万多行不用再读了，省下来的时间很可观。反过来，如果日志里有些行是空行、读了也没意义，就在循环里先判断“这行是空的吗”，是空行就 <code>continue</code>，直接跳到下一行，空行后面的处理代码这一轮就不执行了。</p>
+      <pre><code>let logs = ["正常登录", "", "可疑 IP 1.2.3.4", "正常登录", "可疑 IP 5.6.7.8"];
+
+// continue：跳过空行这一轮
+// break：找到第一条可疑的就收工
+for (let i = 0; i &lt; logs.length; i++) {
+  if (logs[i] === "") {
+    continue; // 空行，跳过这一轮
+  }
+  if (logs[i].includes("可疑")) {
+    console.log("找到可疑行：" + logs[i]);
+    break; // 找到了，整个循环结束
+  }
+}</code></pre>
+      <p>用 <code>break</code> 和 <code>continue</code> 有一条纪律：别滥用。一个循环里塞三四个 break，读代码的人就得一处一处数“到底从哪跳出去的”，逻辑反而更难懂。经验是：一个循环里最多一个 break，而且尽量让它出现在循环开头附近的“找到就停”这种一眼能看懂的位置。能用条件改写掉的跳过，就别用 continue——比如上面的空行判断，也可以写成 <code>if (logs[i] !== "") { ...处理... }</code> 把处理包起来。控制阀是应急工具，不是常规写法。</p>
+      <h2>循环里最常见的越界错误</h2>
+      <p>循环和列表搭档时，有一个错误出现的频率高到值得单独一节：下标越界。第 5 课讲过，4 条内容的列表下标只有 0 到 3；循环条件一旦写成 <code>i &lt;= todos.length</code>，最后一轮 <code>i</code> 等于 4，<code>todos[4]</code> 是 <code>undefined</code>，程序不会立刻报错，而是拿着 <code>undefined</code> 继续往下走——比如去读 <code>undefined.content</code>，这时才会报错，而报错的位置离真正的错误（循环条件多写了一个等号）已经隔了好几行。新手排错时常常盯着报错的那一行改，越改越糊涂；其实应该回头检查循环的边界条件。</p>
+      <p>防越界有一个固定的正确写法，背下来就行：<code>for (let i = 0; i &lt; 列表.length; i++)</code>——从 0 开始、小于长度、每次加一。这三个部分是配套的，改其中任何一个都要重新想一遍边界。另外，循环体里如果会改动列表本身（比如一边循环一边 <code>push</code> 新东西进去），长度也在变，循环的终点就跟着变——这是更高级的坑，现阶段的纪律是：循环一个列表的时候，别在循环体里改这个列表的长度；要加要删，等循环结束再处理，或者先复制一份再循环。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>循环是新手从“写小程序”到“写真正有用的工具”的分水岭。我带的实习生里，凡是循环写利索的，一周内就能写出批量检查日志、批量重命名文件这种真能帮上忙的工具；循环写不利索的，写什么都只能处理“一条”数据，离实用总差一口气。我的建议是：接下来一周，凡是遇到“有好几条”的事，都逼自己用循环写一遍——检查 5 条待办、数 10 个文件、读 20 行自己造的假日志。还有一个真实教训：有一次线上服务 CPU 被跑满，查下来是一个 while 循环在等某个永远不会出现的条件，没有安全上限，整整跑了 6 个小时。从那以后，我的 while 循环在开发阶段一定先加一个最多跑多少次的上限，确认逻辑没问题再说。这是被事故教出来的习惯，提前送给你。</div>
+      <h2>动手做</h2>
+      <p>1. 在浏览器控制台里写一个 for 循环，打印 1 到 5 这五个数。改一改：打印 5 到 1（倒着数），想想三个部分各要怎么改。<br>2. 造一个 5 条待办的列表（每条是对象，有 <code>content</code> 和 <code>done</code>），用 for 循环 + if 判断，只打印还没完成的。再数一数没完成的有几条，存进一个变量输出。<br>3. 写一个 while 循环：从 1 开始，每次加 1，一直加到总数超过 100 为止停下，输出最后的数和一共加了多少次。体会“不知道跑多少次、只知道什么时候停”的感觉。<br>4. 故意制造一次死循环再逃出来：写 <code>let i = 0; while (i &lt; 3) { console.log(i); }</code>（注意：没有让 i 变大的语句），运行后立刻关掉标签页。再补上 <code>i++</code> 重新运行，看它正常结束。记住这个感觉：死循环不可怕，可怕的是不知道它是怎么来的、也不知道怎么逃。</p>
+      <h2>避坑</h2>
+      <p>别忘了写“每做完一次怎么变”：for 循环漏了 <code>i++</code> 就是死循环；别用 <code>&lt;=</code> 当循环条件：<code>i &lt; 列表.length</code> 才是正确的边界，<code>&lt;=</code> 会多跑一次取到 <code>undefined</code>；写循环前先写下“从哪开始、每次做什么、什么时候停”：三句话想不清楚就别动笔；while 循环的循环体里必须有能让条件变假的东西，否则就是死循环，开发阶段先加一个最多跑多少次的安全上限；别在循环体里改正在循环的列表的长度：要加要删等循环结束再说；别滥用 break 和 continue：一个循环最多一个 break，能用条件改写的跳过就别用 continue。</p>
+      <p>循环加判断，就是批量处理一切重复工作的骨架。<a href="dev-08-functions-objects.html">下一课：函数与对象</a>要讲怎么把“逐条检查待办”这样的整套步骤打包成一个函数、起个名字，以后想用就喊一声——以及怎么把相关的数据和操作装进一个对象里，让代码从“一堆散落的步骤”变成“有条理的工具箱”。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>循环是让计算机替你重复：for 循环适合“对列表里的每一个做一次”，while 循环适合“不知道跑多少次、只知道什么时候停”。</li>
+          <li>for 循环的三个部分：从哪开始（<code>let i = 0</code>）、什么时候停（<code>i &lt; 列表.length</code>）、每做完一次怎么变（<code>i++</code>）；只用“小于”不用“小于等于”，下标从 0 开始。</li>
+          <li>死循环只有一个成因：让循环停下来的条件永远变不成假；写循环前先写下“从哪开始、每次做什么、什么时候停”，开发阶段给 while 加安全上限。</li>
+          <li><code>break</code> 是整个循环提前结束，<code>continue</code> 是跳过这一轮直接下一轮；一个循环最多一个 break，别滥用。</li>
+          <li>循环 + 判断是批量处理的骨架：循环解决“量大”，判断解决“有条件”；循环体里别改正在循环的列表的长度。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="dev-06-conditionals.html">← 上一课：第 6 课：条件判断</a>
+        <a href="../dev-course.html">课程目录</a>
+        <a href="dev-08-functions-objects.html">下一课：第 8 课：函数与对象 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习开发 模块三小结：从一张脸，到一个能用的软件 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a><a href="../dev-course.html" class="active">学习开发</a></div>
+    <article>
+      <h1>学习开发 模块三小结：从一张脸，到一个能用的软件</h1>
+      <div class="meta"><span class="tag">小结</span>2026-12-05 · 模块三第 9–11 课</div>
+      <p>模块三的三课讲的其实是一件事：一个软件是怎么从“一张脸”变成“一个能用的东西”的。<a href="dev-09-ui-components-events.html">第 9 课</a>先给了软件一张脸：窗口、按钮、输入框这些控件，再加事件这条线，让用户的动作能传到程序逻辑里。<a href="dev-10-web-html-css-js.html">第 10 课</a>把这张脸搬进浏览器：HTML 搭骨架、CSS 穿衣服、JavaScript 接事件，三件套分工明确，拼出一个网页。<a href="dev-11-electron-desktop.html">第 11 课</a>再把网页包成桌面软件：主进程管窗口和系统能力，界面进程管页面，两者靠传消息说话，于是网页多出了托盘、全局快捷键、读写本地文件这些桌面才有的本事。三课走下来，你手里有了一条完整的链：控件和事件是零件，网页三件套是组装方法，Electron 是把组装好的东西变成桌面软件的包装。三课不是三个孤立的知识点，是同一条路上的三站。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模块三三课知识串联图">
+          <defs>
+            <marker id="s3ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="130" y="10" width="300" height="52" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="32" text-anchor="middle" font-size="14" fill="#1a1a2e">第 9 课：界面是怎么构成的</text>
+          <text x="280" y="52" text-anchor="middle" font-size="13" fill="#666">控件 · 布局 · 事件</text>
+          <line x1="280" y1="62" x2="280" y2="82" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#s3ar)"/>
+          <rect x="130" y="82" width="300" height="52" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="104" text-anchor="middle" font-size="14" fill="#1a1a2e">第 10 课：网页三件套</text>
+          <text x="280" y="124" text-anchor="middle" font-size="13" fill="#666">HTML 结构 · CSS 样子 · JS 动作</text>
+          <line x1="280" y1="134" x2="280" y2="154" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#s3ar)"/>
+          <rect x="130" y="154" width="300" height="52" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="176" text-anchor="middle" font-size="14" fill="#1a1a2e">第 11 课：Electron 包成桌面软件</text>
+          <text x="280" y="196" text-anchor="middle" font-size="13" fill="#666">主进程 · 界面进程 · 传消息</text>
+          <line x1="280" y1="206" x2="280" y2="226" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#s3ar)"/>
+          <rect x="130" y="226" width="300" height="52" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="248" text-anchor="middle" font-size="14" fill="#1a1a2e">一个能用的软件</text>
+          <text x="280" y="268" text-anchor="middle" font-size="13" fill="#666">随手笔记 · 书签管理器 · Daily Planner</text>
+          <text x="280" y="310" text-anchor="middle" font-size="13" fill="#666">同一条线：控件 → 网页 → 桌面，零件没变，能力一层层加上去</text>
+        </svg>
+        <figcaption>图：模块三的三课是一条线——第 9 课给软件一张脸，第 10 课把脸搬进浏览器，第 11 课把网页包成桌面软件</figcaption>
+      </figure>
+      <h2>这三课是怎么连起来的</h2>
+      <p>先有脸。<a href="dev-09-ui-components-events.html">第 9 课</a>讲界面是怎么构成的：控件是零件——窗口是容器，按钮下命令，输入框给信息，标签做说明，列表做展示和选择；布局说的是控件之间的关系，不是写死的坐标；事件是用户动作的翻译——点击、输入、按键都是事件，程序平时等着，事件来了就执行事先登记好的处理函数。随手笔记的悬浮球加 <code>Ctrl+Alt+Q</code> 是这套想法的完整示范：两种不同的事件，触发同一段逻辑；处理函数只做取数据、调逻辑、给反馈三件事。还有一个贯穿全课的视角：界面背后总有一份数据，界面是数据的样子，事件处理就是连接两者的桥。</p>
+      <p>然后把这张脸搬进浏览器。<a href="dev-10-web-html-css-js.html">第 10 课</a>的网页三件套，就是第 9 课三件事的网页版：HTML 负责摆控件（结构），CSS 负责定样子（布局和外观），JavaScript 负责接事件（动作）。分工的口诀也一样：页面上有什么归 HTML，长什么样归 CSS，点了会怎样归 JavaScript。浏览器拼页面的四步——读 HTML 建树、读 CSS 算样子、渲染上屏、执行 JavaScript——解释了第 9 课留下的很多疑问：为什么界面会冻住，为什么有的页面先出文字后出图片。私人存储网站的登录页是三件套分工的活例子：一张居中的卡片，HTML 定顺序、CSS 定样子、JavaScript 管“空着不发、发完显示结果”，密码对不对只能由服务器判断。</p>
+      <p>最后把网页包成桌面软件。<a href="dev-11-electron-desktop.html">第 11 课</a>的 Electron，思路就是给网页配一个随身带的浏览器：Chromium 负责显示页面，Node.js 负责碰操作系统，包上你的三件套，就是一个 exe。主进程和界面进程的分工，是第 9 课“控件与逻辑分开”和第 10 课“三件套分工”在更大尺度上的重演：界面进程只管页面、接事件，主进程管窗口、托盘、全局快捷键、读写本地文件，两者靠传消息说话，谁也不直接碰对方的地盘。随手笔记、书签管理器、Daily Planner 三个真实项目，重量不同，思路相同——轻重的区别只在于系统能力用得多还是少。学到这里，模块三的线就收拢了：界面是起点，网页是实现，桌面软件是包装；零件没变，能力一层层加上去。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>打开任意一个软件，指着它的窗口说出里面有哪些控件：哪个是按钮、哪个是输入框、哪个是列表，并说出每个控件是“看信息、给信息还是下命令”。</li>
+        <li>说出一次点击的完整旅程：用户动作变成事件，事件循环找到处理函数，处理函数取数据、调逻辑、给反馈，再回去等下一个动作。</li>
+        <li>打开一个网页，用浏览器的开发者工具分清哪部分是 HTML、哪部分是 CSS、哪部分是 JavaScript；页面出了问题，先判断是哪一摊的事再去查。</li>
+        <li>写一个最小的登录页：HTML 搭结构、CSS 定一张居中的卡片、JavaScript 做“空着不发、填了提示”的检查，全在自己电脑上跑，不碰真实网站。</li>
+        <li>说出 Electron 的两个进程各管什么：主进程一个，管窗口、托盘、全局快捷键和文件；界面进程每个窗口一个，只管页面；两者靠传消息说话。</li>
+        <li>判断一个想法该做成网页还是桌面软件：先问四个问题——要托盘吗？要全局快捷键吗？要读写本地文件吗？要开机启动吗？全都不要，网页就够了。</li>
+      </ul>
+      <h2>下一步</h2>
+      <p>模块四，数据与存储。模块三留了一个线头：界面背后总有一份数据——随手笔记的记录、书签管理器加密后的书签、Daily Planner 的每日计划，这些数据存在哪里？存在什么样子？怎么保证关掉软件再打开，数据还在？<a href="dev-12-data-storage.html">第 12 课</a>就从这里接上：讲数据是怎么存到本地文件和数据库里的，讲文件格式、讲读写、讲备份，再回头看模块三这三个软件的数据是怎么安家的。界面是软件的脸，数据是软件的里子；脸有了，接下来该把里子讲清楚。</p>
+      <div class="lesson-nav">
+        <a href="dev-11-electron-desktop.html">← 上一课：第 11 课：桌面软件是怎么包出来的：Electron 主进程与界面进程</a>
+        <a href="../dev-course.html">课程目录</a>
+        <a href="dev-12-data-storage.html">下一课：第 12 课：数据存在哪里 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

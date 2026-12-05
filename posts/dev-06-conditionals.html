@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学习开发 第 6 课：条件判断：程序的岔路口 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a><a href="../dev-course.html" class="active">学习开发</a></div>
+    <article>
+      <h1>学习开发 第 6 课：条件判断：程序的岔路口</h1>
+      <div class="meta"><span class="tag">通用基础</span>2026-12-05 · 模块二</div>
+      <p><a href="dev-05-data-types.html">上一课</a>我们讲了盒子里能装五种东西：数字、文字、真假值、列表、字典。东西有了，接下来程序要做的就是“看情况办事”：密码够长吗？登录了吗？这条记录完成了吗？不同的答案，走不同的路。这就是条件判断——程序的岔路口。没有判断的程序只能从上往下直着跑，和计算器没什么区别；有了判断，程序才开始像个“会做决定”的东西：登录验证、防火墙放行还是拦截、文件可不可疑，本质上都是一连串的“如果……那么……否则……”。</p>
+      <p>条件判断的核心特别简单，只有三件事：一个能算出真假的条件、一句“条件为真时走这边”、一句“条件为假时走那边”。这一课就把这三件事讲透：条件怎么写（比较运算符）、条件怎么组合（与、或、非）、多条路怎么选（else if 链），以及新手最容易踩的几个坑。例子就用你最熟悉的场景：登录检查和密码长度检查。</p>
+      <h2>if / else：最基本的岔路口</h2>
+      <p>条件判断的写法叫 <code>if</code>（如果）加 <code>else</code>（否则）。结构长这样：<code>if (条件) { 条件为真时做的事 } else { 条件为假时做的事 }</code>。括号里放条件，花括号里放要执行的步骤。程序跑到这里，先算括号里的条件是 <code>true</code> 还是 <code>false</code>（第 5 课的真假值就是为这一刻准备的），是真就进第一个花括号，是假就进第二个。</p>
+      <p>拿登录检查当例子。私人存储网站的登录页：用户输了密码，程序要判断“输的密码对不对”。对了放行进首页，错了提示“密码错误”。翻译成代码就是：<code>if (inputPassword === storedPassword) { 显示首页 } else { 提示密码错误 }</code>。注意这里没有第三种可能：要么对、要么错，程序必须走其中一条路，不存在“悬在半空”的状态。写判断的时候先问自己一句：“除了真和假，还有没有第三种情况？”如果有，说明条件想得不全。</p>
+      <p><code>else</code> 是可以省略的：如果“条件为假时什么都不用做”，那就只写 <code>if</code>。比如“如果今天还没写笔记，就提醒一次”，条件为假（已经写了）时什么都不用做，就不用写 <code>else</code>。但反过来要记住：省略 <code>else</code> 是一种明确的选择，意思是“我确认假的时候不用做任何事”，而不是“我忘了写”。</p>
+      <pre><code>let inputPassword = "abc123";
+let storedPassword = "abc123";
+
+if (inputPassword === storedPassword) {
+  console.log("登录成功，欢迎回来");
+} else {
+  console.log("密码错误，请重试");
+}
+
+// 条件为假时不用做事，else 可以省略
+let todayCount = 0;
+if (todayCount === 0) {
+  console.log("今天还没写笔记，记得写一条");
+}</code></pre>
+      <h2>比较运算符：条件是怎么算出真假的</h2>
+      <p>条件里的真假不是凭空来的，大多是“比较”算出来的。JavaScript 的比较运算符有这么几个：<code>===</code> 全等（值和类型都一样）、<code>!==</code> 不全等、<code>&gt;</code> 大于、<code>&lt;</code> 小于、<code>&gt;=</code> 大于等于、<code>&lt;=</code> 小于等于。密码长度检查就是比较的典型用法：<code>password.length &gt;= 8</code> 的意思是“密码的字符数大于或等于 8”，够 8 位就是 <code>true</code>，不够就是 <code>false</code>。</p>
+      <p>这里有一个必须刻进脑子里的区别：<code>=</code> 是赋值（装进去，第 4 课讲的），<code>===</code> 才是比较（问“相等吗”）。<code>if (password = "abc123")</code> 只用一个等号，意思变成了“把 abc123 装进 password 盒子”，而赋值这个动作本身又会被当成“真”，于是这个判断永远为真——不管用户输了什么密码都能登录。这是真实世界里出过的安全事故，不是教科书里的假想敌。写判断条件时，看到单个 <code>=</code> 就要警觉：我是想“装进去”还是想“比一比”？</p>
+      <p>还要区分 <code>==</code> 和 <code>===</code>：<code>==</code> 比较时会自动转换类型，<code>"5" == 5</code> 会被算成真（第 5 课的类型坑又回来了）；<code>===</code> 不转换类型，值和类型都一样才算真，<code>"5" === 5</code> 是假。规则很简单：永远用 <code>===</code>，别用 <code>==</code>。少一个等号，多一堆看不见的转换——没必要冒这个险。跟 AI 写提示词的时候也可以直接写“比较用全等 ===”，对方立刻知道你懂行。</p>
+      <p>比较运算符还可以连起来表达范围。比如密码长度“至少 8 位、最多 64 位”，不能写成 <code>8 &lt;= password.length &lt;= 64</code> 这种数学写法——JavaScript 会先算 <code>8 &lt;= 长度</code> 得到一个真假值，再拿真假值去和 64 比，结果完全不对。正确的写法是把两个条件拆开再组合起来，这就到了下一节：与、或、非。</p>
+      <pre><code>let password = "abc123";
+
+console.log(password.length &gt;= 8);  // false：只有 6 位
+console.log(password === "abc123"); // true：值和类型都一样
+console.log("5" === 5);            // false：类型不一样
+console.log("5" == 5);             // true：== 会自动转类型，别用它
+
+// 判断写错的灾难：= 是赋值，不是比较
+// if (password = "abc123") 永远为真，任何密码都能登录！</code></pre>
+      <h2>与、或、非：把多个条件拼起来</h2>
+      <p>真实世界的条件很少只有一个。登录检查往往是两个条件同时成立：“用户名对了，并且密码对了”。密码强度检查是好几个条件各管一摊：“长度够 8 位，并且有大写字母，并且有数字”。把条件拼起来的工具就三个：与（<code>&amp;&amp;</code>，两个都真才真）、或（<code>||</code>，至少一个真就真）、非（<code>!</code>，把真变假、假变真）。</p>
+      <p>“与”是最严格的：<code>userName === "yufei" &amp;&amp; password === "abc123"</code>，两个都对才放行，错一个就拦下。安全检查里“与”用得最多，因为放行条件就该严格：防火墙放行一条流量，往往要源地址对、端口对、协议对，三个条件同时成立才放行。“或”则宽松得多：<code>category === "工作" || category === "学习"</code> 的意思是“分类是工作或者学习都行”，用在“满足其中任何一个就可以”的场合，比如书签管理器里筛选“工作或学习类的书签”。“非”是取反：<code>!isLoggedIn</code> 的意思是“还没登录”，常用来写“如果还没登录，就跳回登录页”这种守门逻辑。</p>
+      <p>组合条件时，括号是你的朋友。条件一多，运算顺序就容易乱：<code>a || b &amp;&amp; c</code> 里 <code>&amp;&amp;</code> 先算，意思和 <code>(a || b) &amp;&amp; c</code> 完全不同。别去背优先级表，哪里不确定就加括号，括号不要钱，读得清楚才是赚。还有一个实用技巧：把复杂的条件先算好、存进一个名字说得清的变量里，比如 <code>let isPasswordOK = password.length &gt;= 8 &amp;&amp; hasNumber;</code>，然后 <code>if (isPasswordOK)</code>——判断语句本身就变得一目了然，调试的时候也能直接打印这个变量看它到底是真是假。</p>
+      <pre><code>let userName = "yufei";
+let password = "abc123";
+let hasNumber = true;
+
+// 与：两个都对才放行
+if (userName === "yufei" &amp;&amp; password === "abc123") {
+  console.log("登录成功");
+}
+
+// 或：满足一个就行
+let category = "学习";
+if (category === "工作" || category === "学习") {
+  console.log("这条属于要看的分类");
+}
+
+// 非：取反
+let isLoggedIn = false;
+if (!isLoggedIn) {
+  console.log("还没登录，请先登录");
+}
+
+// 复杂条件先存进变量，名字说清意思
+let isPasswordOK = password.length &gt;= 8 &amp;&amp; hasNumber;
+if (isPasswordOK) {
+  console.log("密码强度通过");
+} else {
+  console.log("密码太弱：至少 8 位，并且要有数字");
+}</code></pre>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="登录检查的判断流程图">
+          <defs>
+            <marker id="d6ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="180" y="10" width="200" height="38" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="34" text-anchor="middle" font-size="14" fill="#1a1a2e">开始：用户输入用户名和密码</text>
+          <line x1="280" y1="48" x2="280" y2="66" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d6ar)"/>
+          <path d="M280 66 L350 106 L280 146 L210 106 Z" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="102" text-anchor="middle" font-size="13" fill="#1a1a2e">用户名对了</text>
+          <text x="280" y="120" text-anchor="middle" font-size="13" fill="#1a1a2e">并且密码对了？</text>
+          <text x="365" y="96" text-anchor="middle" font-size="12" fill="#666">是 →</text>
+          <text x="180" y="96" text-anchor="middle" font-size="12" fill="#666">← 否</text>
+          <rect x="380" y="86" width="160" height="38" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="460" y="110" text-anchor="middle" font-size="14" fill="#1a1a2e">放行：进入首页</text>
+          <rect x="20" y="86" width="160" height="38" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="100" y="110" text-anchor="middle" font-size="14" fill="#1a1a2e">提示：密码错误</text>
+          <line x1="280" y1="146" x2="280" y2="172" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#d6ar)"/>
+          <path d="M280 172 L350 212 L280 252 L210 212 Z" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="208" text-anchor="middle" font-size="13" fill="#1a1a2e">密码长度 ≥ 8 位？</text>
+          <text x="280" y="226" text-anchor="middle" font-size="13" fill="#1a1a2e">（改密码时检查）</text>
+          <text x="365" y="202" text-anchor="middle" font-size="12" fill="#666">是 → 通过</text>
+          <text x="180" y="202" text-anchor="middle" font-size="12" fill="#666">← 否</text>
+          <rect x="380" y="192" width="160" height="38" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="460" y="216" text-anchor="middle" font-size="14" fill="#1a1a2e">新密码可用</text>
+          <rect x="20" y="192" width="160" height="38" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="100" y="216" text-anchor="middle" font-size="14" fill="#1a1a2e">提示：密码太短</text>
+        </svg>
+        <figcaption>图：登录检查与密码长度检查——两个条件判断串起来的流程</figcaption>
+      </figure>
+      <h2>多条路怎么选：else if 链</h2>
+      <p>if/else 只有两条路，但生活里常常不止两种情况。密码强度就是典型：小于 8 位是“太短”，8 到 11 位是“一般”，12 位以上是“强”。三档，用 if/else 就不够用了，要用 <code>else if</code> 链：一个条件一个条件往下试，哪个先成立就走哪条，都不成立走最后的 <code>else</code>。</p>
+      <p>写 else if 链有两个要点。第一，顺序有讲究：条件是从上往下逐个试的，一旦某个成立，后面的就不看了。所以要把最具体的、最严格的条件放前面。密码强度的例子里，如果先写 <code>长度 &gt;= 8</code> 再写 <code>长度 &gt;= 12</code>，那 12 位的密码会在第一条就被“一般”截住，永远到不了“强”那一档。正确的顺序是先判断 <code>&gt;= 12</code>，再判断 <code>&gt;= 8</code>。第二，每条路之间是互斥的：一个密码不可能同时是“太短”又是“强”，程序只会走其中一条。想清楚“这些情况互不重叠吗？”再写链。</p>
+      <p>条件一多，代码容易写成长长的一串 if/else。超过三四档的时候，可以考虑换种写法（比如查表：第 8 课的对象、第 12 课之后的数据结构会给你更好的工具），但现在这个阶段，else if 链是最直观、最不容易写错的办法。先把它用熟，再学更巧的写法。</p>
+      <pre><code>let password = "Abc123456789";
+
+if (password.length &gt;= 12) {
+  console.log("密码强度：强");
+} else if (password.length &gt;= 8) {
+  console.log("密码强度：一般");
+} else {
+  console.log("密码强度：太短，至少 8 位");
+}
+// 注意顺序：先判断 >= 12，再判断 >= 8，不能反过来</code></pre>
+      <h2>判断嵌套：先过一道门，再过一道门</h2>
+      <p>判断可以一层套一层：先判断“是不是管理员”，再判断“密码对不对”，两层都过了才放行。嵌套的读法是“先过外面的门，再过里面的门”。比如书签管理器的删除操作：外层判断“登录了吗”，没登录直接拦下；登录了再进内层判断“这是不是你自己的书签”，不是就提示无权删除。每一层只管一件事，层层下来，逻辑清清楚楚。</p>
+      <p>嵌套虽好，但别套太深。超过两三层，代码就开始向右越缩越窄，读起来像楼梯，改起来也容易改错一层。经验法则是：能用“与”合并的条件就别嵌套——<code>if (isLoggedIn &amp;&amp; isOwner)</code> 比两层嵌套好读得多。嵌套留给那些“内层判断只有在外层通过后才有意义”的情况：比如“登录了”之后才谈得上“是不是自己的书签”，没登录时连“是谁的”都无从谈起，这种先后关系用嵌套表达最自然。还有一个常用的写法是“提前返回”：先把不通过的情况处理掉、直接结束，后面的代码就不用再缩进一层——第 8 课讲函数的时候会正式见到它。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>条件判断写多了，你会发现 bug 最常出在“以为条件覆盖了所有情况，其实漏了一种”。我见过一个真实的登录页：代码判断了“密码正确放行、密码错误提示”，却没处理“用户什么都没输入就点登录”的情况——输入框是空的，程序拿空密码去比对，比对失败，提示“密码错误”。用户一脸懵：我明明没输密码，你怎么知道它错了？正确的处理是先判断“输入为空”，提示“请输入密码”，再去比对。所以我养成了一个习惯：写判断之前，先在纸上列出所有可能的情况，包括“空、没有、还没发生”这些边界情况，再一个一个对号入座。这个习惯在安全领域尤其重要：攻击者最爱钻的，就是你没想到的那一种情况。</div>
+      <h2>动手做</h2>
+      <p>1. 在浏览器控制台写一个密码长度检查：声明 <code>let password = "abc";</code>，用 if/else 判断 <code>password.length &gt;= 8</code>，输出“通过”或“太短”。再把密码改成 12 位的试一次，看结果怎么变。<br>2. 把第 1 步升级成三档强度：用 else if 链实现“&gt;= 12 强、&gt;= 8 一般、否则太短”，分别用 5 位、9 位、13 位的密码各试一次。故意把顺序写反（先判断 &gt;= 8）再试一次 13 位密码，看它会被判成哪一档，体会“顺序有讲究”。<br>3. 写一个登录检查：用户名和密码各一个变量，用 <code>&amp;&amp;</code> 组合，只有两个都对才输出“登录成功”。然后故意输错其中一个，看输出。再试试把 <code>&amp;&amp;</code> 换成 <code>||</code>，输错一个还能不能登录——体会“与”和“或”在安全检查里为什么天差地别。<br>4. 在控制台故意写错一次：<code>if (password = "abc123")</code> 只用一个等号，看它输出什么。再改回 <code>===</code> 重新试。记住这个教训：判断条件里出现单个 <code>=</code>，先怀疑自己写错了。</p>
+      <h2>避坑</h2>
+      <p>别把 <code>=</code> 写进判断条件：比较用 <code>===</code>，单个 <code>=</code> 是赋值，会让判断永远为真；别用 <code>==</code>：它会自动转换类型，<code>"5" == 5</code> 是真，永远用 <code>===</code>；别用数学写法连着比大小：<code>8 &lt;= len &lt;= 64</code> 在 JavaScript 里是错的，要拆成两个条件用 <code>&amp;&amp;</code> 连起来；else if 链注意顺序：最严格、最具体的条件放前面，否则后面的档位永远走不到；别漏掉边界情况：空输入、没登录、没数据，这些“什么都没有”的情况也要有对应的分支；别把判断嵌套超过三层：能用 <code>&amp;&amp;</code> 合并的就合并，嵌套只留给真正有先后关系的检查。</p>
+      <p>判断是程序第一次“做决定”，也是安全检查的基本动作：登录、鉴权、放行、拦截，全是判断。<a href="dev-07-loops.html">下一课：循环</a>要讲程序怎么“重复做决定”：逐条检查待办、逐行读日志，靠的就是判断加循环的组合。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>条件判断是程序的岔路口：<code>if</code> 条件为真走一边，<code>else</code> 条件为假走另一边；<code>else</code> 在假时无事可做时可以省略。</li>
+          <li>比较用 <code>===</code>（值和类型都一样才算真），不要用 <code>=</code>（那是赋值）和 <code>==</code>（会自动转换类型）。</li>
+          <li>多个条件用与 <code>&amp;&amp;</code>（都真才真）、或 <code>||</code>（一个真就真）、非 <code>!</code>（取反）组合；复杂条件先存进名字说得清的变量，不确定的地方加括号。</li>
+          <li>多档选择用 else if 链，从上往下逐个试，最严格的条件放前面；判断可以嵌套，但别超过三层，能用 <code>&amp;&amp;</code> 合并的别嵌套。</li>
+          <li>写判断前先列出所有可能的情况，包括空输入、没登录这类边界情况——攻击者最爱钻你没想到的那一种。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="dev-05-data-types.html">← 上一课：第 5 课：数据类型</a>
+        <a href="../dev-course.html">课程目录</a>
+        <a href="dev-07-loops.html">下一课：第 7 课：循环 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
