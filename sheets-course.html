@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>表格函数 · 课程目录 · 网络安全手记</title>
+<meta name="description" content="表格函数：Google 表格公式函数课，5 个班 21 课，从认界面到多条件查询与实际分析，用自己的表格学。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap-wide">
+    <header class="site">
+      <div class="name"><a href="index.html">网络安全手记</a></div>
+      <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+      <nav>
+        <a href="index.html">首页</a>
+        <a href="course.html">课程</a>
+        <a href="about.html">关于</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <div class="wrap-wide course-layout">
+      <aside class="sidebar">
+        <h3>分类</h3>
+        <a class="side-cat " href="course.html">网络安全</a>
+        <a class="side-cat " href="dev-course.html">学习开发</a>
+        <a class="side-cat active" href="sheets-course.html">表格函数</a>
+        <h3>表格函数</h3>
+        <ul>
+        <li><a href="#gs-l1">入门班：先认路</a></li>
+        <li><a href="#gs-l2">初级班：会算数</a></li>
+        <li><a href="#gs-l3">中级班：会判断、会查找</a></li>
+        <li><a href="#gs-l4">高级班：会整理、会汇总</a></li>
+        <li><a href="#gs-l5">进阶班：会查询、会分析</a></li>
+        </ul>
+      </aside>
+      <section class="section">
+        <div class="course-tabs"><a href="course.html">网络安全</a> <a href="dev-course.html">学习开发</a> <a href="sheets-course.html" class="active">表格函数</a></div>
+        <h1 style="font-size: 28px; margin-bottom: 8px;">表格函数：Google 表格公式函数课</h1>
+        <p style="color: #666; margin-bottom: 8px;">这门课是为“每天都在用 Google 表格，但只会往里填字”的人准备的。学完之后，你不需要背下一百多个函数，但你要能做到三件事：知道遇到什么问题该用什么函数、写出的公式出错了知道去哪找原因、把一张乱表变成一张能自己算数、自己提醒、自己汇总的表。函数是替你把重复的算数干掉，不是让你背手册。</p>
+        <p style="color: #666;">全套 5 个班、21 课，按从认路到分析的顺序排：先认清界面和基本操作，再学公式和算数、判断和查找、文本和汇总，最后学正则、QUERY 和实际分析。每课讲透一个知识点，不精简、不跳步。每课都有文字讲解、一个图、一段老师经验、动手做的步骤和避坑提示。动手都在自己的表格上做：随手笔记的记录表，和员工表单的后台表。例子里的网址一律用 example.com，不链视频、不链外部文档。</p>
+        <p style="color: #666; margin-top: 8px;">另外两门课是<a href="course.html">网络安全课：从小白到网络安全工程师（10 个模块 226 章 + 预备课 22 课）→</a>和<a href="dev-course.html">学习开发课：软件开发通用基础（5 个模块 19 课）→</a>，三门课分开，各学各的。</p>
+      </section>
+
+      <section class="section" id="teacher">
+        <h2 class="section-title">老师的话 <span>先会用，再会背</span></h2>
+        <p style="color: #666; margin-bottom: 8px;">学表格函数最容易走的弯路，是把函数手册从头背到尾。背下来也没用，因为真到用的时候，你想不起来哪个函数是干这个的。函数是按“问题”来学的：想算总数，学 SUM；想按条件算，学 SUMIF；想从一堆记录里找出某一条，学 VLOOKUP；想一次查出很多条，学 QUERY。这门课就是按问题排的顺序，每课先讲“这是在解决什么麻烦”，再讲函数怎么写，最后讲写错了会出什么错、怎么改。</p>
+        <p style="color: #666;">这门课的例子全用你自己的表：随手笔记的记录表（A 日期、B 开始、C 结束、D 时长分钟、E 内容、F 分类、G 优先级、H 状态），和员工表单的后台表。你不用另外造一套假数据，学完一课，自己的表就好用一分。每一班末尾都有一张小结，带几道考核题——做完考核题再往下走，别跳。</p>
+      </section>
+
+      <section class="section" id="levels">
+        <h2 class="section-title">学习目标与等级 <span>学到哪一步，算哪一级</span></h2>
+        <p style="color: #666; margin-bottom: 16px;">每学完一个班，就升一级。每一级都写清楚了学完什么、会什么、怎么自测，走到哪心里有数。</p>
+        <h3>第 1 级 · 认得路，不会把表弄坏</h3>
+        <p><strong>学完：</strong>入门班（第 1–2 课）。<br><strong>会什么：</strong>讲清楚界面每个区域是干什么的；会筛选、排序、冻结首行、保护一列不被误改。<br><strong>自测：</strong>在记录表里按分类筛出“学习”，再按日期排好，首行冻结，D 列保护起来。</p>
+        <h3>第 2 级 · 会算数</h3>
+        <p><strong>学完：</strong>初级班（第 3–6 课）。<br><strong>会什么：</strong>会写公式，知道单元格引用是怎么回事；会求和、平均、计数、按条件算；会加链接、插图片、翻文字。<br><strong>自测：</strong>不看笔记写出 D 列时长分钟的公式；算出“学习”类一周总共花了多少分钟。</p>
+        <h3>第 3 级 · 会判断、会查找</h3>
+        <p><strong>学完：</strong>中级班（第 7–11 课）。<br><strong>会什么：</strong>会用 IF 给记录自动打标签；公式出错了会兜底；会查、会算日期、会跨表引用和数组公式。<br><strong>自测：</strong>写一个公式，超时自动标“超时”，出错显示“待核对”而不是报错；用 VLOOKUP 按内容查出对应时长。</p>
+        <h3>第 4 级 · 会整理、会汇总</h3>
+        <p><strong>学完：</strong>高级班（第 12–15 课）。<br><strong>会什么：</strong>会截取、替换、转换文本；会用条件格式和数据验证让表格自己提醒；会用数据透视表和图表汇总。<br><strong>自测：</strong>做一张按分类汇总的周表，超时自动标红，再用图表看出哪类事最占时间。</p>
+        <h3>第 5 级 · 会查询、会分析</h3>
+        <p><strong>学完：</strong>进阶班（第 16–21 课）。<br><strong>会什么：</strong>会用正则表达式清洗文字；会用 QUERY 一句话查出多条件结果；会变形表格、引用外部数据；知道什么公式拖慢表格、怎么优化；能独立做一份月度分析。<br><strong>自测：</strong>不看笔记，用 QUERY 查出“上周学习类超过 60 分钟的记录”，再做一份随手笔记月度分析。</p>
+        <p style="color: #666; margin-top: 16px;">再往上是自己定题目：把每月固定要看的数字做成一张自动更新的表。这门课只送到门口，门口之后，表是你的，问题也是你的。</p>
+      </section>
+
+      <section class="section" id="pitfalls">
+        <h2 class="section-title">新手最容易走的弯路 <span>先知道，别踩</span></h2>
+        <p style="color: #666; margin-bottom: 12px;">这些都是初学者最常踩的坑，提前知道能省很多时间：</p>
+        <ol>
+          <li>只看不动手 —— 看懂不等于会了，每课的“动手做”必须在自己的表上做一遍。</li>
+          <li>背函数名 —— 函数是按问题学的，忘了名字可以查，忘了“这是什么问题”才麻烦。</li>
+          <li>公式一长就从头写 —— 长公式要一段一段写、一段一段测，别一口气写完再找错。</li>
+          <li>在原表上直接改 —— 练手之前先复制一份表，改坏了原表就找不回来了。</li>
+          <li>报错就删公式 —— 报错是公式在告诉你哪错了，先读报错，再改，别急着删。</li>
+          <li>贪多 —— 一次只学一课，学完、做完考核题再往下走；同时开好几门课，最后哪门都没学完。</li>
+        </ol>
+      </section>
+
+      <section class="course-stage" id="gs-l1">
+        <h2>入门班：先认路 <span>2 课 · 已上线</span></h2>
+        <p>学函数之前，先把表格本身认清楚：界面每个区域是干什么的，基本操作怎么做才不会把表弄坏。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/gs-01-spreadsheet-interface.html">第 1 课：表格长什么样：界面、菜单栏、工具栏</a><span>无函数 · 认得出界面每个区域是干什么的，会新建表格、改名字、找到菜单和工具栏</span></li>
+          <li><a href="posts/gs-02-filter-sort-freeze-protect.html">第 2 课：筛选、排序、冻结与区域保护</a><span>无函数 · 按分类筛选、按日期排序、冻结首行、把 D 列时长分钟保护起来不被误改</span></li>
+        </ol>
+        <p>入门班学完，先停一下：<a href="posts/gs-summary-l1.html">入门班小结：先认路，再动手 →</a></p>
+      </section>
+
+      <section class="course-stage" id="gs-l2">
+        <h2>初级班：会算数 <span>4 课 · 已上线</span></h2>
+        <p>公式是怎么回事，算数的基本功：求和、平均、计数、按条件算，再加链接、图片和翻译。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/gs-03-formula-basics.html">第 3 课：公式是怎么回事：运算符、数据类型与公式规范</a><span>运算符、数据类型、公式规范 · 会写第一个公式，用 B 开始、C 结束算出 D 时长分钟</span></li>
+          <li><a href="posts/gs-04-sum-average-count.html">第 4 课：求和、平均、计数：SUM、AVERAGE、COUNT、COUNTA、MAX、MIN</a><span>SUM、AVERAGE、COUNT、COUNTA、MAX、MIN · 算出记录总分钟、平均每件事多久、最长的一件事、记了多少条</span></li>
+          <li><a href="posts/gs-05-conditional-sum-count.html">第 5 课：按条件算数：COUNTIF、COUNTIFS、SUMIF、SUMIFS</a><span>COUNTIF、COUNTIFS、SUMIF、SUMIFS · 按分类统计“学习”类花了多少分钟、完成了多少件“高优先级”的事</span></li>
+          <li><a href="posts/gs-06-hyperlink-image-translate.html">第 6 课：链接、图片与翻译：HYPERLINK、IMAGE、GOOGLETRANSLATE</a><span>HYPERLINK、IMAGE、GOOGLETRANSLATE · 给记录加可点链接、插图片、把内容翻成英文对照</span></li>
+        </ol>
+        <p>初级班学完，先停一下：<a href="posts/gs-summary-l2.html">初级班小结：会算数了，表格才开始听话 →</a></p>
+      </section>
+
+      <section class="course-stage" id="gs-l3">
+        <h2>中级班：会判断、会查找 <span>5 课 · 已上线</span></h2>
+        <p>表格开始会自己思考：判断、兜底、查找、算日期、跨表引用和数组。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/gs-07-logic-if.html">第 7 课：判断：IF、AND、OR、NOT、IFS、SWITCH</a><span>IF、AND、OR、NOT、IFS、SWITCH · 给记录自动打标签，超时标“超时”，按优先级和状态组合判断</span></li>
+          <li><a href="posts/gs-08-error-handling.html">第 8 课：出错了怎么办：IFERROR、IFNA、EQ、GT、ISERR</a><span>IFERROR、IFNA、EQ、GT、ISERR · 公式出错时显示能看懂的提示，会判断两个值是否相等、谁更大</span></li>
+          <li><a href="posts/gs-09-lookup.html">第 9 课：查找：VLOOKUP、INDEX、MATCH</a><span>VLOOKUP、INDEX、MATCH · 按内容或日期从记录表里查出对应的时长、分类</span></li>
+          <li><a href="posts/gs-10-dates-times.html">第 10 课：日期和时间：TODAY、NOW、YEAR、MONTH、DAY、HOUR、MINUTE、SECOND、TIME、DATEDIF、ISDATE</a><span>TODAY、NOW、YEAR、MONTH、DAY、HOUR、MINUTE、SECOND、TIME、DATEDIF、ISDATE · 算两个日期隔了多少天，把日期拆成年/月/日，判断一格是不是日期</span></li>
+          <li><a href="posts/gs-11-cross-sheet-array.html">第 11 课：跨表引用与数组：ARRAYFORMULA、IMPORTRANGE、UNIQUE、SORT、FILTER</a><span>ARRAYFORMULA、IMPORTRANGE、UNIQUE、SORT、FILTER · 一个公式算出一整列，从另一张表引用数据，去重、排序、按条件筛出一个子表</span></li>
+        </ol>
+        <p>中级班学完，先停一下：<a href="posts/gs-summary-l3.html">中级班小结：表格开始会自己思考了 →</a></p>
+      </section>
+
+      <section class="course-stage" id="gs-l4">
+        <h2>高级班：会整理、会汇总 <span>4 课 · 已上线</span></h2>
+        <p>把乱表收拾干净，再汇总出结论：文本处理、条件格式、数据验证、数据透视表和图表。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/gs-12-text-basics.html">第 12 课：文本处理（上）：LEFT、RIGHT、MID、LEN、FIND、CONCATENATE、JOIN、TEXTJOIN</a><span>LEFT、RIGHT、MID、LEN、FIND、CONCATENATE、JOIN、TEXTJOIN · 从内容里截出关键词、数一格有多少字、把几格文字拼成一句</span></li>
+          <li><a href="posts/gs-13-text-advanced.html">第 13 课：文本处理（下）：SUBSTITUTE、TEXT、VALUE、CHAR、REPT、T、TO_TEXT、TO_PERCENT、ENCODEURL</a><span>SUBSTITUTE、TEXT、VALUE、CHAR、REPT、T、TO_TEXT、TO_PERCENT、ENCODEURL · 替换文字、数字与文本互转、生成重复字符和链接编码</span></li>
+          <li><a href="posts/gs-14-conditional-format-validation.html">第 14 课：条件格式与数据验证</a><span>条件格式、数据验证 · 超时自动标红，优先级用下拉框选，日期输错自动提醒</span></li>
+          <li><a href="posts/gs-15-pivot-charts.html">第 15 课：数据透视表、图表与 SUMPRODUCT、FORMULATEXT</a><span>SUMPRODUCT、FORMULATEXT · 用数据透视表按分类汇总一周的时间，用图表看出哪类事最占时间</span></li>
+        </ol>
+        <p>高级班学完，先停一下：<a href="posts/gs-summary-l4.html">高级班小结：表格从工具变成了助手 →</a></p>
+      </section>
+
+      <section class="course-stage" id="gs-l5">
+        <h2>进阶班：会查询、会分析 <span>6 课 · 已上线</span></h2>
+        <p>最后一班：正则、QUERY、多函数嵌套、性能优化，最后拿自己的表做一次完整的实际分析。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/gs-16-regex-match-extract.html">第 16 课：正则表达式（上）：REGEXMATCH、REGEXEXTRACT</a><span>REGEXMATCH、REGEXEXTRACT · 判断内容里有没有某类文字，从一句话里把日期、编号抽出来</span></li>
+          <li><a href="posts/gs-17-regex-replace.html">第 17 课：正则表达式（下）：REGEXREPLACE 实战</a><span>REGEXREPLACE · 批量清洗内容里的杂字，统一格式</span></li>
+          <li><a href="posts/gs-18-query-basics.html">第 18 课：QUERY 多条件查询（上）</a><span>QUERY · 用一句话查出“上周学习类超过 60 分钟的记录”</span></li>
+          <li><a href="posts/gs-19-query-advanced-indirect.html">第 19 课：QUERY（下）与间接引用：INDIRECT、OFFSET、ADDRESS、COLUMN、ROW</a><span>QUERY、INDIRECT、OFFSET、ADDRESS、COLUMN、ROW · QUERY 里用变量条件，动态引用不同区域</span></li>
+          <li><a href="posts/gs-20-flatten-transpose-importxml.html">第 20 课：表格变形与外部数据：FLATTEN、TRANSPOSE、IMPORTXML</a><span>FLATTEN、TRANSPOSE、IMPORTXML · 把多列压成一列，行列互换，从网页取数</span></li>
+          <li><a href="posts/gs-21-performance-case-study.html">第 21 课：性能优化与实际分析演示</a><span>性能优化 · 知道什么公式拖慢表格、怎么优化；完整演示随手笔记月度分析</span></li>
+        </ol>
+        <p>进阶班学完，先停一下：<a href="posts/gs-summary-l5.html">进阶班小结：从会用函数，到会分析 →</a></p>
+      </section>
+    </div>
+  </main>
+
+  <div class="wrap-wide">
+    <footer class="site">
+      <a href="index.html">首页</a> · <a href="course.html">课程</a> · <a href="about.html">关于</a><br>
+      网络安全手记 · 2026 · 本站由 GitHub Pages 托管
+    </footer>
+  </div>
+</body>
+</html>

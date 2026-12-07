@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>入门班小结：先认路，再动手 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../sheets-course.html" class="active">表格函数</a></div>
+    <article>
+      <h1>入门班小结：先认路，再动手</h1>
+      <div class="meta"><span class="tag">小结</span>2026-12-07 · 入门班第 1–2 课</div>
+      <p>入门班只有两课，讲的其实是一件事：先认路，再动手。<a href="gs-01-spreadsheet-interface.html">第 1 课</a>认的是界面这条路——标题栏、菜单栏、工具栏、编辑栏、网格区、工作表标签，六块区域各管什么；<a href="gs-02-filter-sort-freeze-protect.html">第 2 课</a>动的是手——筛选、排序、冻结、保护，四个不用写公式的操作。两课的顺序不能反：路不认熟，手就不知道往哪伸；界面不熟的时候，每学一个新操作都要先花一半时间找按钮，学函数的精力全耗在找路上，最后只会得出“表格太难了”这个错误的结论。入门班就是来堵这个结论的：路认熟了，操作练顺了，后面学函数的时候，你的全部注意力才能放在函数本身上。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="入门班两课串联图">
+          <defs>
+            <marker id="gsmar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="130" y="10" width="300" height="44" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="38" text-anchor="middle" font-size="14" fill="#1a1a2e">第 1 课：认路——界面六块区域</text>
+          <rect x="130" y="74" width="300" height="44" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="102" text-anchor="middle" font-size="14" fill="#1a1a2e">第 2 课：动手——筛选、排序、冻结、保护</text>
+          <rect x="130" y="138" width="300" height="44" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="166" text-anchor="middle" font-size="14" fill="#1a1a2e">合起来：你能管住自己的“记录”表了</text>
+          <rect x="130" y="202" width="300" height="44" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="230" text-anchor="middle" font-size="14" fill="#1a1a2e">下一步：初级班第 3 课，第一次写公式</text>
+          <line x1="280" y1="54" x2="280" y2="72" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="118" x2="280" y2="136" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="182" x2="280" y2="200" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <text x="280" y="278" text-anchor="middle" font-size="13" fill="#666">认路是地基，动手是第一层，公式是第二层</text>
+        </svg>
+        <figcaption>图：入门班的两课是一条链——先认路，再动手，然后才能学公式</figcaption>
+      </figure>
+      <h2>这两课是怎么连起来的</h2>
+      <p><a href="gs-01-spreadsheet-interface.html">第 1 课</a>给你的是一张地图：打开一张表，从上到下是标题栏、菜单栏、工具栏、编辑栏、网格区，底下是工作表标签；单元格是最小的单位，行是横排、列是竖排，地址是“列字母 + 行号”，比如 B2；菜单栏里最常用的四个菜单是文件、编辑、格式、数据。这张地图的用处，在第 2 课里立刻就兑现了：筛选和排序在“数据”菜单里，冻结在“查看”菜单里，保护也在“数据”菜单里——第 1 课认过的菜单，第 2 课一个一个都用上了。没有第 1 课的地图，第 2 课的每一步都要现找位置；有了地图，第 2 课的每一步都知道去哪找。</p>
+      <p><a href="gs-02-filter-sort-freeze-protect.html">第 2 课</a>的四个操作，也是一条链：筛选是“藏”，只看符合条件的行；排序是“排”，按某一列把行的顺序理好；冻结是“钉”，把表头钉在屏幕上；保护是“锁”，把算出来的 D 列锁起来不被误改。四个操作都不改数据的值，改的是你看数据、找数据、护数据的方式。它们合起来的样子，就是一张“好用”的表该有的样子：首行冻住了，筛选器随时能用，记录按日期排好了，D 列锁住了。更重要的是，第 2 课给你立了两条规矩，后面每一课都用得上：第一，排序永远是整表一起排，绝不只排一列；第二，做错了先按 Ctrl + Z 撤销，再想为什么错，不要在错的状态下继续做。</p>
+      <p>两课连起来的完整画面是这样的：你打开“随手笔记 — 记录”表（第 1 课：认得出这是哪张表、哪个工作表），冻结首行、筛出“维修”、按日期排好、确认 D 列受保护（第 2 课：四个操作一条链）。这套动作以后会天天用：每周回顾筛一次，每月复盘排一次，表越长越离不开它们。入门班没有讲一个函数，但它给了你学函数最需要的两样东西：一张不会迷路的地图，和一套不会把表弄坏的手法。下一课开始写公式的时候，你会发现公式写在哪、结果去哪看、写错了怎么查，全是这两课讲过的东西。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>打开任意一张 Google Sheets 表格，从上到下指得出标题栏、菜单栏、工具栏、编辑栏、网格区、底部工作表标签各是干什么的。</li>
+        <li>新建一张空白表格，给它改名字，知道表格是自动保存的，改完看一眼保存状态再关页面。</li>
+        <li>说得出单元格、行、列、工作表四个概念，读得出 B2 这样的单元格地址，知道编辑栏里看到的才是单元格真正存的内容。</li>
+        <li>在“记录”表里按分类筛选，比如只看“维修”的记录；筛选条件可以叠加，筛空了知道把条件放宽，取消筛选让所有行回来。</li>
+        <li>按日期给“记录”表排序，勾上“数据包含标题行”，排完检查行数和三行内容对不对得上，错了马上撤销。</li>
+        <li>冻结首行，让表头在滚动时一直可见；把 D 列时长分钟保护起来，试着改它的时候能看到保护提醒。</li>
+        <li>遇到“行数变少了”“表头跑中间了”“冻结没生效”“保护没拦住”这几种情况，能按现象一步步找原因，而不是全部撤销重来。</li>
+      </ul>
+      <h2>本班考核题</h2>
+      <p>下面的四道题都在你自己的“记录”表上做，不用外部链接，做完就算入门班过关。做之前先确认打开的是“随手笔记 — 记录”表里“记录”这个工作表标签，做完之后检查数据一行没少。</p>
+      <p>1. 筛选 + 排序：创建筛选器，先按 F 列分类筛出“维修”，再按 G 列优先级筛出“高”，数一数还剩几行；然后按 A 列日期升序排列，截图或者记下排在最上面三行的日期和内容；最后取消所有筛选条件，确认所有行都回来了。<br>2. 冻结首行：冻结首行，往下滚动到第 30 行以下，确认表头还留在屏幕最上面；再取消冻结，重新冻一次，练到一次成功。<br>3. 保护 D 列：选中 D 列整列，设置区域保护，名字起为“D 列时长分钟”，权限选“仅限您自己可以编辑”；设好之后试着在 D2 里输入一个数字，看表格弹不弹保护提醒，再按 Esc 取消输入。<br>4. 综合：按顺序做一遍——冻结首行 → 按分类筛出你最常用的一个分类 → 按日期降序排列（最近的在最上面）→ 取消筛选 → 确认 D 列保护还在；做完之后说出每一步你是在哪个菜单里找到这个功能的。</p>
+      <h2>下一步</h2>
+      <p><a href="gs-03-formula-basics.html">初级班第 3 课</a>开始，我们第一次写公式。问题就从你最熟悉的地方来：D 列的时长分钟，到底是怎么算出来的？第 3 课会讲公式是什么、怎么写、写错了怎么办——等号开头、单元格地址怎么引用、公式出错时表格会怎么告诉你。入门班你学会的是“认路”和“动手”，初级班你要学会的是“让表格替你算”。带着冻结好的首行、筛得顺手的筛选器、锁好的 D 列去上第 3 课，公式写在哪、结果去哪看，你都已经知道了。</p>
+      <div class="lesson-nav">
+        <a href="gs-02-filter-sort-freeze-protect.html">← 上一课：第 2 课：筛选、排序、冻结与区域保护</a>
+        <a href="../sheets-course.html">课程目录</a>
+        <a href="gs-03-formula-basics.html">下一课：初级班第 3 课：公式基础 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
