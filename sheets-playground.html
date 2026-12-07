@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>表格函数练习场</title>
+<style>
+  :root{
+    --bg:#f4f6f3; --card:#ffffff; --ink:#1c2420; --muted:#5d6a62;
+    --line:#d9e0d9; --head:#eef2ee;
+    --green:#177a3c; --green-soft:#e2f2e6; --green-ink:#0e5c2b;
+    --amber:#b26a00; --amber-soft:#fdf0d3; --amber-line:#e8a81c;
+    --blue:#1a5fb4; --blue-soft:#e1edfb;
+    --red:#b3261e; --red-soft:#fbe7e5;
+    --shadow:0 1px 3px rgba(20,40,25,.08),0 6px 20px rgba(20,40,25,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#121613; --card:#1b211c; --ink:#e8ede9; --muted:#9fb0a4;
+      --line:#333d35; --head:#232a24;
+      --green:#3fae62; --green-soft:#1d3524; --green-ink:#8fd6a5;
+      --amber:#e8b34b; --amber-soft:#3a2f14; --amber-line:#c78f1a;
+      --blue:#6aa8e8; --blue-soft:#1c2f47;
+      --red:#f08a82; --red-soft:#3d201d;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+    line-height:1.45;
+  }
+  button{font:inherit;cursor:pointer;color:inherit}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .wrap{max-width:1020px;margin:0 auto;padding:20px 16px 40px}
+
+  /* ---------- top ---------- */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  h1{font-size:26px;margin:0;font-weight:800;letter-spacing:.01em}
+  .sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+  .progress{text-align:right;min-width:150px}
+  .progress .n{font-size:15px;font-weight:700}
+  .progress .n b{color:var(--green);font-size:20px}
+  .bar{height:8px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .45s ease}
+
+  /* ---------- function chips ---------- */
+  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:18px 0 16px}
+  .chip{
+    min-height:56px;padding:7px 6px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--card);text-align:center;position:relative;transition:border-color .15s,background .15s;
+  }
+  .chip .fn{display:block;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-weight:700;font-size:16px}
+  .chip .tg{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .chip:hover{border-color:var(--green)}
+  .chip.on{border-color:var(--green);background:var(--green-soft)}
+  .chip.on .tg{color:var(--green-ink)}
+  .chip .done{
+    position:absolute;top:-7px;right:-5px;width:20px;height:20px;border-radius:50%;
+    background:var(--green);color:#fff;font-size:12px;line-height:20px;font-weight:800;display:none;
+  }
+  .chip.is-done .done{display:block}
+
+  /* ---------- stage ---------- */
+  .stage{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .sheet-card{padding:16px}
+  .sheet-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sheet-title .t{font-size:19px;font-weight:800}
+  .sheet-title .hint{margin-left:auto;font-size:13px;color:var(--amber);font-weight:700}
+
+  table.sheet{width:100%;border-collapse:collapse;font-size:17px}
+  table.sheet th,table.sheet td{border:1px solid var(--line);padding:0;height:46px}
+  table.sheet th{background:var(--head);color:var(--muted);font-size:13px;font-weight:600;text-align:center}
+  td.rownum,th.corner{width:34px;background:var(--head);color:var(--muted);font-size:13px;text-align:center}
+  td.label{padding:0 14px;font-weight:600}
+  td.val{width:42%;position:relative}
+  td.val input{
+    width:100%;height:46px;border:0;background:transparent;color:var(--ink);
+    font:inherit;font-weight:700;text-align:right;padding:0 34px 0 10px;
+    font-variant-numeric:tabular-nums;border-radius:0;
+  }
+  td.val input:focus{outline:none;box-shadow:inset 0 0 0 2.5px var(--blue)}
+  td.val .fixed{display:block;text-align:right;padding:0 34px 0 10px;color:var(--muted);font-weight:700;line-height:46px}
+  td.val .badge{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%) scale(.4);
+    width:20px;height:20px;border-radius:50%;font-size:12px;font-weight:800;line-height:20px;
+    text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
+  }
+  td.val .badge.yes{background:var(--green);color:#fff}
+  td.val .badge.no{background:var(--red-soft);color:var(--red)}
+  tr.src td.label,tr.src td.val{background:var(--amber-soft)}
+  tr.src td.val{box-shadow:inset 0 0 0 2.5px var(--amber-line)}
+  tr.match td.label,tr.match td.val{background:var(--green-soft)}
+  tr.match td.val{box-shadow:inset 0 0 0 2.5px var(--green)}
+  tr.dim td{opacity:.38}
+  tr.show-badge .badge{opacity:1;transform:translateY(-50%) scale(1)}
+  tr.result td{border-top:3px solid var(--green);height:54px}
+  tr.result td.label{font-weight:800}
+  tr.result td.val{text-align:right;padding:0 34px 0 10px;font-size:24px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+  tr.result.revealed td.val{background:var(--blue-soft);color:var(--blue)}
+  tr.result.revealed td.val .pop{display:inline-block;animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(.4)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+
+  .lookup-row{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .lookup-row .lab{font-size:15px;font-weight:700}
+  .lookup-row button{
+    min-height:40px;padding:6px 18px;border-radius:99px;border:1.5px solid var(--line);
+    background:var(--card);font-weight:700;font-size:16px;
+  }
+  .lookup-row button.on{border-color:var(--green);background:var(--green-soft);color:var(--green-ink)}
+  .slider-row{display:flex;align-items:center;gap:12px;margin-top:16px}
+  .slider-row .lab{font-size:15px;font-weight:700;white-space:nowrap}
+  .slider-row input[type=range]{flex:1;min-height:40px;accent-color:var(--green)}
+  .slider-row .sv{font-size:19px;font-weight:800;min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- steps panel ---------- */
+  .panel{padding:18px}
+  .formula{
+    font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:clamp(19px,3.4vw,25px);
+    font-weight:700;background:var(--head);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;overflow-wrap:anywhere;line-height:1.35;
+  }
+  .formula .f{color:var(--green)}
+  .formula .r{color:var(--amber);background:var(--amber-soft);border-radius:5px;padding:0 3px}
+  .formula .s{color:var(--blue)}
+  .steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+  .steps li{
+    display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border-radius:12px;
+    border:1.5px solid transparent;color:var(--muted);transition:background .2s,color .2s,border-color .2s;
+  }
+  .steps .no{
+    flex:none;width:28px;height:28px;border-radius:50%;background:var(--line);color:var(--muted);
+    font-weight:800;text-align:center;line-height:28px;font-size:15px;margin-top:1px;
+  }
+  .steps .tx{font-size:17px;font-weight:600;padding-top:2px;overflow-wrap:anywhere}
+  .steps .tx .calc{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-weight:700}
+  .steps li.active{background:var(--amber-soft);border-color:var(--amber-line);color:var(--ink)}
+  .steps li.active .no{background:var(--amber-line);color:#fff}
+  .steps li.passed{color:var(--ink)}
+  .steps li.passed .no{background:var(--green);color:#fff}
+  .panel-btns{display:flex;gap:10px;margin-top:18px}
+  .btn-main{
+    flex:1;min-height:54px;border:0;border-radius:13px;background:var(--green);color:#fff;
+    font-size:19px;font-weight:800;box-shadow:0 3px 10px rgba(23,122,60,.3);
+  }
+  .btn-main:active{transform:translateY(1px)}
+  .btn-ghost{
+    min-height:54px;padding:0 20px;border-radius:13px;border:1.5px solid var(--line);
+    background:var(--card);font-size:16px;font-weight:700;color:var(--muted);
+  }
+
+  /* ---------- quiz ---------- */
+  .quiz{margin-top:16px;padding:18px}
+  .quiz .qhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .quiz .qtag{font-size:13px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:3px 10px;border-radius:99px}
+  .quiz .q{font-size:18px;font-weight:700}
+  .quiz .q .mono{font-family:ui-monospace,"SF Mono",Consolas,monospace}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .opt{
+    min-height:54px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);
+    font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;padding:8px 6px;
+  }
+  .opt:hover{border-color:var(--blue)}
+  .opt.right{border-color:var(--green);background:var(--green-soft);color:var(--green-ink)}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red);animation:shake .35s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .feedback{min-height:26px;margin:12px 2px 0;font-size:16px;font-weight:700}
+  .feedback.good{color:var(--green)}
+  .feedback.bad{color:var(--red)}
+
+  .foot{margin-top:22px;text-align:center}
+  .foot a{color:var(--muted);font-size:14.5px;display:inline-block;padding:8px 10px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (max-width:760px){
+    .wrap{padding:16px 12px 34px}
+    h1{font-size:23px}
+    .progress{width:100%}
+    .progress .n{text-align:right}
+    .stage{grid-template-columns:1fr}
+    .chips{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+    .opts{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .opt{font-size:17px}
+    table.sheet{font-size:16px}
+    .formula{font-size:16.5px;padding:12px 13px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>点一个函数，看它怎么算</h1>
+      <p class="sub">格子里的数字可以改，改完结果跟着变。</p>
+    </div>
+    <div class="progress" aria-label="学习进度">
+      <div class="n">答对 <b id="doneCount">0</b> / <span id="totalCount">11</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+    </div>
+  </div>
+
+  <nav class="chips" id="chips" aria-label="选一个函数"></nav>
+
+  <div class="stage">
+    <section class="card sheet-card" aria-label="练习表格">
+      <div class="sheet-title">
+        <span class="t" id="sheetTitle"></span>
+        <span class="hint">数字可改 ✎</span>
+      </div>
+      <div id="sheetBox"></div>
+      <div id="extraBox"></div>
+    </section>
+
+    <section class="card panel" aria-label="一步步看">
+      <div class="formula" id="formula" aria-label="公式"></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="panel-btns">
+        <button class="btn-main" id="nextBtn" type="button"></button>
+        <button class="btn-ghost" id="resetBtn" type="button">重看</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card quiz" aria-label="小试一下">
+    <div class="qhead">
+      <span class="qtag">小试一下</span>
+      <span class="q" id="quizQ"></span>
+    </div>
+    <div class="opts" id="quizOpts"></div>
+    <p class="feedback" id="quizFeedback" role="status"></p>
+  </section>
+
+  <p class="foot"><a href="https://thygh687.github.io/sheets-course.html">想看完整课程 → 表格函数课</a></p>
+  <p class="sr" role="status" id="live"></p>
+</div>
+
+<script>
+"use strict";
+/* 每课：一个日常例子 + 三步演示 + 一道小题。文字尽量少，靠圈格子说话。 */
+function fmt(n){
+  if (typeof n !== "number" || !isFinite(n)) return "—";
+  var r = Math.round(n * 100) / 100;
+  return String(r);
+}
+var DEFS = [
+  {
+    id:"add", fn:"=B2+B3", tag:"两格相加", title:"购物清单", colA:"东西", colB:"价钱（元）",
+    rows:[["苹果",12],["牛奶",18]],
+    resultLabel:"合计",
+    formula:'<span class="f">=</span><span class="r">B2</span>+<span class="r">B3</span>',
+    step1:"先看这两个格子：B2 和 B3",
+    calc:function(v){ return v[0]+" + "+v[1]; },
+    step2pre:"把两个数加起来：",
+    result:function(v){ return fmt(v[0]+v[1])+" 元"; },
+    quiz:{q:'<span class="mono">=B2+B3</span>，B2 是 5，B3 是 7，结果是？',
+          opts:["57","12","35"], ans:1, why:"5 + 7 = 12，不是把 5 和 7 拼起来。"}
+  },
+  {
+    id:"sum", fn:"SUM", tag:"全部加起来", title:"购物清单", colA:"东西", colB:"价钱（元）",
+    rows:[["苹果",12],["牛奶",18],["面包",9],["鸡蛋",15]],
+    resultLabel:"合计",
+    formula:'=<span class="f">SUM</span>(<span class="r">B2:B5</span>)',
+    step1:"B2:B5，就是 B2 到 B5 这一串",
+    calc:function(v){ return v.join(" + "); },
+    step2pre:"全部加起来：",
+    result:function(v){ return fmt(v.reduce(function(a,b){return a+b;},0))+" 元"; },
+    quiz:{q:'<span class="mono">=SUM(B2:B4)</span>，三个格子是 10、20、30，结果是？',
+          opts:["30","50","60"], ans:2, why:"10 + 20 + 30 = 60。"}
+  },
+  {
+    id:"average", fn:"AVERAGE", tag:"求平均", title:"小明的成绩", colA:"科目", colB:"分数",
+    rows:[["语文",88],["数学",92],["英语",85]],
+    resultLabel:"平均分",
+    formula:'=<span class="f">AVERAGE</span>(<span class="r">B2:B4</span>)',
+    step1:"圈出三科分数",
+    calc:function(v){ return "("+v.join(" + ")+") ÷ 3"; },
+    step2pre:"先加起来，再除以 3 科：",
+    result:function(v){ return fmt(Math.round(v.reduce(function(a,b){return a+b;},0)/v.length*10)/10)+" 分"; },
+    quiz:{q:'<span class="mono">=AVERAGE(B2:B3)</span>，两科是 80 和 90，平均是？',
+          opts:["85","90","170"], ans:0, why:"(80 + 90) ÷ 2 = 85。"}
+  },
+  {
+    id:"max", fn:"MAX", tag:"找最大", title:"数学成绩", colA:"学生", colB:"分数",
+    rows:[["小明",88],["小红",95],["小刚",76],["小丽",91]],
+    resultLabel:"最高分",
+    formula:'=<span class="f">MAX</span>(<span class="r">B2:B5</span>)',
+    step1:"圈出全部分数",
+    calc:function(v){ return v.join("、"); },
+    step2pre:"挨个比，留下最大的：",
+    match:function(v){ var m=Math.max.apply(null,v); return v.map(function(x){return x===m;}); },
+    result:function(v){ return fmt(Math.max.apply(null,v))+" 分"; },
+    quiz:{q:'<span class="mono">=MAX(B2:B4)</span>，分数是 70、99、85，结果是？',
+          opts:["70","85","99"], ans:2, why:"MAX 只留最大的那个：99。"}
+  },
+  {
+    id:"min", fn:"MIN", tag:"找最小", title:"水杯比价", colA:"店铺", colB:"价钱（元）",
+    rows:[["甲店",39],["乙店",32],["丙店",45]],
+    resultLabel:"最低价",
+    formula:'=<span class="f">MIN</span>(<span class="r">B2:B4</span>)',
+    step1:"圈出三家店的价钱",
+    calc:function(v){ return v.join("、"); },
+    step2pre:"挨个比，留下最小的：",
+    match:function(v){ var m=Math.min.apply(null,v); return v.map(function(x){return x===m;}); },
+    result:function(v){ return fmt(Math.min.apply(null,v))+" 元"; },
+    quiz:{q:'<span class="mono">=MIN(B2:B4)</span>，价钱是 15、9、20，结果是？',
+          opts:["9","15","20"], ans:0, why:"MIN 只留最小的那个：9。"}
+  },
+  {
+    id:"count", fn:"COUNT", tag:"数个数", title:"交卷情况", colA:"学生", colB:"分数",
+    rows:[["小明",88],["小红",92],["小刚","缺考"],["小丽",85]],
+    resultLabel:"交卷人数",
+    formula:'=<span class="f">COUNT</span>(<span class="r">B2:B5</span>)',
+    step1:"圈出这一列",
+    calc:function(v){ return v.filter(function(x){return typeof x==="number";}).join("、"); },
+    step2pre:"只数数字，文字不算：",
+    match:function(v){ return v.map(function(x){return typeof x==="number";}); },
+    badges:true,
+    result:function(v){ return v.filter(function(x){return typeof x==="number";}).length+" 人"; },
+    quiz:{q:'<span class="mono">=COUNT(B2:B4)</span>，格子是 70、缺考、80，结果是？',
+          opts:["3","2","150"], ans:1, why:"COUNT 只数数字，缺考是文字，不算。"}
+  },
+  {
+    id:"if", fn:"IF", tag:"判断", title:"及格了吗", colA:"学生", colB:"分数",
+    rows:[["小明",72]],
+    resultLabel:"判断",
+    formula:'=<span class="f">IF</span>(<span class="r">B2</span>&gt;=60,<span class="s">"及格"</span>,<span class="s">"不及格"</span>)',
+    step1:"只看这一个格子：B2",
+    calc:function(v){ return v[0]>=60 ? v[0]+" ≥ 60 ✓" : v[0]+" < 60 ✕"; },
+    step2pre:"够 60 吗？",
+    slider:{min:0,max:100,step:1,label:"拖一拖分数"},
+    result:function(v){ return v[0]>=60 ? "及格" : "不及格"; },
+    quiz:{q:'<span class="mono">=IF(B2&gt;=60,"及格","不及格")</span>，B2 是 50，结果是？',
+          opts:["及格","不及格","50"], ans:1, why:"50 不到 60，走后面那个：不及格。"}
+  },
+  {
+    id:"countif", fn:"COUNTIF", tag:"按条件数", title:"数学成绩", colA:"学生", colB:"分数",
+    rows:[["小明",88],["小红",45],["小刚",92],["小丽",57],["小强",76]],
+    resultLabel:"及格人数",
+    formula:'=<span class="f">COUNTIF</span>(<span class="r">B2:B6</span>,<span class="s">"&gt;=60"</span>)',
+    step1:"圈出全部分数",
+    calc:function(v){ return "≥60 的有 "+v.filter(function(x){return x>=60;}).length+" 个"; },
+    step2pre:"只数够 60 的：",
+    match:function(v){ return v.map(function(x){return x>=60;}); },
+    badges:true,
+    result:function(v){ return v.filter(function(x){return x>=60;}).length+" 人"; },
+    quiz:{q:'<span class="mono">=COUNTIF(B2:B4,"&gt;=60")</span>，分数是 70、50、90，结果是？',
+          opts:["1","2","3"], ans:1, why:"70 和 90 够 60，一共 2 个。"}
+  },
+  {
+    id:"sumif", fn:"SUMIF", tag:"按条件加", title:"本周开销", colA:"类别", colB:"金额（元）",
+    rows:[["吃饭",35],["交通",12],["吃饭",28],["购物",60],["吃饭",22]],
+    resultLabel:"吃饭共花",
+    formula:'=<span class="f">SUMIF</span>(<span class="r">A2:A6</span>,<span class="s">"吃饭"</span>,<span class="r">B2:B6</span>)',
+    step1:"左边看类别，右边看金额",
+    calc:function(v,labels){ return v.filter(function(_,i){return labels[i]==="吃饭";}).join(" + "); },
+    step2pre:"只加「吃饭」的：",
+    match:function(v,labels){ return labels.map(function(l){return l==="吃饭";}); },
+    badges:true,
+    result:function(v,labels){ return fmt(v.reduce(function(a,x,i){return labels[i]==="吃饭"?a+x:a;},0))+" 元"; },
+    quiz:{q:'只加「吃饭」：吃饭 10、交通 5、吃饭 20，结果是？',
+          opts:["35","30","15"], ans:1, why:"10 + 20 = 30，交通那 5 块不算。"}
+  },
+  {
+    id:"round", fn:"ROUND", tag:"四舍五入", title:"平均分", colA:"项目", colB:"分数",
+    rows:[["平均分",88.346]],
+    resultLabel:"保留 1 位",
+    formula:'=<span class="f">ROUND</span>(<span class="r">B2</span>,1)',
+    step1:"只看这一个格子：B2",
+    calc:function(v){ return v[0]+" → 留 1 位小数"; },
+    step2pre:"后面的小数四舍五入：",
+    slider:{min:80,max:95,step:0.01,label:"拖一拖分数"},
+    result:function(v){ return fmt(Math.round(v[0]*10)/10)+" 分"; },
+    quiz:{q:'<span class="mono">=ROUND(3.14159,2)</span>，保留 2 位小数，结果是？',
+          opts:["3.1","3.14","3.15"], ans:1, why:"3.141… 第 3 位是 1，舍掉，得 3.14。"}
+  },
+  {
+    id:"vlookup", fn:"VLOOKUP", tag:"查价格", title:"商品价格表", colA:"商品", colB:"价钱（元）",
+    rows:[["苹果",6],["牛奶",12],["面包",9],["鸡蛋",15]],
+    resultLabel:"查到的价钱",
+    lookup:"牛奶",
+    formulaFor:function(d){ return '=<span class="f">VLOOKUP</span>(<span class="s">"'+d.lookup+'"</span>,<span class="r">A2:B5</span>,2,FALSE)'; },
+    step1:"在整张表里找",
+    calc:function(v,labels,d){ return "找到「"+d.lookup+"」这一行"; },
+    step2pre:"",
+    match:function(v,labels,d){ return labels.map(function(l){return l===d.lookup;}); },
+    badges:true,
+    result:function(v,labels,d){ return fmt(v[labels.indexOf(d.lookup)])+" 元"; },
+    quiz:{q:'价格表里苹果 6 元、面包 9 元。用 VLOOKUP 查「面包」，结果是？',
+          opts:["6 元","9 元","15 元"], ans:1, why:"找到面包那一行，取它的价钱：9 元。"}
+  }
+];
+
+var cur = 0;          /* 当前函数下标 */
+var step = 0;         /* 0 未开始，1 圈格子，2 计算，3 出结果 */
+var done = {};        /* id -> true（小题答对） */
+var quizState = {};   /* id -> "right" | 已选错的下标集合 */
+
+var chipsEl = document.getElementById("chips");
+var sheetTitleEl = document.getElementById("sheetTitle");
+var sheetBox = document.getElementById("sheetBox");
+var extraBox = document.getElementById("extraBox");
+var formulaEl = document.getElementById("formula");
+var stepsEl = document.getElementById("steps");
+var nextBtn = document.getElementById("nextBtn");
+var resetBtn = document.getElementById("resetBtn");
+var quizQ = document.getElementById("quizQ");
+var quizOpts = document.getElementById("quizOpts");
+var quizFeedback = document.getElementById("quizFeedback");
+var live = document.getElementById("live");
+
+document.getElementById("totalCount").textContent = DEFS.length;
+
+function def(){ return DEFS[cur]; }
+function values(){ return def().rows.map(function(r){ return r[1]; }); }
+function labels(){ return def().rows.map(function(r){ return r[0]; }); }
+function matchArr(){
+  var d = def();
+  if (!d.match) return d.rows.map(function(){ return true; });
+  return d.match(values(), labels(), d);
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- chips ---------- */
+DEFS.forEach(function(d, i){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip";
+  b.dataset.i = i;
+  b.innerHTML = '<span class="done" aria-hidden="true">✓</span>' +
+                '<span class="fn">'+esc(d.fn)+'</span>' +
+                '<span class="tg">'+esc(d.tag)+'</span>';
+  b.setAttribute("aria-label", d.fn + "，" + d.tag);
+  b.addEventListener("click", function(){ select(i); });
+  chipsEl.appendChild(b);
+});
+
+function refreshChips(){
+  Array.prototype.forEach.call(chipsEl.children, function(b, i){
+    b.classList.toggle("on", i === cur);
+    b.classList.toggle("is-done", !!done[DEFS[i].id]);
+    if (i === cur) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current");
+  });
+  var n = Object.keys(done).length;
+  document.getElementById("doneCount").textContent = n;
+  document.getElementById("barFill").style.width = (n / DEFS.length * 100) + "%";
+}
+
+/* ---------- sheet ---------- */
+function renderSheet(){
+  var d = def();
+  sheetTitleEl.textContent = d.title;
+  var html = '<table class="sheet"><thead><tr>' +
+    '<th class="corner"></th><th>A · '+esc(d.colA)+'</th><th>B · '+esc(d.colB)+'</th></tr></thead><tbody>';
+  d.rows.forEach(function(r, i){
+    var cell;
+    if (typeof r[1] === "number"){
+      cell = '<input type="number" inputmode="decimal" data-row="'+i+'" value="'+r[1]+'" ' +
+             'aria-label="'+esc(r[0])+' 的数字，可以改">';
+    } else {
+      cell = '<span class="fixed">'+esc(r[1])+'</span>';
+    }
+    html += '<tr data-row="'+i+'"><td class="rownum">'+(i+2)+'</td>' +
+            '<td class="label">'+esc(r[0])+'</td>' +
+            '<td class="val">'+cell+'<span class="badge" aria-hidden="true"></span></td></tr>';
+  });
+  html += '<tr class="result" id="resultRow"><td class="rownum">'+(d.rows.length+2)+'</td>' +
+          '<td class="label">'+esc(d.resultLabel)+'</td>' +
+          '<td class="val"><span id="resultVal">?</span></td></tr>';
+  html += '</tbody></table>';
+  sheetBox.innerHTML = html;
+
+  Array.prototype.forEach.call(sheetBox.querySelectorAll("input[data-row]"), function(inp){
+    inp.addEventListener("input", function(){
+      var i = Number(inp.dataset.row);
+      var v = parseFloat(inp.value);
+      if (!isNaN(v)) def().rows[i][1] = v;
+      syncSlider();
+      updateDynamic();
+    });
+    inp.addEventListener("blur", function(){
+      inp.value = def().rows[Number(inp.dataset.row)][1];
+    });
+  });
+
+  /* extra controls: slider / lookup picker */
+  extraBox.innerHTML = "";
+  if (d.slider){
+    var row = document.createElement("div");
+    row.className = "slider-row";
+    row.innerHTML = '<span class="lab">'+esc(d.slider.label)+'</span>' +
+      '<input type="range" id="slider" min="'+d.slider.min+'" max="'+d.slider.max+'" step="'+d.slider.step+'" ' +
+      'value="'+d.rows[0][1]+'" aria-label="'+esc(d.slider.label)+'">' +
+      '<span class="sv" id="sliderVal"></span>';
+    extraBox.appendChild(row);
+    row.querySelector("#slider").addEventListener("input", function(e){
+      d.rows[0][1] = parseFloat(e.target.value);
+      var inp = sheetBox.querySelector('input[data-row="0"]');
+      if (inp) inp.value = d.rows[0][1];
+      updateDynamic();
+    });
+  }
+  if (d.lookup){
+    var lrow = document.createElement("div");
+    lrow.className = "lookup-row";
+    lrow.innerHTML = '<span class="lab">要查：</span>';
+    d.rows.forEach(function(r){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = r[0];
+      b.className = r[0] === d.lookup ? "on" : "";
+      b.addEventListener("click", function(){
+        d.lookup = r[0];
+        renderSheet(); updateDynamic();
+      });
+      lrow.appendChild(b);
+    });
+    extraBox.appendChild(lrow);
+  }
+  syncSlider();
+}
+
+function syncSlider(){
+  var s = document.getElementById("slider");
+  var sv = document.getElementById("sliderVal");
+  if (s){ s.value = def().rows[0][1]; }
+  if (sv){ sv.textContent = def().rows[0][1]; }
+}
+
+/* ---------- steps / result ---------- */
+function stepTexts(){
+  var d = def(), v = values(), lb = labels();
+  var calcTxt = d.calc(v, lb, d);
+  return [
+    d.step1,
+    (d.step2pre ? esc(d.step2pre) : "") +
+      (step >= 2 ? '<span class="calc">'+esc(calcTxt)+'</span>' : '<span class="calc">…</span>'),
+    "结果写进下面的格子" +
+      (step >= 3 ? '：<span class="calc">'+esc(d.result(v, lb, d))+'</span>' : "")
+  ];
+}
+
+function updateDynamic(){
+  var d = def();
+  formulaEl.innerHTML = d.formulaFor ? d.formulaFor(d) : d.formula;
+
+  var texts = stepTexts();
+  stepsEl.innerHTML = texts.map(function(t, i){
+    var cls = step === i + 1 ? "active" : (step > i + 1 ? "passed" : "");
+    var no = step > i + 1 ? "✓" : String(i + 1);
+    return '<li class="'+cls+'"><span class="no" aria-hidden="true">'+no+'</span>' +
+           '<span class="tx">'+t+'</span></li>';
+  }).join("");
+
+  var m = matchArr();
+  Array.prototype.forEach.call(sheetBox.querySelectorAll("tr[data-row]"), function(tr, i){
+    tr.classList.toggle("src", step === 1);
+    tr.classList.toggle("match", step >= 2 && !!m[i]);
+    tr.classList.toggle("dim", step >= 2 && !m[i] && !!d.match);
+    tr.classList.toggle("show-badge", step >= 2 && !!d.badges);
+    var badge = tr.querySelector(".badge");
+    if (badge){
+      badge.textContent = m[i] ? "✓" : "✕";
+      badge.className = "badge " + (m[i] ? "yes" : "no");
+    }
+  });
+
+  var rr = document.getElementById("resultRow");
+  var rv = document.getElementById("resultVal");
+  if (rr && rv){
+    var revealed = step >= 3;
+    rr.classList.toggle("revealed", revealed);
+    var txt = revealed ? d.result(values(), labels(), d) : "?";
+    if (rv.textContent !== txt){
+      rv.innerHTML = '<span class="pop">'+esc(txt)+'</span>';
+    }
+  }
+
+  nextBtn.textContent =
+    step === 0 ? "▶ 一步步看" :
+    step === 1 ? "下一步：怎么算 →" :
+    step === 2 ? "下一步：看结果 →" :
+    (cur < DEFS.length - 1 ? "下一个函数：" + DEFS[cur + 1].fn + " →" : "回到第一个 ↺");
+  syncSlider();
+}
+
+/* ---------- quiz ---------- */
+function renderQuiz(){
+  var d = def(), q = d.quiz;
+  quizQ.innerHTML = q.q;
+  quizOpts.innerHTML = "";
+  var st = quizState[d.id] || {};
+  q.opts.forEach(function(o, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt";
+    b.textContent = o;
+    if (st.right && i === q.ans) b.classList.add("right");
+    if (st.wrong && st.wrong[i]) b.classList.add("wrong");
+    b.addEventListener("click", function(){
+      var s = quizState[d.id] || (quizState[d.id] = {});
+      if (i === q.ans){
+        s.right = true;
+        done[d.id] = true;
+        quizFeedback.textContent = "✓ 答对了。" + q.why;
+        quizFeedback.className = "feedback good";
+        live.textContent = "答对了。" + q.why;
+      } else {
+        (s.wrong = s.wrong || {})[i] = true;
+        quizFeedback.textContent = "✕ 不对，再想想，或者点上面的「一步步看」。";
+        quizFeedback.className = "feedback bad";
+        live.textContent = "不对，再试一次。";
+      }
+      renderQuiz();
+      refreshChips();
+    });
+    quizOpts.appendChild(b);
+  });
+  if (st.right){
+    quizFeedback.textContent = "✓ 答对了。" + q.why;
+    quizFeedback.className = "feedback good";
+  } else if (st.wrong && Object.keys(st.wrong).length){
+    quizFeedback.textContent = "✕ 不对，再想想，或者点上面的「一步步看」。";
+    quizFeedback.className = "feedback bad";
+  } else {
+    quizFeedback.textContent = "";
+    quizFeedback.className = "feedback";
+  }
+}
+
+/* ---------- flow ---------- */
+function select(i){
+  cur = i;
+  step = 0;
+  refreshChips();
+  renderSheet();
+  updateDynamic();
+  renderQuiz();
+  live.textContent = def().fn + "，" + def().tag + "。点一步步看。";
+}
+
+nextBtn.addEventListener("click", function(){
+  if (step < 3){
+    step += 1;
+    updateDynamic();
+    var plain = stepsEl.children[step - 1];
+    if (plain) live.textContent = plain.textContent;
+  } else {
+    select(cur < DEFS.length - 1 ? cur + 1 : 0);
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+});
+resetBtn.addEventListener("click", function(){
+  step = 0;
+  updateDynamic();
+});
+
+select(0);
+</script>
+</body>
+</html>
