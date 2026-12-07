@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>表格函数 第 19 课：QUERY（下）与间接引用：INDIRECT、OFFSET、ADDRESS、COLUMN、ROW · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../sheets-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../sheets-course.html" class="active">表格函数</a></div>
+    <article>
+      <h1>表格函数 第 19 课：QUERY（下）与间接引用：INDIRECT、OFFSET、ADDRESS、COLUMN、ROW</h1>
+      <div class="meta"><span class="tag">进阶班</span>2026-12-07 · 进阶班</div>
+      <p>上一课的 QUERY 有一个明显的短板：条件是写死在公式里的。想查“上周学习类超过 60 分钟”，日期 11 月 30 日到 12 月 6 日是直接写在查询语句里的；下周想查 12 月 7 日到 13 日，得把公式打开、把两个日期一个一个改掉。改一次不难，改十次就烦了，而且每次改都有改错的风险。更麻烦的是：条件一多，改的地方就多，改漏一个，查出来的就是错的结果。这一课要解决的就是这个问题：让 QUERY 的条件从格子里读，改格子里的值，结果跟着变，公式一个字都不用动。再进一步，让 QUERY 查的区域本身也能动态切换：这个月查记录表，下个月查另一张表，公式还是同一个。这就是“间接引用”要干的活：引用不再指向一个写死的地址，而是指向一个能算出来的地址。</p>
+      <p><strong>本课涉及函数：QUERY（GROUP BY 分组统计）、INDIRECT、OFFSET、ADDRESS、COLUMN、ROW。</strong>学完能做到：QUERY 里用格子里的值当条件（改日期、改分类，结果自动重查）；用 GROUP BY 按分类汇总时长；用 INDIRECT 和 OFFSET 动态引用不同区域，同一套公式这个月查这张表、下个月查那张表。QUERY 的分组和间接引用合起来，就是第 21 课月度分析的发动机。</p>
+      <h2>GROUP BY：先分组，再汇总</h2>
+      <p>上一课的 QUERY 是“筛出行”，这一课先补它的另一半能力：GROUP BY 是“按组汇总”。写法是在 WHERE 后面加 <code>group by F</code>，再配上聚合函数：<code>=QUERY(记录!A:H,"select F, sum(D), count(A) where A&gt;=date '2026-11-01' and A&lt;=date '2026-11-30' group by F",1)</code>。这句话的意思是：把 11 月的记录按 F 列分类分开，每一类算出时长总和 sum(D) 和记录条数 count(A)。结果是一张小表：学习类一共多少分钟、多少条，工作类一共多少分钟、多少条，清清楚楚。GROUP BY 的规则是：SELECT 里出现的每一列，要么在 GROUP BY 里，要么包在聚合函数里，不能出现既不分组也不聚合的裸列——比如 select F, E, sum(D) group by F 是错的，因为 E 既没分组也没聚合，表格不知道该取哪一行的 E。</p>
+      <p>常用的聚合函数有五个：sum 求和、count 计数、avg 平均、max 最大、min 最小。想算“每个分类平均每次学多久”，写 <code>select F, avg(D) group by F</code>；想找“每个分类单次最长的一次”，写 <code>select F, max(D) group by F</code>。GROUP BY 还能按两列分组：<code>group by F, G</code> 是先按分类分、再按优先级分，结果是“学习类高优先级多少分钟、学习类中优先级多少分钟”这样的细表。分组之后还能再排序：<code>order by sum(D) desc</code> 是按时长总和从大到小排，第一行就是花时间最多的分类——第 21 课的“各分类时间占比”就是从这里来的，分组汇总出每个分类的分钟数，再除以总分钟数就是占比。</p>
+      <p>GROUP BY 有一个容易踩的坑：空值分组。F 列分类如果有空着没填的行，它们会被分进一个“空”的组里，汇总结果里多出一行没有分类名的数字。处理办法是在 WHERE 里先排除空分类：<code>where F is not null</code>，或者在汇总后人工检查那一行空组。另一个坑是日期分组：想按“天”汇总，group by A 就行；想按“周”或“月”汇总，QUERY 本身没有直接的按月分组，要先在原始表里加一列“月份”（比如用 TEXT(A2,"yyyy-mm") 生成），再 group by 那一列。记住这个思路：QUERY 分组只能按现成的列分，想按什么分，先把那一列造出来。</p>
+      <h2>变量条件：把条件从公式里搬到格子里</h2>
+      <p>现在解决上一课留下的核心问题：条件写死。办法是把查询语句从一段写死的文字，变成用 <code>&amp;</code> 拼接起来的文字。假设 J1 格子写开始日期、J2 写结束日期、J3 写分类，公式写成：<code>=QUERY(记录!A:H,"select A, E, D where F='"&amp;J3&amp;"' and D&gt;60 and A&gt;=date '"&amp;TEXT(J1,"yyyy-mm-dd")&amp;"' and A&lt;=date '"&amp;TEXT(J2,"yyyy-mm-dd")&amp;"' order by D desc",1)</code>。读这段公式要分段：双引号里的部分是固定文字，<code>&amp;J3&amp;</code> 是把 J3 格子的值拼进来，<code>&amp;TEXT(J1,"yyyy-mm-dd")&amp;</code> 是把 J1 的日期转成 QUERY 认得的 yyyy-mm-dd 文字再拼进来。拼接完成之后，QUERY 收到的查询语句和上一课手写的那句一模一样，只是日期和分类不再是写死的，而是从格子里读的。</p>
+      <p>这个技巧的关键点有三个。第一，文字条件拼接时，单引号要留在固定文字那一半里：<code>"where F='"&amp;J3&amp;"'"</code>，单引号开在 J3 前面、闭在 J3 后面，拼完之后 QUERY 看到的是 <code>F='学习'</code>，单引号一个不多一个不少。初学者最容易在这里丢一个引号，报错之后对着公式发呆——排错办法是把拼接结果先显示出来：把 <code>"select A, E, D where F='"&amp;J3&amp;"'"</code> 这一段单独放在一个格子里，看它拼出来的文字是不是你要的那句，确认无误再放进 QUERY。第二，日期条件拼接时必须用 TEXT 转成 yyyy-mm-dd 格式，因为格子里的日期在公式看来是一个数字（自 1899 年 12 月 30 日以来的天数），直接拼进去 QUERY 会看到一个五位数字，不是日期，条件就全错了。第三，数字条件拼接最简单，直接 <code>&amp;J4&amp;</code> 就行，数字不用引号、不用 TEXT，比如时长下限放在 J4 格子里，条件写 <code>"and D&gt;"&amp;J4</code>。</p>
+      <p>变量条件的好处在“反复查”的时候最明显。做一个月度分析，开始日期、结束日期、分类、时长下限四个条件全放在格子里，上面再配一个小标题“本月查询条件”，以后每个月只要改四个格子，整张查询结果自动重算；想换个分类看看，把 J3 从“学习”改成“工作”，结果立刻变成工作类的。这就是“参数化查询”：公式是死的、参数是活的，改参数不改公式。等到第 21 课做月度分析，你会把这套参数格子放在分析表的顶部，整张分析表变成一个“改几个格子就出新报表”的工具。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="变量条件与间接引用示意图">
+          <defs>
+            <marker id="gs19ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="30" y="20" width="240" height="56" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="150" y="44" text-anchor="middle" font-size="15" fill="#1a1a2e">参数格子：J1 开始日期</text>
+          <text x="150" y="64" text-anchor="middle" font-size="13" fill="#666">J2 结束日期 J3 分类 J4 时长下限</text>
+          <rect x="290" y="20" width="240" height="56" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="410" y="44" text-anchor="middle" font-size="15" fill="#1a1a2e">QUERY 公式：拼接查询语句</text>
+          <text x="410" y="64" text-anchor="middle" font-size="13" fill="#666">固定文字 + &amp;格子值&amp; 拼起来</text>
+          <rect x="30" y="110" width="500" height="56" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="134" text-anchor="middle" font-size="15" fill="#1a1a2e">INDIRECT：按格子里的表名，动态决定查哪张表</text>
+          <text x="280" y="154" text-anchor="middle" font-size="13" fill="#666">J5 写“记录”，就查记录表；改成“11月”，就查 11月表</text>
+          <rect x="30" y="200" width="500" height="56" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="224" text-anchor="middle" font-size="15" fill="#1a1a2e">结果：改参数格子 → 查询语句变了 → 结果自动重查</text>
+          <text x="280" y="244" text-anchor="middle" font-size="13" fill="#666">公式一个字都不用改</text>
+          <line x1="150" y1="76" x2="150" y2="108" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs19ar)"/>
+          <line x1="410" y1="76" x2="410" y2="108" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs19ar)"/>
+          <line x1="280" y1="166" x2="280" y2="198" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs19ar)"/>
+          <text x="280" y="285" text-anchor="middle" font-size="13" fill="#666">参数化查询：公式是死的，参数是活的</text>
+        </svg>
+        <figcaption>图：条件进格子、表名进格子，改格子就能重查，公式不用重写</figcaption>
+      </figure>
+      <h2>INDIRECT：按格子里的文字决定查哪张表</h2>
+      <p>变量条件解决的是“条件动态”，INDIRECT 解决的是“区域动态”。INDIRECT 的写法是 <code>=INDIRECT("记录!A:H")</code>，它把一段文字当成地址来引用。文字是写死的还看不出好处，好处在文字是拼出来的：假设 J5 格子写表名“记录”，公式写 <code>=QUERY(INDIRECT(J5&amp;"!A:H"),"select A, E, D where F='学习'",1)</code>，J5 写“记录”就查记录表，把 J5 改成“11月”就查 11月表，公式一个字不用改。想按月份分表存记录（每月一张表：11月、12月、1月），分析表顶部放一个月份选择格，整张分析跟着切换，这就是 INDIRECT 的典型用法。</p>
+      <p>用 INDIRECT 要注意三个地方。第一，它引用的地址是文字，所以表名里有特殊字符、空格或者中文都没关系，但文字必须拼得一字不差，表名错一个字就报 #REF!，排错时先把拼出来的地址单独显示在一个格子里检查。第二，INDIRECT 是“易失性函数”，每次表格有任何改动它都会重算，用的地方多了表格会变慢——第 21 课讲性能时会再说这一点，所以 INDIRECT 只用在“切换表”这种非用不可的地方，不要满表都是它。第三，INDIRECT 引用的表如果被改名或删除，公式立刻报错，而且报错信息不会告诉你原来指的表叫什么，所以用 INDIRECT 的表名最好写一份清单记下来，或者把表名放在参数格子里，改名时只改格子。</p>
+      <p>INDIRECT 还有一个常见搭档：和数据验证的下拉列表配合。把 J5 格子设成下拉列表，选项是所有月份表的表名（11月、12月、1月），你点一下下拉菜单选个月份，分析表就切换到那个月的数据。这比每次手工改表名舒服得多，也不会打错字。下拉列表的做法是：选中 J5，数据 → 数据验证 → 下拉列表，来源写表名清单。这一招在第 21 课的月度分析里就是“月份切换器”的做法。</p>
+      <h2>OFFSET、ADDRESS、COLUMN、ROW：算出来的地址</h2>
+      <p>INDIRECT 是“文字变地址”，OFFSET 是“从一个起点数格子”。<code>=OFFSET(A1,2,3)</code> 的意思是“从 A1 出发，往下 2 行、往右 3 列”，结果是 D3。OFFSET 还能返回一个区域：<code>=OFFSET(A1,1,0,10,8)</code> 是“从 A1 往下 1 行开始，取 10 行 8 列”，正好是记录表去掉标题行的数据区。OFFSET 的用武之地是“区域大小会变的引用”：记录表每月都在长高，写死 A2:H100 迟早不够，写成 OFFSET 动态算行数，区域自动跟着长。配合 COUNTA 算行数：<code>=OFFSET(记录!A1,1,0,COUNTA(记录!A:A)-1,8)</code>，行数等于 A 列非空数减去标题行，新增记录自动被包含进来。</p>
+      <p>ADDRESS 是“行列号变地址文字”：<code>=ADDRESS(3,5)</code> 返回“$E$3”，行号 3、列号 5 拼成 E3 的文字。ADDRESS 常和 INDIRECT 搭档：INDIRECT(ADDRESS(行,列)) 就是“按算出来的行列号去引用”。COLUMN 和 ROW 是反过来的工具：<code>=COLUMN(E2)</code> 返回 5（E 是第 5 列），<code>=ROW(E2)</code> 返回 2（第 2 行）。它们最常见的用法是写“能往右、往下复制的通用公式”：比如想做一个“取第 n 列”的公式，列号用 COLUMN() 算出来，公式往右拖一格，列号自动加一，不用手工改。四个函数合起来，拼出的就是“地址也能算出来”的能力：ADDRESS 把数字拼成地址文字，INDIRECT 把地址文字变成引用，OFFSET 从起点数格子定位，COLUMN 和 ROW 告诉你现在在第几行第几列。</p>
+      <p>但这四个函数也有代价，集中在两点：可读性和性能。OFFSET 和 INDIRECT 都是易失性函数，用得多表格会变慢；而且公式里全是行列数字，三个月后回来读，根本看不出它在引用哪块区域。所以使用原则是：能用直接引用就不用间接引用，只有“区域真的会动、表真的会换”的时候才上这些函数。第 21 课会专门讲什么时候该用、什么时候不该用，这里先记住它们的存在和基本写法。</p>
+      <p>再给一个 COLUMN 和 ROW 的具体例子，帮你把“通用公式”这个概念落到实处。假设你要做一张“每天时长”的小表，A 列是日期，B 列开始、想在 C 列写一个公式，往右复制到 D、E、F 列时自动变成取第 3、第 4、第 5 列的值。公式里用 COLUMN() 拿到自己所在的列号，再用这个列号去拼 INDIRECT(ADDRESS(ROW(),COLUMN()))，往右拖一格，列号自己加一，公式不用改一个字。这种写法在做“横着铺开”的报表时特别省事：写好第一个格子，往右一拖就是一整行，错也只可能错在第一个格子，改也只改一处。当然，这种公式读起来不如直接引用直观，所以只在“真的要拖很多格、手工改会改疯”的地方用，三个格子以内的活，直接写引用更清楚。</p>
+      <h2>什么时候用间接引用，什么时候别用</h2>
+      <p>判断标准只有一条：被引用的东西会不会动。表名每个月换一张，条件每个月改一次，区域每个月长几十行——这些“会动”的东西，值得用 INDIRECT 和 OFFSET；反过来，记录表就这一张、范围就固定在 A:H、条件一年也不改一次，写死反而更清楚、更快、更不容易错。很多新手学了间接引用之后，恨不得把全表都改成动态的，结果表格又慢又难读，这就是“为了动态而动态”。间接引用是工具，不是目标，目标永远是“改得少、错得少、跑得快”。</p>
+      <p>还有一个边界要划清：INDIRECT 只能引用同一个表格文件里的表，想引用另一个文件里的表，要用 IMPORTRANGE，那是另一套机制，第一次用要授权，而且不能和 INDIRECT 直接拼在一起动态换文件。员工表单后台表如果在另一个文件里，正确的做法是先用 IMPORTRANGE 把它引到一个“中转表”里，再对中转表用 QUERY 和 INDIRECT，不要试图一步到位。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>变量条件拼接是我见过新手放弃 QUERY 的头号原因，卡住的永远是引号。给你一个我自己的排错流程，照着做基本不会卡住：第一步，把查询语句的固定部分和拼接部分分开写在两个格子里，固定部分一个格子，拼出来的完整语句一个格子；第二步，看拼出来的完整语句，把它复制到记事本里读三遍，确认单引号成双成对、date 后面跟了单引号；第三步，把拼出来的语句整个包进 QUERY，跑通之后再把两个格子合并成一个公式。还有一个经验是关于 INDIRECT 的：表名清单一定要写下来，贴在分析表的顶部或者单独一个“说明”表里，写清楚每个表名是什么月份、谁建的、什么时候建的。我吃过亏：半年后回来，表名“11月”和“11月备份”分不清，INDIRECT 指错了表，分析数字全错，还花了半天才发现是表名的问题。</div>
+      <h2>动手做</h2>
+      <p>1. 写一个 GROUP BY 查询：按 F 列分类汇总 11 月的时长总和与记录条数，再按时长总和从大到小排，看看哪个分类花的时间最多。<br>2. 把 J1、J2、J3、J4 四个格子设成参数（开始日期、结束日期、分类、时长下限），用 &amp; 拼接写一个变量条件的 QUERY，改 J3 的分类，看结果是不是跟着变；改 J1 的日期，看结果是不是跟着变。<br>3. 把拼接出来的完整查询语句单独放在一个格子里显示出来，检查单引号和 date 的位置，确认无误再放进 QUERY。<br>4. 新建两张测试表“11月”和“12月”，各放几行假记录，J5 格子写表名，用 INDIRECT + QUERY 写一个能切换月份的查询，再把 J5 设成下拉列表，点一点切换，确认结果跟着换。<br>5. 用 OFFSET + COUNTA 写一个动态范围：记录表新增三行假记录，看动态范围是不是自动把新行包含进来了，再和写死的 A2:H100 对比，体会两者的区别。</p>
+      <h2>避坑</h2>
+      <p>别在 GROUP BY 里留裸列：SELECT 里的每一列要么在 GROUP BY 里，要么包在 sum、count、avg、max、min 里，否则报错；别漏了空值分组：分类有空行时 GROUP BY 会多出一行空组，先用 where F is not null 排除；别直接拼格子里的日期：日期在公式里是数字，必须用 TEXT 转成 yyyy-mm-dd 再拼进 date '...' 里；别丢了拼接时的单引号：文字条件的单引号要留在固定文字那一半，拼完先单独显示检查；别滥用 INDIRECT 和 OFFSET：它们是易失性函数，用多了表格变慢，只用在区域或表名真的会动的地方；别用 INDIRECT 跨文件：跨文件引用要用 IMPORTRANGE，INDIRECT 只管同一个文件里的表。</p>
+      <p>这一课你手里的 QUERY 已经从“写死的查询”变成了“参数化的查询”：条件进格子、表名进格子、区域自己会长。下一课我们换一个方向——<a href="gs-20-flatten-transpose-importxml.html">把表格本身变形</a>：FLATTEN 把多列压成一列，TRANSPOSE 行列互换，IMPORTXML 从网页上取数。变形的能力加上查询的能力，你的表格就开始像一个真正的数据工具了。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>GROUP BY 按列分组汇总：select F, sum(D), count(A) group by F，SELECT 里的列要么分组、要么聚合，不能留裸列；空分类先用 where F is not null 排除。</li>
+          <li>变量条件用 &amp; 拼接：固定文字 + 格子值拼成完整查询语句；文字条件单引号留在固定文字里，日期必须用 TEXT 转成 yyyy-mm-dd 再拼进 date '...'。</li>
+          <li>INDIRECT(文字) 把文字当地址引用，表名放格子里就能动态切换要查的表；配合数据验证下拉列表，点一点就能换月份。</li>
+          <li>OFFSET 从起点数格子定位区域，配合 COUNTA 能做出自动长高的动态范围；ADDRESS 把行列号拼成地址文字，COLUMN 和 ROW 返回当前行列号。</li>
+          <li>INDIRECT 和 OFFSET 是易失性函数，用多了拖慢表格，只用在区域或表名真的会动的地方；INDIRECT 不能跨文件，跨文件用 IMPORTRANGE。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="gs-18-query-basics.html">← 上一课：第 18 课：QUERY 多条件查询（上）</a>
+        <a href="../sheets-course.html">课程目录</a>
+        <a href="gs-20-flatten-transpose-importxml.html">下一课：第 20 课：表格变形与外部数据 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

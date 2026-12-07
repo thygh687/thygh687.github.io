@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>初级班小结：会算数了，表格才开始听话 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../sheets-course.html" class="active">表格函数</a></div>
+    <article>
+      <h1>初级班小结：会算数了，表格才开始听话</h1>
+      <div class="meta"><span class="tag">小结</span>2026-12-07 · 初级班第 3–6 课</div>
+      <p>初级班的四课讲的其实是一件事：让表格从“记数字的纸”变成“会自己算的工具”。很多人用表格用了很久，停在“记下来”的阶段：每天记几行，月底翻一翻，数字全靠手算、手加。初级班就是来打破这个阶段的：四课下来，你的随手笔记“记录”表已经不是一张静态的表了——时长自己算、总数自己加、分类自己统计、链接图片翻译自己配齐。你改一个时间，整张表跟着变；你问一个“学习类花了多少分钟”，表格马上给你答案。这就是“表格开始听话”的意思：你不再是一个一个格子去伺候它，而是告诉它方法，让它替你干活。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="初级班四课知识串联图">
+          <defs>
+            <marker id="gsmar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="130" y="10" width="300" height="44" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="38" text-anchor="middle" font-size="14" fill="#1a1a2e">第 3 课：公式是怎么回事</text>
+          <rect x="130" y="74" width="300" height="44" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="102" text-anchor="middle" font-size="14" fill="#1a1a2e">第 4 课：求和、平均、计数</text>
+          <rect x="130" y="138" width="300" height="44" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="166" text-anchor="middle" font-size="14" fill="#1a1a2e">第 5 课：按条件算数</text>
+          <rect x="130" y="202" width="300" height="44" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="230" text-anchor="middle" font-size="14" fill="#1a1a2e">第 6 课：链接、图片与翻译</text>
+          <rect x="130" y="266" width="300" height="44" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="294" text-anchor="middle" font-size="14" fill="#1a1a2e">合起来：记录表自己算、自己统计、自己配齐附件</text>
+          <line x1="280" y1="54" x2="280" y2="72" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="118" x2="280" y2="136" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="182" x2="280" y2="200" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="246" x2="280" y2="264" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+        </svg>
+        <figcaption>图：初级班的四课是一条链——会写公式、会算总账、会按条件算、会把记录配齐</figcaption>
+      </figure>
+      <h2>本班四课是怎么连起来的</h2>
+      <p><a href="gs-03-formula-basics.html">第 3 课</a>是地基：公式是怎么回事。等号开头、引用拿值、运算符加工、函数是现成的计算，相对引用让一行公式算满一整列。这一课的成果只有一个，但最关键：D 列的时长分钟不再是手填的死数字，而是 <code>=ROUND((C2-B2)*1440,0)</code> 算出来的活结果。没有这一课，后面三课全是空中楼阁——SUM 再厉害，也只能对着死数字加；COUNTIF 再厉害，也只能对着不会变的数据数。这一课还讲了初级班最重要的一个坑：分隔符。有的账号用逗号、有的用分号，公式报错先查分隔符，这句话后面每一课都适用。</p>
+      <p><a href="gs-04-sum-average-count.html">第 4 课</a>站在第 3 课的 D 列上算总账：SUM 加总、AVERAGE 平均、COUNT 数数字、COUNTA 数有东西的格子、MAX 和 MIN 找两头。六个函数的写法几乎一模一样，都是函数名加一片区域，学会一个，剩下五个就是换个名字。这一课还定了一条规矩：统计结果写在数据外面，最好另起一张“统计”表，合计不要写在数据正下方。还有一对最容易混淆的概念：COUNT 数数字，COUNTA 数“有东西”，两个数对不上，说明有的行缺时长或者缺内容，要去找出来补。</p>
+      <p><a href="gs-05-conditional-sum-count.html">第 5 课</a>在第 4 课的“全部”上加了一个“其中”：COUNTIF、SUMIF 挑一个条件算，COUNTIFS、SUMIFS 挑好几个条件算。总数告诉你“有多少”，条件统计才告诉你“分布在哪里”——学习类花了多少分钟、高优先级的事完成了多少件，都是这一课的答案。这一课最容易错的是两件事：SUMIF 的求和区域在最后、SUMIFS 的求和区域在最前，顺序别写反；条件里的文字必须和表格里的一模一样，多一个空格，数出来就是 0。</p>
+      <p><a href="gs-06-hyperlink-image-translate.html">第 6 课</a>换了一个方向：不算数了，改做“更好用”。HYPERLINK 让文字变成可点链接，IMAGE 把图片直接显示在格子里，GOOGLETRANSLATE 把内容翻成英文对照。三个函数合起来，一行记录就配齐了附件：做了什么、依据在哪、当时的样子、换一种语言怎么说，全在一行里。四课连起来的完整画面是这样的：你记下一件事的开始和结束时间（第 3 课：时长自己算出来），月底想复盘（第 4 课：总数、平均、最长最短一次算完），想知道学习类花了多少时间（第 5 课：按分类一统计就出来了），想回去看当时的参考网页和现场照片（第 6 课：点一下链接、看一眼图片）。一张表，四种能力，这就是初级班留给你的东西。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>写出第一个真正有用的公式：<code>=ROUND((C2-B2)*1440,0)</code>，让 D 列时长由 B 列开始时间和 C 列结束时间自动算出来，改了时间自动跟着变，往下填充一次算满一整列。</li>
+        <li>分清公式的三种零件：单元格引用、运算符、函数；分清数字、文字、日期时间、逻辑值四种数据类型；知道日期时间骨子里是数字，所以才能相减再乘 1440 换算成分钟。</li>
+        <li>用 SUM、AVERAGE、COUNT、COUNTA、MAX、MIN 算总账：总分钟、平均每件事多久、最长和最短的一件事、记了多少条；统计结果写在“统计”表里，不写在数据正下方。</li>
+        <li>用 COUNTIF、SUMIF 按一个条件算数，用 COUNTIFS、SUMIFS 按多个条件算数；知道 SUMIF 求和区域在最后、SUMIFS 求和区域在最前；文字条件加英文双引号，条件必须和表格里的文字一模一样。</li>
+        <li>用 HYPERLINK 给记录加可点链接，用 IMAGE 在格子里插图，用 GOOGLETRANSLATE 把内容翻成英文对照；知道 IMAGE 只要网上的图、翻译只是对照参考。</li>
+        <li>遇到公式报错会先查分隔符：逗号账号用逗号，分号账号全换成分号；结果是 0 先查条件、引号、空格、区域、顺序这五件事。</li>
+      </ul>
+      <h2>本班考核题</h2>
+      <p>下面 5 道题全部在你自己的随手笔记“记录”表和自己造的测试数据上做，不用任何外部链接，做完对照答案自查。做之前先备份一张记录表，免得改乱了原数据。</p>
+      <p>1. 在“统计”表里写公式，算出记录总分钟、平均每件事多久、最长的一件事是多少分钟。要求：三个公式都引用“记录”表的 D 列，区域写到 D1000；再写一个 COUNT 和一个 COUNTA，两个数对得上才算过关，对不上就去记录表里找 D 列是文字或者空着的行。<br>2. 按 F 列分类统计：学习类一共花了多少分钟、一共有多少件？要求：用 SUMIF 和 COUNTIF 各写一个公式，条件引用统计表里写好的分类名，不要把“学习”两个字写死在公式里；再换一个分类名，看两个公式的结果是不是跟着变。<br>3. 用 SUMIFS 和 COUNTIFS 各写一个公式：统计“高优先级且已完成”的事一共花了多少分钟、有多少件。要求：两个条件都要写对，SUMIFS 的求和区域写在最前面；再把“已完成”改成“进行中”，看数字怎么变，并说出为什么变了。<br>4. 在记录表右边加一列“参考链接”，给三行记录各写一个 HYPERLINK，链接地址用 https://example.com，显示文字自己起；再加一列“英文对照”，用 GOOGLETRANSLATE 把这三行的 E 列内容翻成英文。要求：点一下链接能打开 example.com，英文对照那一列往下填充一次完成。<br>5. 综合题：新记 5 行测试数据（开始和结束时间自己编，分类里至少有两行“学习”，优先级里至少有两行“高”，状态里至少有两行“已完成”），D 列用第 3 课的公式自动算时长；然后在“统计”表里一次算出：总分钟、平均分钟、“学习”类总分钟、“高优先级且已完成”的件数。要求：5 个数全对才算过关，错一个就按第 4、5 课的查错顺序回去找原因；做完把测试行删掉。</p>
+      <h2>下一步</h2>
+      <p>初级班结束，中级班从<a href="gs-07-logic-if.html">第 7 课</a>开始：逻辑判断 IF。初级班的公式都是“算出来一个数”，第 7 课的公式是“做一个决定”：时长超过 60 分钟就标“长任务”，状态是“已完成”就标“已完成”，条件满足就这样、不满足就那样。IF 是表格从“算数”走向“判断”的第一步，也是后面查找、嵌套、自动化的底子。去之前，先把上面 5 道考核题做完——中级班的每一课都会默认你已经会写 SUM、AVERAGE、COUNTIF、SUMIFS 和 HYPERLINK，做不顺的话，先回初级班的四课翻一翻，再往下走。</p>
+      <div class="lesson-nav">
+        <a href="gs-06-hyperlink-image-translate.html">← 上一课：第 6 课：链接、图片与翻译</a>
+        <a href="../sheets-course.html">课程目录</a>
+        <a href="gs-07-logic-if.html">下一课：第 7 课：逻辑判断 IF（中级班） →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

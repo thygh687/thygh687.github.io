@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>表格函数 第 18 课：QUERY 多条件查询（上） · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../sheets-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../sheets-course.html" class="active">表格函数</a></div>
+    <article>
+      <h1>表格函数 第 18 课：QUERY 多条件查询（上）</h1>
+      <div class="meta"><span class="tag">进阶班</span>2026-12-07 · 进阶班</div>
+      <p>前面十七课，我们学的都是“一个格子一个格子算”的函数：SUMIFS 数几行，VLOOKUP 找一个值，正则从一句话里挖信息。这些函数有个共同点：一次只回答一个小问题。想回答“上周学习类超过 60 分钟的记录有哪些”，你得先筛选日期、再筛选分类、再筛选时长，三个条件叠在一起，公式越写越长，写到后面自己都看不懂。QUERY 就是来解决这个问题的：它让你用一句话——真的就是一句话，像说话一样写出来的查询语句——同时加上好几个条件，一次性把符合条件的行 whole 拎出来，变成一张新表。这一课的目标是让你第一次写出自己的 QUERY，查出“上周学习类超过 60 分钟的记录”，并且明白它每一部分在说什么。</p>
+      <p><strong>本课涉及函数：QUERY。</strong>学完能做到：用一句话查出“上周学习类超过 60 分钟的记录”，并能自由组合日期、分类、时长、状态多个条件，按任意一列排序，只取需要的几列。QUERY 的查询语句用的是 Google Visualization API 查询语言，和 SQL 很像但更简单，这一课只学最常用的五个子句：SELECT、WHERE、ORDER BY、LIMIT、LABEL，够你应付九成的日常查询。</p>
+      <h2>为什么需要 QUERY：从“算格子”到“问问题”</h2>
+      <p>先想清楚 QUERY 和你已经会的函数有什么本质区别。SUMIFS、COUNTIFS、FILTER 都能按条件筛选，但它们一次只返回一个数或者一列结果；想同时看到“日期、内容、时长”三列符合条件的完整记录，就得写三个公式、三个公式的条件还得保持一致，改一个条件要改三处，迟早改漏。QUERY 不一样：它一次返回一整张表，条件只写一次，改条件只改一处。而且 QUERY 的条件是用“句子”写的，不是嵌套函数：<code>where F='学习' and D&gt;60</code> 读出来就是“分类等于学习，并且时长大于 60”，人话和公式是同一句话，不需要翻译。这一点对你以后维护表格极其重要：三个月后你回来改条件，读一句人话就能改，读一串嵌套函数得先花十分钟回忆它在干什么。</p>
+      <p>还有一个区别是“动态”。筛选功能也能筛出符合条件的行，但筛选是手工操作，数据变了要重新筛；QUERY 是公式，原始表里新增一行符合条件的记录，查询结果自动多一行。你在第 21 课要做的月度分析，靠的就是这个动态性：每月新增的记录自动进入分析，不用每月重做一遍。所以 QUERY 的定位不是“筛选的替代品”，而是“会自己更新的、能写成句子的筛选”。理解了这个定位，你就知道什么时候该用它：凡是“以后还要反复查、条件还要改、数据还要长”的问题，都值得写一个 QUERY。</p>
+      <p>QUERY 的写法是 <code>=QUERY(数据范围, "查询语句", 标题行数)</code>。数据范围是你要查的那张表，比如记录表的 A:H；查询语句是写在双引号里的一句话；标题行数通常写 1，表示范围的第一行是标题行。最简单的 QUERY 是 <code>=QUERY(记录!A:H,"select *",1)</code>，意思是“把整张表原样查出来”，这句话本身没用，但它是所有复杂查询的起点：先让它跑通，确认范围和标题行都对了，再往里面加条件。养成这个习惯：任何 QUERY 先写 select * 跑通，再一步步加东西，出了错也知道是哪一步加坏的。</p>
+      <h2>SELECT：先决定要看哪几列</h2>
+      <p>SELECT 决定查询结果里出现哪些列。写 <code>select *</code> 是全都要，写 <code>select A, E, D</code> 就是只要日期、内容、时长三列。列的引用有两种写法：一种是字母写法，直接用 A、B、C 这样的列标；另一种是 Col 写法，写成 Col1、Col2、Col3，按范围里的第几列来数。两种写法什么时候用哪种？数据范围是直接引用的整张表（比如 记录!A:H），用字母写法最直观；数据范围是别的公式算出来的、没有列标的时候，只能用 Col 写法。这一课先用字母写法，因为我们的范围就是记录表本身。记住一个对应关系：A 日期、B 开始、C 结束、D 时长分钟、E 内容、F 分类、G 优先级、H 状态，写 SELECT 的时候对着这个表点菜。</p>
+      <p>SELECT 里还能直接做简单的计算，比如 <code>select F, sum(D)</code> 是“按分类列出时长总和”，但这样写必须配合 GROUP BY（分组），这是下一课的内容，这一课先不碰。这一课的 SELECT 只干一件事：挑列。挑列的原则是“结果表只留看的人需要的列”：给自己看的月度分析，日期、内容、时长就够了，开始和结束时间可以不留；给别人看的清单，姓名、问题、状态就够了，内部备注不用带。列越少，结果越干净，也越不容易看错。</p>
+      <p>还有一个 SELECT 的小技巧：列的顺序可以随便排。<code>select E, A, D</code> 会把内容排在日期前面，原始表里内容在第五列、日期在第一列，查询结果里完全可以反过来。想调整结果表的列顺序，不用去动原始表，在 SELECT 里重排就行。这个特性在做月度分析时很好用：原始表的列顺序是按“记录时顺手”排的，分析表的列顺序是按“看的时候顺眼”排的，两者不用一致。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QUERY 查询结构图">
+          <defs>
+            <marker id="gs18ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="30" y="20" width="500" height="56" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="44" text-anchor="middle" font-size="15" fill="#1a1a2e">原始表：记录!A:H（日期、开始、结束、时长、内容、分类、优先级、状态）</text>
+          <text x="280" y="64" text-anchor="middle" font-size="13" fill="#666">几百行记录，混在一起</text>
+          <rect x="30" y="110" width="500" height="90" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="134" text-anchor="middle" font-size="15" fill="#1a1a2e">QUERY 一句话：select A, E, D where F='学习' and D&gt;60</text>
+          <text x="280" y="154" text-anchor="middle" font-size="14" fill="#1a1a2e">and A&gt;=date '2026-11-30' order by D desc</text>
+          <text x="280" y="174" text-anchor="middle" font-size="13" fill="#666">挑列 → 过滤 → 排序，一句话完成</text>
+          <rect x="30" y="230" width="500" height="50" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="252" text-anchor="middle" font-size="15" fill="#1a1a2e">结果表：只有上周学习类超过 60 分钟的那几行</text>
+          <text x="280" y="268" text-anchor="middle" font-size="13" fill="#666">原始表新增符合条件的行，结果自动多一行</text>
+          <line x1="280" y1="76" x2="280" y2="108" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs18ar)"/>
+          <line x1="280" y1="200" x2="280" y2="228" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs18ar)"/>
+        </svg>
+        <figcaption>图：QUERY 把“挑列、过滤、排序”写进一句话，原始表变了结果自动跟着变</figcaption>
+      </figure>
+      <h2>WHERE：条件怎么写，数字、文字、日期各不同</h2>
+      <p>WHERE 是 QUERY 的心脏，条件全写在这里。条件的基本形状是“列 运算符 值”，三个部分用空格隔开。数字条件最简单：<code>where D&gt;60</code> 是时长大于 60，<code>where D&gt;=120</code> 是大于等于 120，运算符有 <code>=</code>、<code>&gt;</code>、<code>&lt;</code>、<code>&gt;=</code>、<code>&lt;=</code>、<code>&lt;&gt;</code>（不等于）六种，和表格公式里一样。文字条件要加单引号：<code>where F='学习'</code> 是分类等于学习，<code>where H&lt;&gt;'已完成'</code> 是状态不是已完成。注意这里的引号是单引号，因为整个查询语句已经包在双引号里了，内外两种引号不能弄混——这是 QUERY 新手最常见的报错来源：引号一乱，整句都跑不起来。</p>
+      <p>日期条件最特别，也最容易错。QUERY 里的日期要写成 <code>date '2026-11-30'</code> 这种形式：date 关键字加一个单引号包起来的 yyyy-mm-dd。查“上周”的记录，假设今天是 2026-12-07，上周是 11 月 30 日到 12 月 6 日，条件就是 <code>where A&gt;=date '2026-11-30' and A&lt;=date '2026-12-06'</code>。为什么不能直接写 <code>A&gt;='2026-11-30'</code>？因为那样 QUERY 会把右边的东西当成文字来比，文字比较是按字母顺序比的，“2026-11-30”和真正的日期根本不是一回事，比出来的结果全是错的，而且错得悄无声息。记住：日期条件前面必须加 date，这是 QUERY 的铁规矩。还有一个办法是把日期条件写在表格的格子里（比如 J1 写开始日期、J2 写结束日期），第 19 课讲变量条件时会细说。</p>
+      <p>多个条件用 <code>and</code> 和 <code>or</code> 连起来。<code>and</code> 是“同时满足”，<code>or</code> 是“满足一个就行”。“上周学习类超过 60 分钟”就是三个 and 连起来：<code>where F='学习' and D&gt;60 and A&gt;=date '2026-11-30' and A&lt;=date '2026-12-06'</code>。需要括号的时候要加括号：<code>where (F='学习' or F='工作') and D&gt;60</code>，意思是“分类是学习或工作，并且时长超过 60”，括号不加的话，and 和 or 的优先级会按默认规则算，结果可能不是你想要的。判断要不要加括号的办法是：把条件读成人话，读的时候哪里停顿、哪里转折，哪里就加括号。还有两个好用的条件写法：<code>where F contains '学习'</code> 是“分类里包含学习两个字”，适合分类写法不统一的时候；<code>where E is not null</code> 是“内容不为空”，用来排除空行。</p>
+      <h2>ORDER BY 和 LIMIT：排序和只取前几名</h2>
+      <p>WHERE 筛出符合条件的行之后，ORDER BY 决定它们按什么顺序排。写 <code>order by D desc</code> 是按时长从大到小排，最长的排在最前面；<code>order by A asc</code> 是按日期从早到晚排；<code>order by A desc, D desc</code> 是先按日期从晚到早，同一天里再按时长从大到小。desc 是降序，asc 是升序，不写默认是 asc。排序在分析时非常有用：想看“最忙的一天”，按时长降序排，第一行就是答案；想看“最近的学习记录”，按日期降序排，前几行就是最近的。</p>
+      <p>LIMIT 决定只取前几行。<code>limit 10</code> 是只要前 10 行，配合 ORDER BY 就是“前 10 名”：<code>select A, E, D where F='学习' order by D desc limit 10</code> 查出来的是“学习类时长最长的 10 条记录”。LIMIT 不写就是全都要。LABEL 是给结果列改名字用的：<code>label D '时长（分钟）'</code> 会把结果表里 D 列的标题改成“时长（分钟）”，不写的话结果表直接沿用原始表的标题。LABEL 不是必需的，但结果表要给别人看的时候，改个清楚的标题很有必要。</p>
+      <p>把五个子句拼起来，一个完整的 QUERY 长这样：<code>=QUERY(记录!A:H,"select A, E, D where F='学习' and D&gt;60 and A&gt;=date '2026-11-30' and A&lt;=date '2026-12-06' order by D desc",1)</code>。读一遍它的意思：从记录表里，选出日期、内容、时长三列，条件是分类是学习、时长超过 60 分钟、日期在 11 月 30 日到 12 月 6 日之间，按时长从大到小排。这就是本课开头要达到的效果。注意一个细节：QUERY 的结果会占据一片区域，公式所在的格子下面必须留空，不能有其他内容挡着，否则会报 #REF! 溢出错误。写 QUERY 之前，先确认结果区域是空的，这是最常见的“公式没错但跑不起来”的原因。</p>
+      <p>还有一个值得知道的细节：QUERY 的结果本身还可以再被别的公式引用。把 QUERY 放在一张独立的“查询结果”表里，其他的统计公式（比如对结果再求和、再计数）直接引用这张结果表，而不是再写一遍 QUERY。这样做有两个好处：一是条件只在一处维护，改条件只改 QUERY；二是结果表本身就是一份干净的、只含符合条件的行的新表，拿它去做图表、去打印、去分享给别人，都比对着原始表筛选方便。等你做到第 21 课的月度分析，会发现三张结果其实就是三张这样的查询结果表，并排放在一起，各自独立、互不干扰。</p>
+      <h2>什么时候用 QUERY，什么时候用 FILTER</h2>
+      <p>学到这里你可能会问：FILTER 函数也能按条件筛出行，为什么还要学 QUERY？答案是：FILTER 适合“条件简单、结果直接用”，QUERY 适合“条件复杂、结果还要再加工”。FILTER 的条件是写在公式参数里的，三个条件要写三个参数，条件一多就难读；QUERY 的条件是写成一句话的，十个条件也是一句话，读起来还是人话。FILTER 的结果列是原样输出的，想挑列、想改标题、想排序，都得再套别的函数；QUERY 的 SELECT、ORDER BY、LABEL 一句话全办了。反过来，FILTER 也有它的优势：条件可以直接引用格子里的值，不用拼字符串；出错时的报错信息比 QUERY 友好。所以选工具的原则是：条件一两个、临时筛一下，用 FILTER；条件三个以上、要反复查、结果要当作一张新表用，用 QUERY。第 19 课还会讲 QUERY 的分组统计，到时候你会发现 QUERY 能干的活 FILTER 根本干不了。</p>
+      <p>QUERY 的另一个优势是“跨表”。数据范围可以是另一张表、甚至另一个表格文件里 IMPORTRANGE 拿过来的范围，查询语句不用变。员工表单的后台表就是一个例子：后台表在另一个表格文件里，你想查“上周提交的、紧急程度是高的、还没处理的问题”，先用 IMPORTRANGE 把后台表引进来，再用 QUERY 查，语句和查记录表一模一样。跨表查询时要注意：IMPORTRANGE 第一次用要授权，点一下“允许访问”就行；还有，跨表查的时候列引用要用 Col1、Col2 这种写法，因为 IMPORTRANGE 返回的范围没有列标，字母写法用不了。这个细节第 19 课讲 INDIRECT 的时候还会回来。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我教 QUERY 的时候，学生最常卡住的地方不是语法，而是引号。查询语句包在双引号里，文字条件用单引号，日期前面加 date 再加单引号——三层引号一叠加，新手十有八九会写错一个。我的办法是：先把查询语句写在记事本里，不写公式，只写那句话，读三遍，确认意思对了，再把它整个粘进公式的双引号里。还有一个经验是关于调试的：QUERY 报错的时候，先删掉 WHERE 只留 SELECT，看能不能跑通；能跑通就一句一句往回加条件，加到哪一句报错，问题就在哪一句。千万不要对着一个十行长的查询干瞪眼，一句一句加是最快的排错办法。最后一句：QUERY 的结果区域下面一定要留空，我见过不止一个人，公式写得完全正确，就因为下面有个旧数字挡着，报了半天 #REF!，还以为是自己语法错了。</div>
+      <h2>动手做</h2>
+      <p>1. 在一张新表里写第一个 QUERY：<code>=QUERY(记录!A:H,"select *",1)</code>，确认整张记录表能原样查出来，再改成 <code>select A, E, D</code>，只留日期、内容、时长三列。<br>2. 加上第一个条件：<code>where F='学习'</code>，看看结果是不是只剩学习类的行；再加第二个条件 <code>and D&gt;60</code>，看看行数是不是又少了。<br>3. 完整写出本课的目标查询：上周（11 月 30 日到 12 月 6 日）学习类超过 60 分钟的记录，按时长从大到小排，核对结果里的每一行是不是真的同时满足三个条件。<br>4. 换一个问题练手：查“状态不是已完成、优先级是高的所有记录”，按日期从早到晚排，列只留日期、内容、优先级、状态。<br>5. 在测试表上故意写错一次：把文字条件的单引号写成双引号，或者把日期条件里的 date 漏掉，看报错长什么样，再改回来。记住报错的样子，下次一眼就能认出来。</p>
+      <h2>避坑</h2>
+      <p>别把文字条件的单引号写成双引号：整个查询语句已经包在双引号里了，里面的文字条件必须用单引号，混了就报错；别漏了日期前面的 date：<code>date '2026-11-30'</code> 才是日期，直接写字符串会被当成文字比较，结果全错还不报错；别让结果区域下面有东西：QUERY 的结果会向下溢出，下面有任何内容都会报 #REF!，写公式前先清空结果区域；别用 SELECT * 当长期方案：演示时可以全选，正式用的时候只挑需要的列，结果干净、速度也快；别忘了 and 和 or 要加括号：两个以上条件混用 or 时，括号决定了谁先算，不加括号很可能查出你不想要的行；别在原始表里直接写 QUERY：查询结果要放在新表或空白区域，写在原始表旁边很容易挡住溢出。</p>
+      <p>这一课你学会了用一句话向表格提问：SELECT 挑列、WHERE 过滤、ORDER BY 排序、LIMIT 取前几名。下一课我们把 QUERY 再推进一步：<a href="gs-19-query-advanced-indirect.html">分组统计、变量条件和间接引用</a>。到时候查询条件不用再写死在公式里，改一个格子里的日期，整张查询结果跟着变；引用的区域也可以动态切换，这个月查记录表，下个月查另一张表，公式不用重写。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>QUERY(范围, "查询语句", 标题行数) 用一句话同时完成挑列、过滤、排序，条件只写一次，原始表新增符合条件的行，结果自动更新。</li>
+          <li>SELECT 决定要哪些列：select * 是全要，select A, E, D 是只挑三列，列的顺序在 SELECT 里重排，不用动原始表。</li>
+          <li>WHERE 写条件：数字直接比，文字加单引号，日期必须写成 date 'yyyy-mm-dd'；多个条件用 and、or 连接，混用时加括号定优先级。</li>
+          <li>ORDER BY 决定顺序，desc 从大到小、asc 从小到大；LIMIT 只取前几名；LABEL 给结果列改标题。</li>
+          <li>调试办法：先 select * 跑通，再一句一句加条件；结果区域下方必须留空，否则报 #REF! 溢出错误。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="gs-17-regex-replace.html">← 上一课：第 17 课：正则表达式（下）：REGEXREPLACE 实战</a>
+        <a href="../sheets-course.html">课程目录</a>
+        <a href="gs-19-query-advanced-indirect.html">下一课：第 19 课：QUERY（下）与间接引用 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

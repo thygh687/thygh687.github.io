@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中级班小结：表格开始会自己思考了 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../sheets-course.html" class="active">表格函数</a></div>
+    <article>
+      <h1>中级班小结：表格开始会自己思考了</h1>
+      <div class="meta"><span class="tag">小结</span>2026-12-07 · 中级班第 7–11 课</div>
+      <p>初级班的表格是一个计算器：会加减、会数数、会找最大最小。中级班的五课，讲的是同一件事：让表格开始会自己思考。思考分五步：先判断，再兜底，再查找，再算时间，最后把整张表组织起来。五步合起来，你的“记录”表和员工表单后台表，就从两张要人天天盯着的流水账，变成了两张会自己打标签、自己报逾期、自己拼日报的活表格。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="中级班五课知识串联图">
+          <defs>
+            <marker id="gsmar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="130" y="10" width="300" height="44" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="38" text-anchor="middle" font-size="14" fill="#1a1a2e">第 7 课：判断 IF / IFS / SWITCH</text>
+          <rect x="130" y="74" width="300" height="44" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="102" text-anchor="middle" font-size="14" fill="#1a1a2e">第 8 课：出错了 IFERROR / IFNA</text>
+          <rect x="130" y="138" width="300" height="44" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="166" text-anchor="middle" font-size="14" fill="#1a1a2e">第 9 课：查找 VLOOKUP / INDEX+MATCH</text>
+          <rect x="130" y="202" width="300" height="44" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="230" text-anchor="middle" font-size="14" fill="#1a1a2e">第 10 课：日期 TODAY / DATEDIF / ISDATE</text>
+          <rect x="130" y="266" width="300" height="44" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="294" text-anchor="middle" font-size="14" fill="#1a1a2e">第 11 课：跨表数组 FILTER / SORT</text>
+          <line x1="280" y1="54" x2="280" y2="72" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="118" x2="280" y2="136" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="182" x2="280" y2="200" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="246" x2="280" y2="264" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+        </svg>
+        <figcaption>图：中级班的五课是一条链——判断、兜底、查找、日期、组织</figcaption>
+      </figure>
+      <h2>本班五课怎么连起来的</h2>
+      <p><a href="gs-07-logic-if.html">第 7 课</a>先教表格做判断：IF 回答“成立还是不成立”，AND、OR、NOT 把几个条件拼成一个条件，IFS 做多档分类，SWITCH 做固定词的翻译。判断是思考的第一步：时长超过 120 分钟标“超时”，优先级高而且没做完标“需跟进”，分类是“维修”就归到“客户相关”。没有判断，表格只能算数，不能告诉你哪一行要注意。这一课还立了一条规矩：一个公式只回答一个问题，想同时回答两个问题就拆成两列，公式短、清楚、错了好查。</p>
+      <p><a href="gs-08-error-handling.html">第 8 课</a>接着解决判断之后立刻会遇到的问题：公式出错了怎么办。IFERROR 给所有错误加兜底，IFNA 只给“找不到”加兜底，EQ 和 GT 帮你核对两个值是不是相等、谁更大，ISERR 帮你把真正算错的行筛出来集中修。这一课最重要的不是函数本身，而是一个顺序：先暴露、先筛查、先修数据，最后再美化显示。顺序反了，错误就被藏起来了，表格看起来全对、实际上全错。判断和兜底是一对搭档：判断负责下结论，兜底负责在结论算不出来的时候说一句人话。</p>
+      <p><a href="gs-09-lookup.html">第 9 课</a>把视线从一张表里挪到表与表之间：VLOOKUP 按钥匙查答案，INDEX 加 MATCH 左右都能查。查找的钥匙可以是分类、可以是内容、可以是日期，答案可以是负责人、可以是时长、可以是状态。这一课讲清了 VLOOKUP 的两条边界：只能往右查，第四个参数必须写 FALSE；还讲清了找不到的时候怎么办：先查数据（格式、空格、范围、钥匙本身），再怀疑公式，正常的找不到用 IFNA 显示提示、再去补数据。查找和兜底在这里又汇合了：查找负责找，IFNA 负责在找不到时说话。</p>
+      <p><a href="gs-10-dates-times.html">第 10 课</a>收的是查找里最容易出问题的尾巴：日期。日期在表格内部是一个数字，先用 ISDATE 验真假，再用 YEAR、MONTH、DAY 拆解，用 DATEDIF 算间隔，用 TODAY、NOW 取今天和此刻，用 TIME 拼时间点。日期真了，查找才查得到、筛选才筛得出来、汇总才汇总得对。这一课还提醒了一件事：TODAY 不要写进需要留底的日期里，留底要手填或者用表单的时间戳。日期是中级班里最值得先验后算的一课。</p>
+      <p><a href="gs-11-cross-sheet-array.html">第 11 课</a>把前四课拼成一张能自己长大的表：ARRAYFORMULA 一个公式算一整列，IMPORTRANGE 从另一个文件引用数据，UNIQUE 去重列出有哪些不同的值，SORT 排好顺序，FILTER 按条件筛出一个子表。FILTER 加 SORT 就是一张自动更新的排行榜，IMPORTRANGE 加 FILTER 就是一张自动更新的周报。五课连起来的完整画面是这样的：记录进来，先被判断打上标签（第 7 课），算错了有兜底、有筛查（第 8 课），需要的信息从对照表里查回来（第 9 课），日期验过、间隔算好（第 10 课），最后整列自动算、子表自动筛、日报自动拼（第 11 课）。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>给“记录”表自动打标签：时长超过 120 分钟标“超时”，高优先级且未完成标“需跟进”，分类自动归到“客户相关”或“自我提升”，新增记录自动被打上标签。</li>
+        <li>公式出错时显示能看懂的提示，而不是一串英文报错；会用 ISERR 把算错的行筛出来集中修，修完再加兜底。</li>
+        <li>按分类从对照表里查出负责人，按内容或日期从“记录”表里查出时长和分类；知道 VLOOKUP 只能往右查，往左查要换 INDEX 加 MATCH。</li>
+        <li>算两个日期之间隔了多少天、多少个月，会按月份汇总总时长，会用 ISDATE 判断一格是不是真正的日期。</li>
+        <li>一个公式算出一整列，不用再往下拖公式；从另一张表引用数据，去重、排序、按条件筛出一个子表，拼成自动更新的日报、周报。</li>
+        <li>遇到公式出怪问题，会顺着“判断、兜底、查找、日期、组织”这条链从头查，而不是只盯着报错的那一格。</li>
+      </ul>
+      <h2>本班考核题</h2>
+      <p>下面五道题都在你自己的测试表上做，不要在正式的“记录”表和员工表单上直接改，做完确认结果对了，再决定要不要搬到正式表上。每道题做完后，把结果截图或者记下来，对照括号里的检查点自查。</p>
+      <p>1. 判断题（IF / IFS）：在测试表里造 5 行记录，时长分别是空、25、45、90、150。写一个 IFS 公式，把它们分进“未填”“碎片”“一般”“较长”“超时”五档，再写一个 IF 加 AND 的公式，标出“优先级是高而且状态不是已完成”的行。检查点：空时长那一行不能显示“碎片”，150 分钟那一行必须是“超时”，IFS 的条件要从严到松排。</p>
+      <p>2. 兜底题（IFERROR）：把第 1 题的 IFS 公式包一层 IFERROR，出错时显示“未分档”；再写一个除法公式算“平均每条多少分钟”，分母为零时显示“暂无数据”。检查点：空时长行显示什么？把 IFERROR 的第二个参数改成 0，求和会发生什么变化？想一想为什么参与计算的列不能用 0 兜底。</p>
+      <p>3. 查找题（VLOOKUP）：建一张分类对照表（维修、学习、办公、生活各对应一个负责人），用 VLOOKUP 加 IFNA 查出三行测试记录的负责人，其中一行故意用对照表里没有的分类。检查点：查不到的那一行显示“查无此分类”而不是 #N/A；把第四个参数改成 TRUE，看结果变了没有，再改回 FALSE。</p>
+      <p>4. 日期题（DATEDIF）：在测试表里写两个日期，一个是 30 天前，一个是 90 天前。用 DATEDIF 算它们到今天各隔了多少天，再用 YEAR 加 MONTH 写一个月份标签，按月份求和。检查点：90 天前的日期用 "M" 算是几个整月？把开始日期写成未来的日期，DATEDIF 报什么错？改成直接相减，负数表示什么意思？</p>
+      <p>5. 筛选题（FILTER）：用 FILTER 从测试表里筛出“时长超过 120 分钟而且状态不是已完成”的全部记录，再包一层 SORT 按时长从大到小排好。检查点：子表里有没有漏掉符合条件的行？把其中一行的状态改成“已完成”，它是不是自动从子表里消失了？FILTER 找不到任何行时显示什么，怎么用 IFNA 让它显示人话？</p>
+      <h2>下一步</h2>
+      <p>五道考核题都做对了，中级班就算真正过关了。接下来是<a href="gs-12-text-basics.html">高级班第 12 课</a>：文本处理的基础。前面我们处理的一直是数字、日期和判断，文字只在分类、内容里出现过，公式拿文字没什么办法。第 12 课开始，文字本身也要被处理：去掉多余空格、截取一段文字、拼出一段说明、把文字转成数字。上一课查找查不到、判断判断不准，很多时候根子都在文字上——多一个空格、少一个字，公式就认不出来了。高级班就是来收这个尾的：先把文字收拾干净，再谈更复杂的公式。</p>
+      <div class="lesson-nav">
+        <a href="gs-11-cross-sheet-array.html">← 上一课：第 11 课：跨表引用与数组</a>
+        <a href="../sheets-course.html">课程目录</a>
+        <a href="gs-12-text-basics.html">下一课：高级班第 12 课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

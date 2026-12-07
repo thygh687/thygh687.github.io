@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>进阶班小结：从会用函数，到会分析 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../sheets-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../sheets-course.html" class="active">表格函数</a></div>
+    <article>
+      <h1>进阶班小结：从会用函数，到会分析</h1>
+      <div class="meta"><span class="tag">小结</span>2026-12-07 · 进阶班第 16–21 课</div>
+      <p>进阶班的六课讲的其实是一件事：让表格从“记账本”变成“能回答问题的分析工具”。基础班教会你的是“对付整齐的表格”——分类是分类、数字是数字，每一列各司其职，函数直接对着格子算。进阶班面对的是真实表格的样子：内容是一锅大杂烩，写法五花八门，问题一次要加三个条件，数据每个月都在长，表格做着做着就变慢了。六课就是沿着这条真实的链条往下走的：先把句子里的信息挖出来，再把多种写法洗干净，然后用一句话把想要的行查出来，让查询跟着参数走，把形状改成分析要用的样子，最后让整张表跑得动、并拼出一份真正的月度分析。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="进阶班六课知识串联图">
+          <defs>
+            <marker id="gsmar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="130" y="10" width="300" height="44" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="38" text-anchor="middle" font-size="14" fill="#1a1a2e">第 16 课：正则判断与抽取</text>
+          <rect x="130" y="74" width="300" height="44" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="102" text-anchor="middle" font-size="14" fill="#1a1a2e">第 17 课：正则清洗 REGEXREPLACE</text>
+          <rect x="130" y="138" width="300" height="44" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="166" text-anchor="middle" font-size="14" fill="#1a1a2e">第 18–19 课：QUERY 查询与间接引用</text>
+          <rect x="130" y="202" width="300" height="44" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="230" text-anchor="middle" font-size="14" fill="#1a1a2e">第 20 课：表格变形与外部数据</text>
+          <rect x="130" y="266" width="300" height="44" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="294" text-anchor="middle" font-size="14" fill="#1a1a2e">第 21 课：性能优化与月度分析</text>
+          <line x1="280" y1="54" x2="280" y2="72" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="118" x2="280" y2="136" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="182" x2="280" y2="200" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="246" x2="280" y2="264" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+        </svg>
+        <figcaption>图：进阶班的六课是一条链——挖信息、洗干净、查出来、动起来、变形状、做分析</figcaption>
+      </figure>
+      <h2>这六课是怎么连起来的</h2>
+      <p><a href="gs-16-regex-match-extract.html">第 16 课</a>和<a href="gs-17-regex-replace.html">第 17 课</a>是一对：正则表达式这套描述文字形状的语言，分三次用完。REGEXMATCH 判断有没有，给每一行贴标签；REGEXEXTRACT 把日期、编号、章节号从句子里拿出来；REGEXREPLACE 把杂字、多种写法批量洗掉、统一格式。两课合起来，解决的是同一个问题：内容列不是结构化的，但句子里有规律可循。清洗的铁规矩也在这两课里立下了：原始列永远不动，先提取信号再删除杂字，只洗后面要用的列。</p>
+      <p><a href="gs-18-query-basics.html">第 18 课</a>和<a href="gs-19-query-advanced-indirect.html">第 19 课</a>是另一对：QUERY 先学会用一句话提问——SELECT 挑列、WHERE 过滤、ORDER BY 排序、LIMIT 取前几名，查出“上周学习类超过 60 分钟的记录”；再学会分组汇总和参数化——GROUP BY 按分类、按天汇总，条件从格子里读、表名从格子里读、区域自己会长。两课合起来，QUERY 从“写死的查询”变成了“改几个格子就出新报表”的工具，这正是月度分析的发动机。</p>
+      <p><a href="gs-20-flatten-transpose-importxml.html">第 20 课</a>讲变形：FLATTEN 把多列压成一列做统一统计，TRANSPOSE 把横表竖表互换，IMPORTXML 从网页取数（只用 example.com 演示）。变形的能力让你的表格不再被别人给的形状绑住，想要什么形状就变成什么形状。<a href="gs-21-performance-case-study.html">第 21 课</a>是收口：先讲什么拖慢表格、六条优化原则，再把前面五课的函数全部拼起来，做一份真正的月度分析——各分类时间占比、最忙的一天、超时清单，外加一个验算格子当保险丝。六课连起来的完整画面是：脏内容先被正则挖出来、洗干净，干净的数据被 QUERY 查出来、汇总起来，查询跟着参数走，形状按需变形，最后拼成一张每月改两个日期就能重算的分析表。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>用 REGEXMATCH 给内容贴标签、用 REGEXEXTRACT 从句子里抽日期和编号，读得懂 \d、+、*、[ ]、( )、|、^、$ 这些常用符号。</li>
+        <li>用 REGEXREPLACE 按四步法清洗内容：去杂、统一写法、补漏验证、抽查确认，原始列永远不动。</li>
+        <li>用 QUERY 一句话查出多条件的结果，会写 SELECT、WHERE、ORDER BY、LIMIT、LABEL，日期条件会写 date 'yyyy-mm-dd'。</li>
+        <li>用 GROUP BY 按分类、按天汇总，会用 sum、count、avg、max、min；会把查询条件做成格子里的参数，改格子就重查。</li>
+        <li>用 INDIRECT 切换要查的表、用 OFFSET + COUNTA 做自动长高的动态范围，知道它们是易失性函数、不能滥用。</li>
+        <li>用 FLATTEN 压列、用 TRANSPOSE 换向、用 IMPORTXML 从 example.com 取数，知道它不是可靠数据源。</li>
+        <li>说出表格变慢的五个层次，会用六条优化原则改快它；能独立做出一份随手笔记月度分析，并用验算格子核对总数。</li>
+      </ul>
+      <h2>本班考核题</h2>
+      <p>下面五道题全部在你自己的表和自己造的测试数据上做，做完才算进阶班真正学完。第一题（正则判断与抽取）：在随手笔记记录表里加两列，一列用 REGEXMATCH 标出“提到客户问题”的行（自己定关键词，至少四个），一列用 REGEXEXTRACT 把内容里的章节号（“第几章”）抽成数字，抽查五行确认标得和抽得都对。第二题（正则清洗）：把内容列洗出一列“干净内容”，要求去掉括号备注、句尾多余标点、多余空格，并把你自己的三种“同一意思、不同写法”统一成一种，清洗前后各数一次“蓝屏”出现次数，清洗后的数字不能比清洗前小。第三题（QUERY 多条件查询）：只用一个 QUERY 查出“上个月工作类、单次超过 90 分钟、状态不是已完成”的全部记录，按时长从大到小排，列只留日期、内容、时长、状态；再把开始日期、结束日期、时长下限三个条件改成格子里的参数，改一次参数、确认结果跟着变。第四题（表格变形）：造一张横着排的测试表（第一行是三个月份，第一列是两个分类），用 TRANSPOSE 转成竖表；再造三列带重复的标签，用 FLATTEN + UNIQUE 压成一张去重后的标签清单，并数出每个标签出现几次。第五题（性能优化与月度分析）：做一张 11 月的月度分析，包含各分类时间占比、最忙的一天（前 5 名）、超时清单（单次超过 120 分钟），顶部放开始日期、结束日期两个参数格子和一个验算格子，验算通过后写三句话：时间主要花在哪类事上、最忙的是哪天、超时清单里有没有需要关注的事。</p>
+      <h2>下一步</h2>
+      <p>学完了，先回到<a href="../sheets-course.html">课程页</a>，把进阶班的六课和这份小结对照着过一遍，确认每一课的动手做都练过、考核题都做完了。下一步的建议只有一个：把月度分析做成每月固定动作——每月初改两个日期格子，核对验算总数，读三张结果，写三句话。分析的价值不在做出来那一刻，而在每个月都做、连起来看趋势。三个月之后，你会看到自己的时间花在哪、忙不忙、超不超时，这些趋势比任何单个月的数字都更说明问题。那时候你会发现，进阶班真正教你的不是六个函数，而是一种工作方式：脏数据先洗干净再分析，查询先参数化再复用，结论先验算再相信。</p>
+      <div class="lesson-nav">
+        <a href="gs-21-performance-case-study.html">← 上一课：第 21 课：性能优化与实际分析演示</a>
+        <a href="../sheets-course.html">课程目录</a>
+        <a href="../sheets-course.html">下一课：回到课程页 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高级班小结：表格从工具变成了助手 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../sheets-course.html" class="active">表格函数</a></div>
+    <article>
+      <h1>高级班小结：表格从工具变成了助手</h1>
+      <div class="meta"><span class="tag">小结</span>2026-12-07 · 高级班第 12–15 课</div>
+      <p>高级班的四课讲的其实是一件事：表格从一台被动的“计算器”，变成了一个主动的“助手”。初级班和中级班的表格是你问它才答：你写公式，它算数；你不问，它就静静地躺在那里。高级班之后不一样了：表格会自己读文字、自己把脏数据洗干净、自己变颜色提醒你、自己把几百行明细汇总成一张图。你每天打开它，它先告诉你哪件事超时了、哪类事占时间最多、今天最该先处理什么。这四课合起来，就是从“你伺候表格”到“表格伺候你”的转变。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="高级班四课知识串联图">
+          <defs>
+            <marker id="gsmar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="130" y="10" width="300" height="44" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="38" text-anchor="middle" font-size="14" fill="#1a1a2e">第 12 课：文本处理（上）拆与拼</text>
+          <rect x="130" y="74" width="300" height="44" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="102" text-anchor="middle" font-size="14" fill="#1a1a2e">第 13 课：文本处理（下）洗与换</text>
+          <rect x="130" y="138" width="300" height="44" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="166" text-anchor="middle" font-size="14" fill="#1a1a2e">第 14 课：条件格式与数据验证</text>
+          <rect x="130" y="202" width="300" height="44" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="230" text-anchor="middle" font-size="14" fill="#1a1a2e">第 15 课：透视表、图表与汇总</text>
+          <rect x="130" y="266" width="300" height="44" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="294" text-anchor="middle" font-size="14" fill="#1a1a2e">合起来：表格从工具变成了助手</text>
+          <line x1="280" y1="54" x2="280" y2="72" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="118" x2="280" y2="136" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="182" x2="280" y2="200" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+          <line x1="280" y1="246" x2="280" y2="264" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gsmar)"/>
+        </svg>
+        <figcaption>图：高级班的四课是一条链——拆、洗、提醒、汇总</figcaption>
+      </figure>
+      <h2>这四课是怎么连起来的</h2>
+      <p><a href="gs-12-text-basics.html">第 12 课</a>先解决“文字看不懂”的问题：随手笔记的内容列里藏着关键词，LEFT、RIGHT 从两头截，MID 从中间截，FIND 负责定位，LEN 负责数数，CONCATENATE、JOIN、TEXTJOIN 再把拆开的东西拼成一句日报摘要。这一课的产出是“能分类、能拼摘要”的明细表。</p>
+      <p><a href="gs-13-text-advanced.html">第 13 课</a>接着解决“拆出来的东西不够干净”的问题：SUBSTITUTE 把“兰屏”“计算机”这些不统一的写法批量换成标准词，TEXT 和 VALUE 在文本与数字之间来回转换，REPT 画时长方块图，ENCODEURL 生成搜索链接。这一课定了一条纪律：分析之前先清洗，清洗结果另起一列，原始数据永远不动。</p>
+      <p><a href="gs-14-conditional-format-validation.html">第 14 课</a>把功夫从“事后”挪到“事前”：数据验证在输入那一刻就拦住错的数据，优先级只能下拉选，日期输错自动提醒；条件格式让表格自己变颜色，超时未处理自动标红，高优先级一眼就能看见。这一课之后，前面两课的清洗工作量直接少了一半，因为脏数据根本进不来。</p>
+      <p><a href="gs-15-pivot-charts.html">第 15 课</a>最后把视角从明细拉到汇总：数据透视表按分类汇总一周的时间，图表画出哪类事占时间最多，SUMPRODUCT 做多条件加权汇总，FORMULATEXT 把公式原文列出来检查。四课连起来的完整链路是：内容先被拆出关键词（第 12 课），再被洗干净（第 13 课），进来的口子被验证守住、重点被格式标出来（第 14 课），最后汇总成一张图、一个结论（第 15 课）。顺序不能反：汇总之前不清洗，汇总出来的就是错的结论；提醒之前不验证，提醒的红色很快就会多到失去意义。</p>
+      <p>还有一点值得单独记下来：高级班的每一课都不是“学完就忘”的知识，而是可以直接装进你每天用的两张表里的工作流。第 12 课的关键词列、第 13 课的清洗列、第 14 课的验证和标红、第 15 课的透视表和饼图，全部可以同时挂在同一份“记录”表上，互相不打架：清洗列喂给关键词列，关键词列喂给透视表，透视表喂给图表。以后每天记完当天的记录，打开表先看红色行、再看透视表，十分钟就能知道今天干了什么、这周时间花在哪了——这就是“助手”的意思：它替你记、替你算、替你提醒，你只负责判断和动手。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>从“记录”表的内容里截出关键词、数一格有多少字，用 FIND + MID 拆出括号里的工单号，再用 TEXTJOIN 拼成一句能直接发出去的日报摘要。</li>
+        <li>用 SUBSTITUTE 把写法不统一的词批量换成标准词，用 TEXT 定好数字和日期的显示格式，用 VALUE 把文本形式的数字转回能求和的真数字。</li>
+        <li>给员工表单设超时标红规则：超过三天没处理的问题自动变红；给“记录”表设优先级下拉框和日期、时长验证，让错数据进不来。</li>
+        <li>用数据透视表按分类汇总一周的时间，用饼图看出哪类事占时间最多，用 SUMPRODUCT 算“高优先级且已完成”的总时长，用 FORMULATEXT 列出公式原文检查。</li>
+        <li>给别人用的表写清填写规矩：表头说明、验证提示语写成人话，让别人第一次填就不会输错。</li>
+      </ul>
+      <h2>本班考核题</h2>
+      <p>下面五道题都在你自己的表上做，先复制一份副本再练，做完对照答案自查。全部做对，高级班就算过关了。</p>
+      <p>1. 文本截取：在“记录”表副本里加一列“关键词”，内容里有“蓝屏”就显示“蓝屏”，有“黑屏”显示“黑屏”，有“网卡”显示“网卡”，都没有就留空。再用 COUNTIF 数出每种关键词这周各出现几次。要求：找不到词的行不能报错。<br>2. SUBSTITUTE 清洗：往副本里加三条测试行，内容分别写“修计算机兰屏”“客户电脑又蓝屏了”“网卡驱动重装”，再加一列“清洗后内容”，用 SUBSTITUTE 把“兰屏”换成“蓝屏”、“计算机”换成“电脑”，确认三条清洗后都含有标准词“蓝屏”或“电脑”。<br>3. 条件格式：在员工表单后台表副本里设一条规则——提交日期距今天超过 3 天、而且状态不是“已完成”的，整行标浅红底。造两条测试数据验证：五天前提交、待处理（应变红）；五天前提交、已完成（不应变红）。<br>4. 数据验证与下拉框：给“记录”表副本的 G 列设下拉列表（高 / 中 / 低），F 列设下拉列表（维修、跟进、采购、学习、其他），D 列设数字验证 0–480。分别输一个非法值（比如 G 列手打“重要”、D 列输 9999），确认表格拦住了你，再把处理方式换成“显示警告”试一次。<br>5. 数据透视表：用“记录”表副本建一个透视表，行放分类、值放时长求和，再插一个饼图看哪类事占时间最多；另写一条 SUMPRODUCT 公式算“高优先级且已完成”的总时长，手工挑出符合条件的行加一遍，两个数必须一致。</p>
+      <h2>下一步</h2>
+      <p><a href="gs-16-regex-match-extract.html">第 16 课</a>开始进阶班，讲正则表达式与 REGEXMATCH、REGEXEXTRACT。第 12 课的 FIND + MID 能拆格式固定的文本——括号在哪里、工单号从第几个字开始，都是事先知道的。可真实数据里很多文本格式不固定：工单号一会儿在开头、一会儿在结尾，电话号码里混着空格和横杠，内容里的问题编号有长有短。固定位置的办法拆不动它们，正则表达式就是为这种“格式不固定”准备的：第 16 课先讲正则表达式的基本写法，再用 REGEXMATCH 判断内容里有没有符合某种模式的文本，用 REGEXEXTRACT 把符合模式的那段直接取出来。学完它，你手里的文本工具就从“按位置拆”升级成了“按模式拆”，前面四课的清洗、截取、统计，都会因此再快一步。</p>
+      <div class="lesson-nav">
+        <a href="gs-15-pivot-charts.html">← 上一课：第 15 课：数据透视表、图表与 SUMPRODUCT、FORMULATEXT</a>
+        <a href="../sheets-course.html">课程目录</a>
+        <a href="gs-16-regex-match-extract.html">下一课：第 16 课：正则表达式与 REGEXMATCH、REGEXEXTRACT →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

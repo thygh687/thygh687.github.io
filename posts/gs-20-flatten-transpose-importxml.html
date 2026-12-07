@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>表格函数 第 20 课：表格变形与外部数据：FLATTEN、TRANSPOSE、IMPORTXML · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../sheets-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../sheets-course.html" class="active">表格函数</a></div>
+    <article>
+      <h1>表格函数 第 20 课：表格变形与外部数据：FLATTEN、TRANSPOSE、IMPORTXML</h1>
+      <div class="meta"><span class="tag">进阶班</span>2026-12-07 · 进阶班</div>
+      <p>前面十九课，我们一直在“表格长这样”的前提下工作：记录表是 A 到 H 列，行是一条一条的记录，函数对着这个形状算。但真实世界给你的表格，形状从来不由你定。员工表单后台表导出来，问题分类是横着排的；别人发来的统计表，月份是横着排的、分类是竖着排的；你想把几列内容合并成一列去重、去统计，列和列之间还隔着空行。更进一步，有些数据根本不在你的表格里，而在网页上——你想把它拿进来一起算。这一课讲的就是“改形状”和“拿进来”：FLATTEN 把多列压成一列，TRANSPOSE 把行列互换，IMPORTXML 从网页上取数。三者合起来，你的表格就不再是“别人给什么形状就用什么形状”，而是“想要什么形状就变成什么形状”。</p>
+      <p><strong>本课涉及函数：FLATTEN、TRANSPOSE、IMPORTXML。</strong>学完能做到：把多列内容压成一列做统一统计；把横着排的表转成竖着排的（或反过来）；用 IMPORTXML 从网页上取数——本课只用 example.com 做示例，不链接任何真实网站。变形之前先记住一条：变形永远在新区域做，原始表不动，和第 17 课清洗的规矩一样。</p>
+      <h2>FLATTEN：把多列压成一列</h2>
+      <p>FLATTEN 的写法是 <code>=FLATTEN(范围)</code>，它把一个多行多列的区域，按“先列后行”的顺序压成一列：先取第一列从上到下，再取第二列从上到下，依次排下去。举个例子：记录表里你想统计“所有出现过的关键词”，关键词散在 E 列内容里还不够——假设你还有一列“标签 1”、一列“标签 2”、一列“标签 3”，三个标签列想合并成一列去重统计，<code>=UNIQUE(FLATTEN(标签1:标签3))</code> 一步到位：FLATTEN 先压成一列，UNIQUE 再去重，结果就是所有出现过的标签清单。没有 FLATTEN 的话，你得把三列复制粘贴到一列里，数据一变又得重贴一遍。</p>
+      <p>FLATTEN 的顺序值得单独说一句：它是按列压的，不是按行压的。区域是 A1:B3，它返回的顺序是 A1、A2、A3、B1、B2、B3——先走完第一列，再走第二列。如果你想要“按行”的顺序（A1、B1、A2、B2……），FLATTEN 做不到，要先用 TRANSPOSE 转置再 FLATTEN，或者接受按列的顺序。大多数统计场景不在乎顺序，只在乎“全不全”，所以按列压完全够用。但有一个场景顺序很重要：你想把压出来的列和别的列对齐成一一对应的关系，顺序错了就全错位了，这时候要先在小范围上试一遍，确认顺序再放大。</p>
+      <p>FLATTEN 还有一个特性：空单元格也会被压进来，变成一列里的空行。压完之后想去掉空行，包一层 QUERY：<code>=QUERY(FLATTEN(范围),"select Col1 where Col1 is not null")</code>，把空的过滤掉。注意这里必须用 Col1 写法，因为 FLATTEN 返回的是公式算出来的范围，没有列标。FLATTEN 和 QUERY 的搭配在第 21 课的月度分析里也会出现：多列标签压成一列、去掉空、去重、计数，一条链下来就是一张“标签出现次数”统计表。</p>
+      <h2>TRANSPOSE：行列互换</h2>
+      <p>TRANSPOSE 的写法是 <code>=TRANSPOSE(范围)</code>，它把行变成列、列变成行。最常见的场景是“别人给的表是横着的，我要竖着的”。比如员工表单后台表导出来之后，有一张汇总表是横着排的：第一行是月份（1 月、2 月、3 月……），第一列是问题分类，中间是数量。你想按分类做统计、想对着月份列写公式，横着的表用起来别扭，TRANSPOSE 一下变成竖表：月份变成一列、分类变成一行，立刻顺手。反过来也一样：记录表是竖着的（一天一行），你想做一张“横着看的月度总览”（一行是一个分类、十二列是十二个月），先汇总再 TRANSPOSE，横表就出来了。</p>
+      <p>TRANSPOSE 的使用要点有两个。第一，它返回的是一个区域，公式写在哪个格子，结果就从哪个格子开始往右、往下铺开，下方和右方必须留空，和 QUERY 的溢出规则一样，挡住了就报 #REF!。第二，TRANSPOSE 是“活的”：原始表改了，转置结果跟着改；原始表新增一行，转置结果多一列。这比“复制 → 选择性粘贴 → 转置”强得多，那个办法粘出来的是死值，原始表一变就得重粘。所以凡是“以后还要变的表”，转置都用 TRANSPOSE 公式，不要用粘贴转置。</p>
+      <p>TRANSPOSE 还有一个容易被忽略的用法：配合其他函数“换个方向算”。比如你想对一行里的数据求和，SUM 直接对行求和就行，不用转置；但你想对一行数据用 QUERY 查，QUERY 是按列查的，行数据得先 TRANSPOSE 成列才能查。再比如第 19 课的 OFFSET 动态范围，配合 TRANSPOSE 可以做出“横着长”的动态区域。记住这个思路：函数对方向有要求、你的数据方向不对的时候，先 TRANSPOSE 换个方向，而不是硬写一个别扭的公式。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="表格变形示意图">
+          <defs>
+            <marker id="gs20ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="30" y="20" width="240" height="76" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="150" y="44" text-anchor="middle" font-size="15" fill="#1a1a2e">多列标签：标签1、标签2、标签3</text>
+          <text x="150" y="64" text-anchor="middle" font-size="13" fill="#666">FLATTEN → 压成一列</text>
+          <text x="150" y="84" text-anchor="middle" font-size="13" fill="#666">UNIQUE 去重 → 标签清单</text>
+          <rect x="290" y="20" width="240" height="76" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="410" y="44" text-anchor="middle" font-size="15" fill="#1a1a2e">横表：月份横着排</text>
+          <text x="410" y="64" text-anchor="middle" font-size="13" fill="#666">TRANSPOSE → 竖表</text>
+          <text x="410" y="84" text-anchor="middle" font-size="13" fill="#666">行列互换，公式跟着变顺手</text>
+          <rect x="30" y="130" width="500" height="76" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="154" text-anchor="middle" font-size="15" fill="#1a1a2e">IMPORTXML：从网页取数（只用 example.com 做示例）</text>
+          <text x="280" y="174" text-anchor="middle" font-size="14" fill="#1a1a2e">https://example.com + XPath → 取回标题、链接等内容</text>
+          <text x="280" y="194" text-anchor="middle" font-size="13" fill="#666">网页改了，表格里的数据跟着变——但也可能随时取不到</text>
+          <rect x="30" y="236" width="500" height="44" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="264" text-anchor="middle" font-size="15" fill="#1a1a2e">变形在新区域做，原始表永远不动</text>
+          <line x1="150" y1="96" x2="150" y2="128" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs20ar)"/>
+          <line x1="410" y1="96" x2="410" y2="128" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs20ar)"/>
+          <line x1="280" y1="206" x2="280" y2="234" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs20ar)"/>
+        </svg>
+        <figcaption>图：FLATTEN 压列、TRANSPOSE 换向、IMPORTXML 取数，三种变形的分工</figcaption>
+      </figure>
+      <h2>IMPORTXML：从网页上取数（只用 example.com 演示）</h2>
+      <p>IMPORTXML 的写法是 <code>=IMPORTXML("网址","XPath")</code>，它打开一个网页，按你给的 XPath 规则把网页里的某部分内容取回来，放进表格。XPath 是描述“网页里哪个位置”的语言：<code>//h1</code> 是“所有的 h1 标题”，<code>//a/@href</code> 是“所有链接的地址”，<code>//title</code> 是“网页标题”。本课只用 example.com 做示例，因为 example.com 是专门用来做演示的网站，结构简单、长期稳定，不会因为改版让你的公式失效：<code>=IMPORTXML("https://example.com","//h1")</code> 会取回这个页面的大标题；<code>=IMPORTXML("https://example.com","//a/@href")</code> 会取回页面上所有链接的地址。拿 example.com 练手，学会的是 IMPORTXML 的写法和 XPath 的思路，不依赖任何真实网站。</p>
+      <p>为什么这里要特别强调“只用 example.com”？因为 IMPORTXML 有三个现实限制，第一，网页结构一改，XPath 就失效，公式取回来的可能是空的、也可能是错的内容，而且不会明确告诉你“网页改版了”，你只能自己发现数字对不上。第二，很多网站会挡住自动抓取，IMPORTXML 发过去的请求可能被拒绝，返回错误或者空结果。第三，IMPORTXML 取回来的数据是“活的”，网页一变表格跟着变，你拿它做统计、做分析，数字的来源就不受你控制了。所以 IMPORTXML 的定位是“演示和轻量取数”，不是“可靠的数据源”。你的月度分析、你的员工表单统计，数据来源永远是自己的表，IMPORTXML 只用来练习“从网页取数”这个动作本身。</p>
+      <p>XPath 本身值得花一点篇幅，因为它是 IMPORTXML 的另一半。XPath 的基本写法是“从哪一级找什么”：<code>//h1</code> 的 <code>//</code> 是“页面里任意位置的”，h1 是标签名；<code>//p</code> 是所有的段落；<code>//a/@href</code> 的 <code>@href</code> 是“取链接的 href 属性而不是链接文字”。想取某个特定位置的内容，XPath 可以加条件，比如 <code>//h1[1]</code> 是第一个 h1。初学 XPath 不用贪多，记住 <code>//标签名</code> 和 <code>//标签名/@属性</code> 这两种就够练手了。练手的方法是：在 example.com 上先取 <code>//h1</code>，确认能取回标题；再取 <code>//p</code>，看段落是怎么取回来的；再取 <code>//a/@href</code>，看链接地址长什么样。三个都跑通了，IMPORTXML 的基本功就有了。</p>
+      <p>IMPORTXML 失败时怎么办？先分清是哪一层的问题。第一层是网址错了：地址拼错、少了 https://，都会失败，先把网址粘贴到浏览器里确认能打开。第二层是 XPath 错了：标签名写错、层级不对，取回来是空的，先换一个最简单的 XPath（比如 <code>//title</code>）试试，能取回来就说明网址没问题，是 XPath 要改。第三层是网站拒绝抓取：换了最简单的 XPath 还是失败，大概率是对方挡住了，这时候不要硬试，换一个允许抓取的演示页面（比如 example.com）继续练。还有一个限制要知道：IMPORTXML 有数量和频率限制，一个表格里放太多 IMPORTXML 公式会变慢、甚至被临时限制，练习时一个表里放两三个就够了。</p>
+      <h2>变形三件套的组合用法</h2>
+      <p>三个函数单独用都不难，难的是组合。给你一个真实的组合场景：员工表单后台表里，问题分类是横着排的汇总表，你想把它变成“分类、月份、数量”三列的清单，再按分类统计总量。步骤是：先 TRANSPOSE 把横表转成竖表，再用 FLATTEN 把多列数量压成一列（如果需要的话），最后用 QUERY 按分类 group by 汇总。三步每步一个公式、每步一个区域，步步能检查——和第 17 课的清洗四步法是同一个思路：变形也怕一步错、步步错，拆开做、逐个验。</p>
+      <p>另一个组合是 FLATTEN + QUERY + UNIQUE 的“标签统计链”：记录表里有三列标签，先 FLATTEN 压成一列，再 QUERY 去掉空行，再 UNIQUE 去重，再 COUNTIF 数每个标签出现几次。这条链跑通之后，你就有了一张“标签出现次数”表，哪个标签最常见、哪个标签只出现一次，一目了然。这张表在第 21 课的月度分析里可以当作“内容关键词”的补充视角：分类告诉你时间花在哪类事上，标签告诉你具体哪些词出现得最多。</p>
+      <p>组合的时候要注意“溢出区域打架”：FLATTEN、TRANSPOSE、QUERY、IMPORTXML 都是返回一片区域的函数，四个结果区域不能互相重叠，也不能和原始数据重叠。规划一张分析表的时候，先在纸上画好每个结果区域的位置：A 列放参数格子，C 列放 QUERY 结果，H 列放 FLATTEN 结果，各占各的地盘，互不挡路。这个规划习惯在第 21 课做整张月度分析表时尤其重要。</p>
+      <p>组合的时候还有一个顺序上的讲究：先变形、再查询、最后汇总。变形的活（压列、转置）放在最前面，因为它决定了数据的形状；查询的活（QUERY 筛选、分组）放在中间，因为它要在形状正确的数据上才能跑对；汇总和呈现放在最后，因为它们依赖前面两步的结果。顺序反过来，比如先 QUERY 再 FLATTEN，QUERY 的列引用可能因为形状变了而全部错位。记住“形状先定、查询居中、汇总收尾”这九个字，组合公式的时候按这个顺序搭，出了问题也按这个顺序从前往后查：先看形状对不对，再看查询条件对不对，最后看汇总公式对不对。</p>
+      <h2>什么时候变形，什么时候不动原始表</h2>
+      <p>判断标准和前面几课一样：原始表是“底稿”，只负责忠实记录；分析表是“工作区”，负责变形成分析要用的形状。任何变形——压列、转置、取数——都在工作区做，原始表一个字不动。还有一个判断：变形是一次性的还是反复的？一次性的变形（比如别人发来一张横表，你只要看一次），用“复制 → 选择性粘贴 → 转置”就行，不用写公式；反复的变形（每月都要把横表转成竖表再统计），写 TRANSPOSE 公式，让它自动跟着原始表变。一次性的事用手工，反复的事用公式，这是贯穿整个进阶班的原则。</p>
+      <p>IMPORTXML 的“什么时候用”更要谨慎：只有当数据确实在网页上、你又确实需要把它拿进表格一起算的时候才用，而且用之前要想好“网页变了、取不到了怎么办”——有没有备用方案、分析会不会因此全错。如果答案是没有备用方案，那就不要把 IMPORTXML 的结果当作分析的唯一数据来源，先把它取回来存成静态值（复制 → 选择性粘贴为值），再拿静态值去分析。这样网页再怎么变，你的分析数字都不会跟着变。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我见过最多的变形事故是“转置之后公式引用全乱了”。原始表竖着的时候，公式引用的是 A 列、B 列；转置成横表之后，引用还指着原来的列，结果全错。教训是：变形之后，所有引用这个区域的公式都要重新检查一遍，不要以为“内容没变、公式就不用动”——形状变了，引用就变了。还有一个经验是关于 IMPORTXML 的：我曾经用它做过一张每天自动更新的报价表，跑了一个月好好的，某天网站改版，数字全空了，我还没发现，拿着空表去开会。现在我的规矩是：任何 IMPORTXML 的结果旁边，都放一个“上次成功取数的时间”和一个“取到的行数”，行数突然变成 0，立刻就能发现。最后一句：example.com 练手很好，但不要觉得“IMPORTXML 在 example.com 上能跑，在哪都能跑”——真实网站的反抓取、登录墙、动态加载，每一个都能让它失效，练的是思路，不是包票。</div>
+      <h2>动手做</h2>
+      <p>1. 在测试表上造三列标签（每列五六个词，有重复、有空），用 FLATTEN 压成一列，再用 QUERY 去掉空行、UNIQUE 去重，得到一张标签清单。<br>2. 造一张横表（第一行是 1 月、2 月、3 月，第一列是两个分类，中间填几个数字），用 TRANSPOSE 转成竖表，确认行列真的互换了，再改一个原始数字，看转置结果是不是跟着变。<br>3. 用 IMPORTXML 取 example.com 的标题：<code>=IMPORTXML("https://example.com","//h1")</code>，再取它的所有链接地址 <code>//a/@href</code>，把取回来的内容和浏览器里看到的页面对照一下。<br>4. 故意把 XPath 写错一次（比如把 //h1 写成 //h9），看返回什么；再把网址里的 https:// 删掉，看返回什么。记住两种失败的样子。<br>5. 组合练习：把第 1 步的标签清单再加一步 COUNTIF，数出每个标签出现了几次，按次数从大到小排，得到一张“标签出现次数”表。</p>
+      <h2>避坑</h2>
+      <p>别忘了 FLATTEN 是按列压的：想要按行的顺序，先 TRANSPOSE 再 FLATTEN，或者接受按列的顺序；别让结果区域互相挡住：FLATTEN、TRANSPOSE、QUERY、IMPORTXML 都会向下或向右溢出，规划好各自的地盘再写公式；别用粘贴转置做反复的活：一次性的转置可以粘贴，每月都要转的表用 TRANSPOSE 公式；别拿 IMPORTXML 当可靠数据源：网页改版、反抓取都会让它失效，重要分析先把取回来的数存成静态值；别在真实网站上练 IMPORTXML：本课只用 example.com，真实网站可能挡抓取、可能要登录，练的是写法和思路；别变形原始表：所有变形都在新区域做，原始表是底稿，一个字不动。</p>
+      <p>变形的能力到手之后，进阶班只剩最后一课：<a href="gs-21-performance-case-study.html">性能优化与实际分析演示</a>。那一课我们把前面二十课的东西全部拼起来：用 QUERY 做查询、用正则做标签、用分组做汇总，做一份真正的随手笔记月度分析——各分类时间占比、最忙的一天、超时清单——同时学会怎么判断一张表为什么变慢、怎么让它快回来。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>FLATTEN(范围) 把多列按“先列后行”压成一列，空单元格也会压进来，用 QUERY 过滤掉空行；配合 UNIQUE 就是标签清单的做法。</li>
+          <li>TRANSPOSE(范围) 行列互换，结果是活的、跟着原始表变；反复要转的表用公式转，一次性的才用粘贴转置。</li>
+          <li>IMPORTXML("网址","XPath") 从网页取数，//h1 是标题、//a/@href 是链接地址；本课只用 example.com 做示例，不链接真实网站。</li>
+          <li>IMPORTXML 不是可靠数据源：网页改版、反抓取都会让它失效，重要分析先把取回来的数存成静态值，旁边放取数时间和行数做监控。</li>
+          <li>变形三件套组合使用：TRANSPOSE 换向、FLATTEN 压列、QUERY 汇总，每步一个公式、步步可查；所有变形都在新区域做，原始表不动。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="gs-19-query-advanced-indirect.html">← 上一课：第 19 课：QUERY（下）与间接引用</a>
+        <a href="../sheets-course.html">课程目录</a>
+        <a href="gs-21-performance-case-study.html">下一课：第 21 课：性能优化与实际分析演示 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

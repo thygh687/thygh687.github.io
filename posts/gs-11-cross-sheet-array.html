@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>表格函数 第 11 课：跨表引用与数组：ARRAYFORMULA、IMPORTRANGE、UNIQUE、SORT、FILTER · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../dev-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../sheets-course.html" class="active">表格函数</a></div>
+    <article>
+      <h1>表格函数 第 11 课：跨表引用与数组：ARRAYFORMULA、IMPORTRANGE、UNIQUE、SORT、FILTER</h1>
+      <div class="meta"><span class="tag">中级班</span>2026-12-07 · 中级班</div>
+      <p>前面十课，我们的公式都是一格一格写的：写一行，往下拖，拖到最后一行。新增一行记录，就要把公式再拖一行；公式拖漏了，那一行就没有标签、没有计算，汇总还少算一行。这一课要换一种写法：一个公式算出一整列，新增记录自动被算进去，不用再拖公式。还要跨表引用：员工表单的后台表和“记录”表是两张表，甚至是两个不同的表格文件，怎么把数据引用过来拼成一张日报、周报？再加上去重、排序、筛选：分类到底有哪几种、按时长从大到小排个序、把“超时又没做完”的记录筛出来单独成一张子表。学会了这一课，你就不用再手工复制粘贴、不用再拖公式，表格自己会长大、自己会整理。</p>
+      <p><strong>本课涉及函数：</strong>ARRAYFORMULA、IMPORTRANGE、UNIQUE、SORT、FILTER。<strong>学完能做到：</strong>一个公式算出一整列（ARRAYFORMULA），新增记录自动被算进去，不用再往下拖公式；从另一张表、甚至另一个表格文件引用数据（IMPORTRANGE），拼成日报、周报；去重（UNIQUE）列出“记录”表里到底有哪些分类、哪些优先级；排序（SORT）按时长从大到小、按日期从新到旧排好；按条件筛出一个子表（FILTER），例如筛出所有超时未完成的记录、筛出某个员工提交的全部问题。</p>
+      <h2>ARRAYFORMULA：一个公式算出一整列，不用再拖公式</h2>
+      <p>ARRAYFORMULA 的意思是“数组公式”：把一个本来只能算一格的公式，变成能算一整列的公式。写法是把原来的公式包起来，再把里面的单个格子引用改成整列引用。比如上一课的时长标签，单格公式是 =IF(D2&gt;120,"超时","正常")，改成数组公式就是 =ARRAYFORMULA(IF(D2:D&gt;120,"超时","正常"))，只写在 I2 这一格，整列 I 从 I2 往下自动全部算好。新增一行记录，I 列那一行自动出现标签，不用再拖。D2:D 的意思是 D 列从第 2 行往下的所有格子，ARRAYFORMULA 会对其中每一格都跑一遍 IF，再把结果一格一格填回去。</p>
+      <p>ARRAYFORMULA 有三个使用要点。第一，它要写在结果列的第一格（比如 I2），下面的格子要留空：如果 I3 里已经写了一个旧公式或者一个数字，ARRAYFORMULA 的结果就伸展不下去，会报 #REF! 错误，提示“数组结果未展开，因为它会覆盖 I3 中的数据”。遇到这个错，先把下面格子里的旧公式、旧数据清掉，再写 ARRAYFORMULA。第二，空行也会被算：D 列空着的行，D2:D 里的空格会被当成 0，IF 判断会返回“正常”，所以整列下面会出现一长串“正常”，一直到表格的最底。解决办法是在公式里先判断空：=ARRAYFORMULA(IF(D2:D="","",IF(D2:D&gt;120,"超时","正常")))，空行返回空文字 ""，看起来就是干净的。第三，不是所有函数都能直接放进 ARRAYFORMULA 里：SUM、COUNTIF 这种本身就是汇总的函数，放进去行为会不一样；VLOOKUP、IF、IFS 这些逐行算的函数，放进去最顺。写的时候先在单格里把公式调通，确认结果对了，再改成整列引用包一层 ARRAYFORMULA，一步一步来，不要一上来就写很长的数组公式。</p>
+      <p>ARRAYFORMULA 最适合的场景，是那些“每行都要算一次”的列：时长标签、跟进标签、月份、开始小时、已过天数，这些前面课程里一格一格拖出来的公式，都可以改成 ARRAYFORMULA。改完之后，你的表格就从“公式要人拖”变成了“公式自己长”：新增记录，标签、月份、天数自动跟着出来。省下来的不只是拖公式的时间，更是“拖漏了”这个错误本身。第 7 课的 IF、IFS，第 10 课的 MONTH、DATEDIF，都可以放进 ARRAYFORMULA 里，前面十课的内容在这里汇合了。</p>
+      <h2>IMPORTRANGE：从另一张表、另一个文件引用数据</h2>
+      <p>IMPORTRANGE 是“跨文件引用”：把另一个表格文件里某一片范围的数据，引用到当前这张表里。语法是 =IMPORTRANGE("表格链接或 ID", "表名!范围")。第一个参数是对方表格的链接（就是浏览器地址栏里那一串）或者表格 ID，第二个参数是要引用的范围，比如 "记录!A:H"。第一次引用的时候，表格会弹一个提示，问你要不要允许访问对方表格，点“允许访问”之后，数据才会过来。这个授权是一次性的，以后对方表格更新了，这边自动跟着更新；但对方表格的分享权限如果收回了，这边就引用不到了。</p>
+      <p>什么时候用 IMPORTRANGE，什么时候用普通的跨表引用？同一文件里的不同工作表之间引用，不用 IMPORTRANGE，直接写表名加感叹号就行：=记录!A2，或者 =SUM(记录!D:D)。IMPORTRANGE 是给“另一个文件”准备的：员工表单的后台表格是一个文件，你的汇总表是另一个文件，汇总表想引用后台表的数据，就要用 IMPORTRANGE。比如做一张周报：A 列用 IMPORTRANGE 把员工表单后台表的问题内容引过来，B 列用 IMPORTRANGE 把分类引过来，再用 VLOOKUP 查负责人、用 FILTER 筛出未回的问题，一张周报就拼出来了，对方表单每新增一条提交，周报自动多一行。</p>
+      <p>IMPORTRANGE 有三个坑。第一，授权：第一次用会弹授权提示，不点允许，格子里一直显示 #REF!，不是公式错了，是你还没点允许。第二，性能：IMPORTRANGE 引用的范围越大、引用的次数越多，表格刷新越慢。只引用你需要的范围（A:H 而不是整张表的所有列），不要在十个地方重复引用同一片范围，引用一次、再用本地公式去算。第三，权限和隐私：IMPORTRANGE 只能引用对方表格里你有权限看到的数据；对方表格是你的，权限没问题；对方表格是别人分享给你的，你能看到多少，IMPORTRANGE 就能引用多少。反过来想：你把一张表用 IMPORTRANGE 分享出去，对方能看到的范围，就是你引用的那个范围，不要把整张包含敏感信息的表都引用过去。员工表单后台表里可能有员工的联系方式，引用的时候只引用问题内容和分类那几列，不要把整表都搬过来。</p>
+      <h2>UNIQUE：去重，列出到底有哪些不同的值</h2>
+      <p>UNIQUE 是“去重”：=UNIQUE(范围)，返回这个范围里所有不同的值，每个值只出现一次。比如 =UNIQUE(F2:F)，返回“记录”表里出现过的所有分类：维修、学习、办公、生活，各出现一次，不重复。这个函数看起来简单，用处却很大：第一，它是写 SWITCH、写对照表之前的检查工具。第 7 课讲过，写 SWITCH 之前要先看 F 列到底有哪些不同的值，UNIQUE 就是干这个的：一眼看清分类有没有带空格的脏数据、有没有“维修”和“维修 ”这种看起来一样、实际上不一样的两个值。第二，它是做下拉菜单、做汇总表的基础：汇总表里想按分类列出每一类的总时长，先用 UNIQUE 列出所有分类，再对每一个分类用 SUMIF 求和，分类新增了，UNIQUE 的结果自动多一行，汇总表跟着长。</p>
+      <p>UNIQUE 的结果也是“伸展”的：写在某一格，结果往下自动展开，下面要留空，否则报 #REF! 覆盖错误，和 ARRAYFORMULA 是一样的道理。UNIQUE 可以一次去重多列：=UNIQUE(A2:B)，返回 A、B 两列组合起来不重复的行，比如日期加分类的组合，用来看“哪天做了哪类事”有几种组合。还有一个细节：UNIQUE 认为数字 120 和文字 "120" 是不同的值，空格也会让两个看起来一样的值被当成两个值。所以 UNIQUE 的结果里如果出现了两个看起来一样的分类，先别怀疑 UNIQUE，去查数据里是不是有一个带空格。去重之前先把数据清干净，去重的结果才可信。</p>
+      <h2>SORT：排序，按你想要的顺序排好</h2>
+      <p>SORT 是“排序”：=SORT(范围, 按第几列排, 升序还是降序)，返回排好序之后的一片数据。比如 =SORT(A2:H, 4, FALSE)，把“记录”表 A2:H 按第 4 列（D 列时长）从大到小排（FALSE 是降序，TRUE 是升序），时长最长的记录排在最前面。想按日期从新到旧排，就按第 1 列（A 列日期）降序：=SORT(A2:H, 1, FALSE)。SORT 可以按多列排：=SORT(A2:H, 6, TRUE, 4, FALSE)，先按第 6 列（F 列分类）升序排，分类相同的再按第 4 列（D 列时长）降序排。参数是成对出现的：先写第几列，再写升序还是降序，再写下一列、再写升序还是降序。</p>
+      <p>SORT 和表格自带的“排序”功能有什么区别？自带的排序是把原表直接排乱（或者排好），原表的顺序就变了；SORT 是公式，生成一份排好序的副本，原表不动。原表新增一行，SORT 的结果自动跟着更新、重新排；原表改了一个时长，SORT 的结果自动重新排。这个“原表不动、结果自动更新”的特点，让 SORT 很适合做日报、周报、排行榜：原表是流水账，SORT 生成的是一张“按时长从大到小”的排行榜，你每天打开，排在最前面的就是当天花时间最多的事。SORT 的结果同样是伸展的，下面要留空；SORT 的范围如果写成整列 A:H，空行也会被排进去，排在最前面或者最后面，所以范围最好写成有数据的区域，或者包一层 FILTER 先把空行筛掉再排。</p>
+      <h2>FILTER：按条件筛出一个子表</h2>
+      <p>FILTER 是这一课最重要的函数，也是中级班的收官函数：=FILTER(要返回的范围, 条件1, 条件2, ……)，返回所有满足条件的行，拼成一张子表。比如筛出所有超时未完成的记录：=FILTER(A2:H, D2:D&gt;120, H2:H&lt;&gt;"已完成")，条件是时长大于 120、状态不是已完成，两个条件都要满足（FILTER 的多个条件之间是 AND 的关系）。再比如筛出某个分类的全部记录：=FILTER(A2:H, F2:F="维修")，返回所有分类是维修的行。筛出某个员工提交的全部问题：=FILTER(后台表范围, 姓名列="张三")，返回张三提交的所有问题。FILTER 的结果是一张完整的子表，有多少行满足条件，就返回多少行，新增一条满足条件的记录，子表自动多一行。</p>
+      <p>FILTER 的条件写法和 IF 的条件很像，但有一个关键区别：条件里用的范围，必须和要返回的范围行数对齐。=FILTER(A2:H, D2:D&gt;120)，返回范围是 A2:H（从第 2 行开始），条件范围是 D2:D（也是从第 2 行开始），行数对齐，FILTER 才能一行一行去判断。如果条件写成 D:D（从第 1 行开始），行数对不齐，FILTER 会报错。所以写 FILTER 的时候，返回范围和条件范围的起始行要一致，都是第 2 行开始，或者都是第 1 行开始。还有一个细节：FILTER 找不到任何满足条件的行时，报 #N/A。包一层 IFNA 就能显示人话：=IFNA(FILTER(A2:H, D2:D&gt;120, H2:H&lt;&gt;"已完成"),"没有符合条件的记录")。第 8 课的 IFNA 在这里又用上了。</p>
+      <p>FILTER 和 SORT、UNIQUE 可以组合起来，拼成一条“数据流水线”：先用 FILTER 筛出超时未完成的记录，再用 SORT 按时长从大到小排好：=SORT(FILTER(A2:H, D2:D&gt;120, H2:H&lt;&gt;"已完成"), 4, FALSE)。FILTER 在里面先筛，SORT 在外面再排，一行公式就是一张“超时未完成排行榜”。再比如先用 UNIQUE 列出所有分类，再对每个分类用 FILTER 筛出该分类的记录、用 SUM 求和，就是一张分类汇总表。这一课的五个函数，ARRAYFORMULA 负责“算整列”，IMPORTRANGE 负责“跨文件拿数据”，UNIQUE 负责“有哪些不同的值”，SORT 负责“排好序”，FILTER 负责“筛出子表”，五个函数合起来，就是一张表从流水账变成日报、周报的完整工具箱。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="跨表与数组流水线图">
+          <defs>
+            <marker id="gs11ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="30" y="20" width="230" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="145" y="43" text-anchor="middle" font-size="14" fill="#1a1a2e">记录表（流水账）</text>
+          <text x="145" y="63" text-anchor="middle" font-size="12" fill="#666">日期 / 时长 / 分类 / 状态</text>
+          <rect x="300" y="20" width="230" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="415" y="43" text-anchor="middle" font-size="14" fill="#1a1a2e">员工表单后台表</text>
+          <text x="415" y="63" text-anchor="middle" font-size="12" fill="#666">另一个文件：IMPORTRANGE 引用</text>
+          <rect x="130" y="104" width="300" height="50" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="126" text-anchor="middle" font-size="14" fill="#1a1a2e">ARRAYFORMULA：一公式算一整列</text>
+          <text x="280" y="146" text-anchor="middle" font-size="13" fill="#666">新增记录自动被算进去</text>
+          <rect x="30" y="184" width="150" height="50" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="105" y="206" text-anchor="middle" font-size="14" fill="#1a1a2e">UNIQUE 去重</text>
+          <text x="105" y="224" text-anchor="middle" font-size="12" fill="#666">有哪些分类</text>
+          <rect x="205" y="184" width="150" height="50" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="206" text-anchor="middle" font-size="14" fill="#1a1a2e">FILTER 筛选</text>
+          <text x="280" y="224" text-anchor="middle" font-size="12" fill="#666">筛出一个子表</text>
+          <rect x="380" y="184" width="150" height="50" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="455" y="206" text-anchor="middle" font-size="14" fill="#1a1a2e">SORT 排序</text>
+          <text x="455" y="224" text-anchor="middle" font-size="12" fill="#666">按时长从大到小</text>
+          <rect x="130" y="264" width="300" height="44" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="291" text-anchor="middle" font-size="14" fill="#1a1a2e">日报 / 周报：自动长大，不用手工复制</text>
+          <line x1="145" y1="74" x2="220" y2="102" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs11ar)"/>
+          <line x1="415" y1="74" x2="340" y2="102" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs11ar)"/>
+          <line x1="280" y1="154" x2="280" y2="182" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs11ar)"/>
+          <line x1="280" y1="234" x2="280" y2="262" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#gs11ar)"/>
+          <text x="280" y="330" text-anchor="middle" font-size="13" fill="#666">伸展的结果下面要留空，否则报 #REF! 覆盖错误</text>
+        </svg>
+        <figcaption>图：从流水账到日报、周报的流水线——引用、算整列、去重、筛选、排序</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>我第一次用 FILTER 做日报的时候，犯了一个很蠢的错：返回范围从 A2 开始，条件范围从 A1 开始，行数对不齐，FILTER 一直报错，我以为是条件写错了，改了半天条件都没好，最后才发现是起始行差了一行。从那以后，我写 FILTER、写 ARRAYFORMULA，都会先念一遍：“返回从第几行开始？条件从第几行开始？对齐了没有？”这个习惯看起来很啰嗦，但它省掉的返工时间，比念这一遍多得多。还有一个教训是关于 IMPORTRANGE 的：我曾经在一张汇总表里写了十几个 IMPORTRANGE，每一个都引用同一张后台表的不同范围，表格慢得每次打开要等十几秒。后来改成只引用一次、把数据先搬到一张“源数据”工作表里，再用本地公式去算，速度立刻回来了。跨文件引用是好东西，但要克制：引用一次，本地算十次，不要引用十次。</div>
+      <h2>动手做</h2>
+      <p>1. 在“记录”表的测试副本里，把 I 列时长标签改成 ARRAYFORMULA：I2 写 =ARRAYFORMULA(IF(D2:D="","",IF(D2:D&gt;120,"超时","正常")))，先把 I3 往下的旧公式清掉，再写，看整列是不是自动算好了；新增一行测试记录（内容写“测试数据”，时长写 150），看 I 列那一行是不是自动变成“超时”，测完删掉测试行。<br>2. 在测试表里写 =UNIQUE(F2:F)，列出所有分类；再写 =UNIQUE(G2:G)，列出所有优先级。检查结果里有没有两个看起来一样、实际上不一样的值（比如带空格的），有的话把数据里的空格清掉，再看 UNIQUE 的结果。<br>3. 写一个 FILTER 子表：=IFNA(FILTER(A2:H, D2:D&gt;120, H2:H&lt;&gt;"已完成"),"没有符合条件的记录")，放在一张新的工作表里，看它筛出几行；把其中一行的状态改成“已完成”，看子表里那一行是不是自动消失了；再改回来。<br>4. 把第 3 步的 FILTER 包进 SORT 里：=SORT(FILTER(A2:H, D2:D&gt;120, H2:H&lt;&gt;"已完成"), 4, FALSE)，看筛出来的记录是不是按时长从大到小排好了；再试一次按日期从新到旧排（第 1 列，FALSE），对比两种排序的区别。<br>5. 做一次 IMPORTRANGE 练习：新建一个空白测试表格（不要用正式表），在里面写 =IMPORTRANGE("你自己的测试表格链接", "记录!A2:H10")，点“允许访问”，看数据能不能引过来；再把范围改成只引用 A:B 两列，对比两次引用的速度和显示。练习用的表格链接只用你自己的测试表，不要引用别人的表。</p>
+      <h2>避坑</h2>
+      <p>ARRAYFORMULA、UNIQUE、SORT、FILTER 的结果都是“伸展”的，下面的格子要留空，否则报 #REF! 覆盖错误，写之前先把下面格子里的旧公式、旧数据清掉；ARRAYFORMULA 里要先判断空行，不然空行会被当成 0 算出一长串错误结果，写成 IF(D2:D="","",……) 的形式；FILTER 的返回范围和条件范围起始行要对齐，都是第 2 行开始或者都是第 1 行开始，对不齐会报错；FILTER 找不到任何满足条件的行时报 #N/A，包一层 IFNA 显示“没有符合条件的记录”；IMPORTRANGE 第一次用要先点“允许访问”，不点一直是 #REF!，引用范围只取需要的列，不要重复引用同一片范围十几次，表格会变慢；IMPORTRANGE 只能引用你有权限看到的数据，引用员工表单时只引用需要的列，不要把整张含敏感信息的表都搬过来；SORT 的范围写成整列会把空行也排进去，范围最好写成有数据的区域，或者先 FILTER 筛掉空行再排。</p>
+      <p>这一课的核心是：表格从“一格一格算”变成了“一个公式算一整列、筛出一个子表、拼成一张日报”。ARRAYFORMULA 让公式自己长大，IMPORTRANGE 让数据跨文件流动，UNIQUE 告诉你有哪些不同的值，SORT 排好顺序，FILTER 筛出子表，五个函数合起来，就是一张流水账变成日报、周报的完整工具箱。<a href="gs-summary-l3.html">中级班小结</a>会把第 7 课到第 11 课这五课连起来讲：判断、兜底、查找、日期、跨表数组，这五件事合起来，你的表格就开始会自己思考了。看完小结，再做里面的考核题，确认这五课都真正会用了，再去<a href="gs-12-text-basics.html">高级班第 12 课</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>ARRAYFORMULA 一个公式算一整列：=ARRAYFORMULA(IF(D2:D&gt;120,"超时","正常"))，新增记录自动被算进去，先判断空行再算。</li>
+          <li>IMPORTRANGE 跨文件引用数据：=IMPORTRANGE("表格链接", "表名!范围")，第一次用要点“允许访问”，只引用需要的列。</li>
+          <li>UNIQUE 去重：=UNIQUE(范围)，列出所有不同的值，是写 SWITCH、写对照表之前的检查工具。</li>
+          <li>SORT 排序：=SORT(范围, 第几列, 升序 TRUE 还是降序 FALSE)，生成排好序的副本，原表不动，结果自动更新。</li>
+          <li>FILTER 按条件筛出子表：=FILTER(范围, 条件1, 条件2)，多个条件之间是 AND；返回范围和条件范围起始行要对齐，找不到时用 IFNA 兜底。</li>
+          <li>伸展的结果下面要留空，否则报 #REF! 覆盖错误；FILTER 加 SORT 组合起来，就是一张自动更新的排行榜。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="gs-10-dates-times.html">← 上一课：第 10 课：日期和时间</a>
+        <a href="../sheets-course.html">课程目录</a>
+        <a href="gs-12-text-basics.html">下一课：高级班第 12 课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
