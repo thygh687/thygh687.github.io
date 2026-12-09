@@ -48,13 +48,29 @@
   .bar{height:8px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:99px;transition:width .45s ease}
 
+  /* ---------- level tabs ---------- */
+  .levels{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+  .level-btn{
+    min-height:44px;padding:7px 16px;border-radius:99px;border:1.5px solid var(--line);
+    background:var(--card);font-weight:800;font-size:16px;
+  }
+  .level-btn .cnt{font-size:13px;font-weight:700;color:var(--muted);margin-left:5px}
+  .level-btn:hover{border-color:var(--green)}
+  .level-btn.on{border-color:var(--green);background:var(--green);color:#fff}
+  .level-btn.on .cnt{color:#d8efdf}
+  .level-desc{margin:8px 2px 0;color:var(--muted);font-size:14.5px}
+
   /* ---------- function chips ---------- */
-  .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:18px 0 16px}
+  .chips{margin:12px 0 16px}
+  .chip-group{margin-top:14px}
+  .chip-group:first-child{margin-top:0}
+  .group-title{font-size:15px;font-weight:800;color:var(--muted);margin:0 2px 8px}
+  .chip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
   .chip{
     min-height:56px;padding:7px 6px;border:1.5px solid var(--line);border-radius:12px;
     background:var(--card);text-align:center;position:relative;transition:border-color .15s,background .15s;
   }
-  .chip .fn{display:block;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-weight:700;font-size:16px}
+  .chip .fn{display:block;font-family:ui-monospace,"SF Mono",Consolas,monospace;font-weight:700;font-size:15px;letter-spacing:-.02em;overflow-wrap:anywhere;line-height:1.2}
   .chip .tg{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
   .chip:hover{border-color:var(--green)}
   .chip.on{border-color:var(--green);background:var(--green-soft)}
@@ -64,6 +80,18 @@
     background:var(--green);color:#fff;font-size:12px;line-height:20px;font-weight:800;display:none;
   }
   .chip.is-done .done{display:block}
+
+  /* ---------- meaning / use ---------- */
+  .info{padding:15px 18px;margin-bottom:16px}
+  .info-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .level-badge{font-size:13px;font-weight:800;color:var(--green-ink);background:var(--green-soft);padding:3px 10px;border-radius:99px}
+  .info-fn{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:21px;font-weight:800}
+  .info-tag{color:var(--muted);font-weight:700;font-size:15px}
+  .info-lines{display:grid;gap:4px;margin-top:9px;font-size:16.5px}
+  .info-lines p{margin:0}
+  .info-lines b{margin-right:6px}
+  .info-lines .k1{color:var(--green)}
+  .info-lines .k2{color:var(--blue)}
 
   /* ---------- stage ---------- */
   .stage{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
@@ -78,14 +106,18 @@
   table.sheet th{background:var(--head);color:var(--muted);font-size:13px;font-weight:600;text-align:center}
   td.rownum,th.corner{width:34px;background:var(--head);color:var(--muted);font-size:13px;text-align:center}
   td.label{padding:0 14px;font-weight:600}
-  td.val{width:42%;position:relative}
-  td.val input{
+  td.mid{padding:0 12px;font-weight:600}
+  td.val{width:40%;position:relative}
+  table.sheet td input{
     width:100%;height:46px;border:0;background:transparent;color:var(--ink);
     font:inherit;font-weight:700;text-align:right;padding:0 34px 0 10px;
     font-variant-numeric:tabular-nums;border-radius:0;
   }
-  td.val input:focus{outline:none;box-shadow:inset 0 0 0 2.5px var(--blue)}
+  table.sheet td.label input,table.sheet td.mid input{text-align:left;padding:0 4px;font-weight:600}
+  table.sheet td.val input[type=text]{text-align:left;padding:0 34px 0 14px}
+  table.sheet td input:focus{outline:none;box-shadow:inset 0 0 0 2.5px var(--blue)}
   td.val .fixed{display:block;text-align:right;padding:0 34px 0 10px;color:var(--muted);font-weight:700;line-height:46px}
+  td.label .fixed,td.mid .fixed{display:block;line-height:46px}
   td.val .badge{
     position:absolute;right:8px;top:50%;transform:translateY(-50%) scale(.4);
     width:20px;height:20px;border-radius:50%;font-size:12px;font-weight:800;line-height:20px;
@@ -93,15 +125,16 @@
   }
   td.val .badge.yes{background:var(--green);color:#fff}
   td.val .badge.no{background:var(--red-soft);color:var(--red)}
-  tr.src td.label,tr.src td.val{background:var(--amber-soft)}
+  tr.src td.label,tr.src td.mid,tr.src td.val{background:var(--amber-soft)}
   tr.src td.val{box-shadow:inset 0 0 0 2.5px var(--amber-line)}
-  tr.match td.label,tr.match td.val{background:var(--green-soft)}
+  tr.match td.label,tr.match td.mid,tr.match td.val{background:var(--green-soft)}
   tr.match td.val{box-shadow:inset 0 0 0 2.5px var(--green)}
   tr.dim td{opacity:.38}
   tr.show-badge .badge{opacity:1;transform:translateY(-50%) scale(1)}
   tr.result td{border-top:3px solid var(--green);height:54px}
   tr.result td.label{font-weight:800}
-  tr.result td.val{text-align:right;padding:0 34px 0 10px;font-size:24px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+  tr.result td.val{text-align:right;padding:6px 34px 6px 10px;font-size:24px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  tr.result td.val.long{font-size:18px;line-height:1.35}
   tr.result.revealed td.val{background:var(--blue-soft);color:var(--blue)}
   tr.result.revealed td.val .pop{display:inline-block;animation:pop .45s ease}
   @keyframes pop{0%{transform:scale(.4)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
@@ -121,7 +154,7 @@
   /* ---------- steps panel ---------- */
   .panel{padding:18px}
   .formula{
-    font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:clamp(19px,3.4vw,25px);
+    font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:clamp(16px,2.7vw,24px);
     font-weight:700;background:var(--head);border:1px solid var(--line);border-radius:12px;
     padding:14px 16px;overflow-wrap:anywhere;line-height:1.35;
   }
@@ -163,7 +196,7 @@
   .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
   .opt{
     min-height:54px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);
-    font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;padding:8px 6px;
+    font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;padding:8px 6px;overflow-wrap:anywhere;
   }
   .opt:hover{border-color:var(--blue)}
   .opt.right{border-color:var(--green);background:var(--green-soft);color:var(--green-ink)}
@@ -183,7 +216,11 @@
     .progress{width:100%}
     .progress .n{text-align:right}
     .stage{grid-template-columns:1fr}
-    .chips{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+    .chip-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+    .chip .fn{font-size:14px}
+    .level-btn{padding:7px 13px;font-size:15px}
+    .info{padding:14px}
+    .info-lines{font-size:15.5px}
     .opts{grid-template-columns:1fr 1fr 1fr;gap:8px}
     .opt{font-size:17px}
     table.sheet{font-size:16px}
@@ -199,21 +236,35 @@
   <div class="top">
     <div>
       <h1>点一个函数，看它怎么算</h1>
-      <p class="sub">格子里的数字可以改，改完结果跟着变。</p>
+      <p class="sub">从入门到进阶，一级一级来。格子里的内容可以改，结果跟着变。</p>
     </div>
     <div class="progress" aria-label="学习进度">
-      <div class="n">答对 <b id="doneCount">0</b> / <span id="totalCount">11</span></div>
+      <div class="n">答对 <b id="doneCount">0</b> / <span id="totalCount">42</span></div>
       <div class="bar"><i id="barFill"></i></div>
     </div>
   </div>
 
+  <nav class="levels" id="levels" aria-label="选难度"></nav>
+  <p class="level-desc" id="levelDesc"></p>
   <nav class="chips" id="chips" aria-label="选一个函数"></nav>
+
+  <section class="card info" aria-label="这个函数是干什么的">
+    <div class="info-head">
+      <span class="level-badge" id="infoLevel"></span>
+      <span class="info-fn" id="infoFn"></span>
+      <span class="info-tag" id="infoTag"></span>
+    </div>
+    <div class="info-lines">
+      <p><b class="k1">干什么</b><span id="infoMeaning"></span></p>
+      <p><b class="k2">什么时候用</b><span id="infoUse"></span></p>
+    </div>
+  </section>
 
   <div class="stage">
     <section class="card sheet-card" aria-label="练习表格">
       <div class="sheet-title">
         <span class="t" id="sheetTitle"></span>
-        <span class="hint">数字可改 ✎</span>
+        <span class="hint">格子可改 ✎</span>
       </div>
       <div id="sheetBox"></div>
       <div id="extraBox"></div>
@@ -244,15 +295,37 @@
 
 <script>
 "use strict";
-/* 每课：一个日常例子 + 三步演示 + 一道小题。文字尽量少，靠圈格子说话。 */
+/* 每课：大白话 + 常用场景 + 一个例子 + 三步演示 + 一道小题。
+   难度从入门到进阶：例子从日常小事，一步步进到办公场景。 */
 function fmt(n){
   if (typeof n !== "number" || !isFinite(n)) return "—";
   var r = Math.round(n * 100) / 100;
   return String(r);
 }
+function parseDate(s){
+  var m = String(s).trim().match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (!m) return null;
+  var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return isNaN(d.getTime()) ? null : d;
+}
+function fmtDate(d){
+  function p(x){ return (x < 10 ? "0" : "") + x; }
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+var LEVELS = [
+  {name:"入门", desc:"先会算数：加总、平均、最大最小，都是日常小事。"},
+  {name:"初级", desc:"按条件算：只算满足条件的，开始碰到部门和月份。"},
+  {name:"中级", desc:"查找和日期：按姓名查工资、筛名单、算工龄。"},
+  {name:"高级", desc:"文字和报表：清理手机号和订单号，把报表做整齐。"},
+  {name:"进阶", desc:"办公实战：按月汇总出报表、多表核对、批量清理。"}
+];
 var DEFS = [
+  /* ================= 入门 ================= */
   {
-    id:"add", fn:"=B2+B3", tag:"两格相加", title:"购物清单", colA:"东西", colB:"价钱（元）",
+    level:"入门", id:"add", fn:"=B2+B3", tag:"两格相加",
+    meaning:"把两个格子里的数加起来。",
+    use:"算两样东西一共多少钱、两个数合起来是多少时用。",
+    title:"购物清单", colA:"东西", colB:"价钱（元）",
     rows:[["苹果",12],["牛奶",18]],
     resultLabel:"合计",
     formula:'<span class="f">=</span><span class="r">B2</span>+<span class="r">B3</span>',
@@ -264,7 +337,10 @@ var DEFS = [
           opts:["57","12","35"], ans:1, why:"5 + 7 = 12，不是把 5 和 7 拼起来。"}
   },
   {
-    id:"sum", fn:"SUM", tag:"全部加起来", title:"购物清单", colA:"东西", colB:"价钱（元）",
+    level:"入门", id:"sum", fn:"SUM", tag:"全部加起来",
+    meaning:"一串格子全部加起来，不用一个个加。",
+    use:"购物清单总价、一列金额的合计。",
+    title:"购物清单", colA:"东西", colB:"价钱（元）",
     rows:[["苹果",12],["牛奶",18],["面包",9],["鸡蛋",15]],
     resultLabel:"合计",
     formula:'=<span class="f">SUM</span>(<span class="r">B2:B5</span>)',
@@ -276,7 +352,10 @@ var DEFS = [
           opts:["30","50","60"], ans:2, why:"10 + 20 + 30 = 60。"}
   },
   {
-    id:"average", fn:"AVERAGE", tag:"求平均", title:"小明的成绩", colA:"科目", colB:"分数",
+    level:"入门", id:"average", fn:"AVERAGE", tag:"求平均",
+    meaning:"把几个数加起来再除以个数，得到平均水平。",
+    use:"算平均分、平均每天花多少钱。",
+    title:"小明的成绩", colA:"科目", colB:"分数",
     rows:[["语文",88],["数学",92],["英语",85]],
     resultLabel:"平均分",
     formula:'=<span class="f">AVERAGE</span>(<span class="r">B2:B4</span>)',
@@ -288,7 +367,10 @@ var DEFS = [
           opts:["85","90","170"], ans:0, why:"(80 + 90) ÷ 2 = 85。"}
   },
   {
-    id:"max", fn:"MAX", tag:"找最大", title:"数学成绩", colA:"学生", colB:"分数",
+    level:"入门", id:"max", fn:"MAX", tag:"找最大",
+    meaning:"从一串数里挑出最大的那个。",
+    use:"找最高分、最贵的价格。",
+    title:"数学成绩", colA:"学生", colB:"分数",
     rows:[["小明",88],["小红",95],["小刚",76],["小丽",91]],
     resultLabel:"最高分",
     formula:'=<span class="f">MAX</span>(<span class="r">B2:B5</span>)',
@@ -301,7 +383,10 @@ var DEFS = [
           opts:["70","85","99"], ans:2, why:"MAX 只留最大的那个：99。"}
   },
   {
-    id:"min", fn:"MIN", tag:"找最小", title:"水杯比价", colA:"店铺", colB:"价钱（元）",
+    level:"入门", id:"min", fn:"MIN", tag:"找最小",
+    meaning:"从一串数里挑出最小的那个。",
+    use:"比价找最低价、找最便宜的那家。",
+    title:"水杯比价", colA:"店铺", colB:"价钱（元）",
     rows:[["甲店",39],["乙店",32],["丙店",45]],
     resultLabel:"最低价",
     formula:'=<span class="f">MIN</span>(<span class="r">B2:B4</span>)',
@@ -314,7 +399,10 @@ var DEFS = [
           opts:["9","15","20"], ans:0, why:"MIN 只留最小的那个：9。"}
   },
   {
-    id:"count", fn:"COUNT", tag:"数个数", title:"交卷情况", colA:"学生", colB:"分数",
+    level:"入门", id:"count", fn:"COUNT", tag:"数数字个数",
+    meaning:"只数数字格子有几个，文字不算。",
+    use:"数有几个人交了卷、几笔金额填了。",
+    title:"交卷情况", colA:"学生", colB:"分数",
     rows:[["小明",88],["小红",92],["小刚","缺考"],["小丽",85]],
     resultLabel:"交卷人数",
     formula:'=<span class="f">COUNT</span>(<span class="r">B2:B5</span>)',
@@ -328,7 +416,46 @@ var DEFS = [
           opts:["3","2","150"], ans:1, why:"COUNT 只数数字，缺考是文字，不算。"}
   },
   {
-    id:"if", fn:"IF", tag:"判断", title:"及格了吗", colA:"学生", colB:"分数",
+    level:"入门", id:"counta", fn:"COUNTA", tag:"数有内容格子",
+    meaning:"数填了内容的格子，文字也算，空的不算。",
+    use:"数签到人数、报名表填了几行。",
+    title:"签到表", colA:"姓名", colB:"签到情况",
+    rows:[["小明","到"],["小红",""],["小刚","到"],["小丽","到"]],
+    editableText:true,
+    resultLabel:"签到人数",
+    formula:'=<span class="f">COUNTA</span>(<span class="r">B2:B5</span>)',
+    step1:"圈出签到这一列",
+    calc:function(v){ return "有内容的：" + v.filter(function(x){return x!=="";}).join("、"); },
+    step2pre:"只数填了内容的：",
+    match:function(v){ return v.map(function(x){return x!=="";}); },
+    badges:true,
+    result:function(v){ return v.filter(function(x){return x!=="";}).length+" 人"; },
+    quiz:{q:'<span class="mono">=COUNTA(B2:B4)</span>，格子是 到、空、请假，结果是？',
+          opts:["2","3","1"], ans:0, why:"请假也是内容，空的不算，一共 2 个。"}
+  },
+  {
+    level:"入门", id:"round", fn:"ROUND", tag:"四舍五入",
+    meaning:"把小数四舍五入到你想要的位数。",
+    use:"金额、平均分只留一位小数时用。",
+    title:"平均分", colA:"项目", colB:"分数",
+    rows:[["平均分",88.346]],
+    resultLabel:"保留 1 位",
+    formula:'=<span class="f">ROUND</span>(<span class="r">B2</span>,1)',
+    step1:"只看这一个格子：B2",
+    calc:function(v){ return v[0]+" → 留 1 位小数"; },
+    step2pre:"后面的小数四舍五入：",
+    slider:{min:80,max:95,step:0.01,label:"拖一拖分数"},
+    result:function(v){ return fmt(Math.round(v[0]*10)/10)+" 分"; },
+    quiz:{q:'<span class="mono">=ROUND(3.14159,2)</span>，保留 2 位小数，结果是？',
+          opts:["3.1","3.14","3.15"], ans:1, why:"3.141… 第 3 位是 1，舍掉，得 3.14。"}
+  },
+
+  /* ================= 初级 ================= */
+  {
+    level:"初级", id:"if", fn:"IF", tag:"判断",
+    meaning:"先判断一个条件，成立给一个结果，不成立给另一个。",
+    use:"分数够 60 显示及格、金额够数显示达标。",
+    title:"及格了吗", colA:"学生", colB:"分数",
     rows:[["小明",72]],
     resultLabel:"判断",
     formula:'=<span class="f">IF</span>(<span class="r">B2</span>&gt;=60,<span class="s">"及格"</span>,<span class="s">"不及格"</span>)',
@@ -341,7 +468,10 @@ var DEFS = [
           opts:["及格","不及格","50"], ans:1, why:"50 不到 60，走后面那个：不及格。"}
   },
   {
-    id:"countif", fn:"COUNTIF", tag:"按条件数", title:"数学成绩", colA:"学生", colB:"分数",
+    level:"初级", id:"countif", fn:"COUNTIF", tag:"按条件数",
+    meaning:"只数满足条件的格子有几个。",
+    use:"数及格人数、数有多少笔订单超过 100 元。",
+    title:"数学成绩", colA:"学生", colB:"分数",
     rows:[["小明",88],["小红",45],["小刚",92],["小丽",57],["小强",76]],
     resultLabel:"及格人数",
     formula:'=<span class="f">COUNTIF</span>(<span class="r">B2:B6</span>,<span class="s">"&gt;=60"</span>)',
@@ -355,7 +485,10 @@ var DEFS = [
           opts:["1","2","3"], ans:1, why:"70 和 90 够 60，一共 2 个。"}
   },
   {
-    id:"sumif", fn:"SUMIF", tag:"按条件加", title:"本周开销", colA:"类别", colB:"金额（元）",
+    level:"初级", id:"sumif", fn:"SUMIF", tag:"按条件加",
+    meaning:"只把满足条件的那几行金额加起来。",
+    use:"只算吃饭花了多少、只算某个部门的金额。",
+    title:"本周开销", colA:"类别", colB:"金额（元）",
     rows:[["吃饭",35],["交通",12],["吃饭",28],["购物",60],["吃饭",22]],
     resultLabel:"吃饭共花",
     formula:'=<span class="f">SUMIF</span>(<span class="r">A2:A6</span>,<span class="s">"吃饭"</span>,<span class="r">B2:B6</span>)',
@@ -369,40 +502,638 @@ var DEFS = [
           opts:["35","30","15"], ans:1, why:"10 + 20 = 30，交通那 5 块不算。"}
   },
   {
-    id:"round", fn:"ROUND", tag:"四舍五入", title:"平均分", colA:"项目", colB:"分数",
-    rows:[["平均分",88.346]],
-    resultLabel:"保留 1 位",
-    formula:'=<span class="f">ROUND</span>(<span class="r">B2</span>,1)',
-    step1:"只看这一个格子：B2",
-    calc:function(v){ return v[0]+" → 留 1 位小数"; },
-    step2pre:"后面的小数四舍五入：",
-    slider:{min:80,max:95,step:0.01,label:"拖一拖分数"},
-    result:function(v){ return fmt(Math.round(v[0]*10)/10)+" 分"; },
-    quiz:{q:'<span class="mono">=ROUND(3.14159,2)</span>，保留 2 位小数，结果是？',
-          opts:["3.1","3.14","3.15"], ans:1, why:"3.141… 第 3 位是 1，舍掉，得 3.14。"}
+    level:"初级", id:"averageif", fn:"AVERAGEIF", tag:"按条件求平均",
+    meaning:"只对满足条件的那几行求平均。",
+    use:"算某个部门的平均业绩、某类订单的平均金额。",
+    title:"各部门业绩", colA:"部门", colB:"业绩（元）",
+    rows:[["销售部",12000],["财务部",8000],["销售部",15000],["人事部",7000],["销售部",9000]],
+    resultLabel:"销售部平均",
+    formula:'=<span class="f">AVERAGEIF</span>(<span class="r">A2:A6</span>,<span class="s">"销售部"</span>,<span class="r">B2:B6</span>)',
+    step1:"左边看部门，右边看业绩",
+    calc:function(v,labels){
+      var s=v.filter(function(_,i){return labels[i]==="销售部";});
+      return "("+s.join(" + ")+") ÷ "+s.length;
+    },
+    step2pre:"只算销售部的平均：",
+    match:function(v,labels){ return labels.map(function(l){return l==="销售部";}); },
+    badges:true,
+    result:function(v,labels){
+      var s=v.filter(function(_,i){return labels[i]==="销售部";});
+      return s.length ? fmt(s.reduce(function(a,b){return a+b;},0)/s.length)+" 元" : "没有销售部";
+    },
+    quiz:{q:'只算销售部平均：销售 10、财务 4、销售 20，结果是？',
+          opts:["10","15","30"], ans:1, why:"(10 + 20) ÷ 2 = 15，财务那行不算。"}
   },
   {
-    id:"vlookup", fn:"VLOOKUP", tag:"查价格", title:"商品价格表", colA:"商品", colB:"价钱（元）",
-    rows:[["苹果",6],["牛奶",12],["面包",9],["鸡蛋",15]],
-    resultLabel:"查到的价钱",
-    lookup:"牛奶",
+    level:"初级", id:"countifs", fn:"COUNTIFS", tag:"多条件数",
+    meaning:"同时满足两个或更多条件的才数。",
+    use:"数某个月某个部门有多少笔订单。",
+    title:"订单记录", cols:["月份","部门","金额（元）"],
+    rows:[["12月","销售部",5000],["12月","财务部",3000],["11月","销售部",4000],["12月","销售部",6000],["12月","销售部",2000]],
+    resultLabel:"12月销售部订单",
+    formula:'=<span class="f">COUNTIFS</span>(<span class="r">A2:A6</span>,<span class="s">"12月"</span>,<span class="r">B2:B6</span>,<span class="s">"销售部"</span>)',
+    step1:"同时看月份和部门两列",
+    calc:function(v,labels,d){
+      return "两个条件都对上的有 "+d.rows.filter(function(r){return r[0]==="12月"&&r[1]==="销售部";}).length+" 笔";
+    },
+    step2pre:"月份和部门都要对上：",
+    match:function(v,labels,d){ return d.rows.map(function(r){return r[0]==="12月"&&r[1]==="销售部";}); },
+    badges:true,
+    result:function(v,labels,d){
+      return d.rows.filter(function(r){return r[0]==="12月"&&r[1]==="销售部";}).length+" 笔";
+    },
+    quiz:{q:'数 12月且销售部：12月销售、12月财务、11月销售，结果是？',
+          opts:["1","2","3"], ans:0, why:"只有第一笔两个条件都对上。"}
+  },
+  {
+    level:"初级", id:"sumifs", fn:"SUMIFS", tag:"多条件加",
+    meaning:"同时满足多个条件的金额才加起来。",
+    use:"按月汇总某个部门的金额，做月度报表最常用。",
+    title:"订单记录", cols:["月份","部门","金额（元）"],
+    rows:[["12月","销售部",5000],["12月","财务部",3000],["11月","销售部",4000],["12月","销售部",6000],["12月","销售部",2000]],
+    resultLabel:"12月销售部合计",
+    formula:'=<span class="f">SUMIFS</span>(<span class="r">C2:C6</span>,<span class="r">A2:A6</span>,<span class="s">"12月"</span>,<span class="r">B2:B6</span>,<span class="s">"销售部"</span>)',
+    step1:"看月份、部门、金额三列",
+    calc:function(v,labels,d){
+      return d.rows.filter(function(r){return r[0]==="12月"&&r[1]==="销售部";})
+                   .map(function(r){return r[2];}).join(" + ");
+    },
+    step2pre:"两个条件都对上的才加：",
+    match:function(v,labels,d){ return d.rows.map(function(r){return r[0]==="12月"&&r[1]==="销售部";}); },
+    badges:true,
+    result:function(v,labels,d){
+      return fmt(d.rows.reduce(function(a,r){
+        return (r[0]==="12月"&&r[1]==="销售部") ? a+r[2] : a;
+      },0))+" 元";
+    },
+    quiz:{q:'只加 12月销售部：12月销售 10、12月财务 5、11月销售 7，结果是？',
+          opts:["22","10","17"], ans:1, why:"只有第一笔两个条件都对上，就是 10。"}
+  },
+  {
+    level:"初级", id:"ifs", fn:"IFS", tag:"多段判断",
+    meaning:"多个档位挨个判断，满足哪个就给哪个结果。",
+    use:"成绩分优秀合格、业绩分等级时，不用套很多层 IF。",
+    title:"业绩评级", colA:"员工", colB:"业绩（元）",
+    rows:[["小明",8500]],
+    resultLabel:"评级",
+    formula:'=<span class="f">IFS</span>(<span class="r">B2</span>&gt;=10000,<span class="s">"优秀"</span>,<span class="r">B2</span>&gt;=6000,<span class="s">"合格"</span>,TRUE,<span class="s">"待提高"</span>)',
+    step1:"只看业绩这一个格子",
+    calc:function(v){
+      return v[0]>=10000 ? v[0]+" ≥ 10000，够优秀"
+           : v[0]>=6000 ? v[0]+" 不到 10000，但够 6000"
+           : v[0]+" 不到 6000";
+    },
+    step2pre:"从高到低挨个判断：",
+    slider:{min:0,max:15000,step:100,label:"拖一拖业绩"},
+    result:function(v){ return v[0]>=10000 ? "优秀" : v[0]>=6000 ? "合格" : "待提高"; },
+    quiz:{q:'<span class="mono">=IFS(B2&gt;=90,"优秀",B2&gt;=60,"合格",TRUE,"待提高")</span>，B2 是 75，结果是？',
+          opts:["优秀","合格","待提高"], ans:1, why:"不到 90，但够 60，所以是合格。"}
+  },
+  {
+    level:"初级", id:"and", fn:"AND", tag:"两个都满足",
+    meaning:"两个条件都成立才算成立，有一个不够就不成立。",
+    use:"业绩和出勤都达标才发奖金这类规定。",
+    title:"奖金条件", cols:["员工","业绩（元）","出勤（天）"],
+    rows:[["小明",12000,22]],
+    resultLabel:"两个都够吗",
+    formula:'=<span class="f">AND</span>(<span class="r">B2</span>&gt;=10000,<span class="r">C2</span>&gt;=20)',
+    step1:"看业绩和出勤两个格子",
+    calc:function(v,labels,d){
+      var r=d.rows[0];
+      return "业绩 "+r[1]+(r[1]>=10000?" 够 ✓":" 不够 ✕")+"，出勤 "+r[2]+" 天"+(r[2]>=20?" 够 ✓":" 不够 ✕");
+    },
+    step2pre:"两个条件都要满足：",
+    result:function(v,labels,d){ var r=d.rows[0]; return (r[1]>=10000&&r[2]>=20) ? "TRUE" : "FALSE"; },
+    quiz:{q:'<span class="mono">=AND(B2&gt;=60,C2&gt;=20)</span>，B2 是 70，C2 是 10，结果是？',
+          opts:["TRUE","FALSE","70"], ans:1, why:"出勤不够，两个都要满足，所以是 FALSE。"}
+  },
+  {
+    level:"初级", id:"or", fn:"OR", tag:"满足一个就行",
+    meaning:"满足其中一个条件就算成立。",
+    use:"业绩达标或全勤，满足一个就发奖金时用。",
+    title:"奖金条件", cols:["员工","业绩（元）","出勤（天）"],
+    rows:[["小明",8000,22]],
+    resultLabel:"满足一个吗",
+    formula:'=<span class="f">OR</span>(<span class="r">B2</span>&gt;=10000,<span class="r">C2</span>&gt;=20)',
+    step1:"看业绩和出勤两个格子",
+    calc:function(v,labels,d){
+      var r=d.rows[0];
+      return "业绩 "+r[1]+(r[1]>=10000?" 够 ✓":" 不够 ✕")+"，出勤 "+r[2]+" 天"+(r[2]>=20?" 够 ✓":" 不够 ✕");
+    },
+    step2pre:"满足一个就行：",
+    result:function(v,labels,d){ var r=d.rows[0]; return (r[1]>=10000||r[2]>=20) ? "TRUE" : "FALSE"; },
+    quiz:{q:'<span class="mono">=OR(B2&gt;=60,C2&gt;=20)</span>，B2 是 50，C2 是 25，结果是？',
+          opts:["TRUE","FALSE","50"], ans:0, why:"出勤够了，满足一个就行，所以是 TRUE。"}
+  },
+  {
+    level:"初级", id:"iferror", fn:"IFERROR", tag:"出错时兜底",
+    meaning:"公式出错时不显示一串错误，改显示你写好的话。",
+    use:"除数为 0、查不到数据时，让报表别出现错误符号。",
+    title:"平均客单价", colA:"项目", colB:"数字",
+    rows:[["总金额（元）",5000],["订单数",0]],
+    resultLabel:"平均每单",
+    formula:'=<span class="f">IFERROR</span>(<span class="r">B2</span>/<span class="r">B3</span>,<span class="s">"没数据"</span>)',
+    step1:"看总金额和订单数",
+    calc:function(v){
+      return v[1]===0 ? v[0]+" ÷ 0 会出错，改显示「没数据」" : v[0]+" ÷ "+v[1];
+    },
+    step2pre:"先算，算不出来就兜底：",
+    slider:{min:0,max:20,step:1,row:1,label:"拖一拖订单数"},
+    result:function(v){ return v[1]===0 ? "没数据" : fmt(v[0]/v[1])+" 元"; },
+    quiz:{q:'<span class="mono">=IFERROR(10/0,"没数据")</span>，结果是？',
+          opts:["0","没数据","#DIV/0!"], ans:1, why:"10 ÷ 0 算不出来，就显示后面写的「没数据」。"}
+  },
+
+  /* ================= 中级 ================= */
+  {
+    level:"中级", id:"vlookup", fn:"VLOOKUP", tag:"查工资",
+    meaning:"拿一个名字去表里找，找到那一行，再取它旁边的数。",
+    use:"按姓名查工资、按商品名查价格。",
+    title:"员工工资表", colA:"员工", colB:"工资（元）",
+    rows:[["小明",8000],["小红",9500],["小刚",7200],["小丽",8800]],
+    resultLabel:"查到的工资",
+    lookup:"小红",
     formulaFor:function(d){ return '=<span class="f">VLOOKUP</span>(<span class="s">"'+d.lookup+'"</span>,<span class="r">A2:B5</span>,2,FALSE)'; },
     step1:"在整张表里找",
     calc:function(v,labels,d){ return "找到「"+d.lookup+"」这一行"; },
     step2pre:"",
     match:function(v,labels,d){ return labels.map(function(l){return l===d.lookup;}); },
     badges:true,
-    result:function(v,labels,d){ return fmt(v[labels.indexOf(d.lookup)])+" 元"; },
-    quiz:{q:'价格表里苹果 6 元、面包 9 元。用 VLOOKUP 查「面包」，结果是？',
-          opts:["6 元","9 元","15 元"], ans:1, why:"找到面包那一行，取它的价钱：9 元。"}
+    result:function(v,labels,d){
+      var i=labels.indexOf(d.lookup);
+      return i<0 ? "找不到" : fmt(v[i])+" 元";
+    },
+    quiz:{q:'工资表里小明 8000、小红 9500。用 VLOOKUP 查「小红」，结果是？',
+          opts:["8000","9500","17500"], ans:1, why:"找到小红那一行，取她的工资：9500。"}
+  },
+  {
+    level:"中级", id:"indexmatch", fn:"INDEX+MATCH", tag:"先找行再取",
+    meaning:"MATCH 先找在第几行，INDEX 再把那一行的内容取出来。",
+    use:"查工资、查电话，比 VLOOKUP 更灵活，列换位置也不怕。",
+    title:"员工电话表", colA:"员工", colB:"电话",
+    rows:[["小明","13812345678"],["小红","13987654321"],["小刚","13711112222"],["小丽","13633334444"]],
+    editableText:true,
+    resultLabel:"查到的电话",
+    lookup:"小刚",
+    formulaFor:function(d){ return '=<span class="f">INDEX</span>(<span class="r">B2:B5</span>,<span class="f">MATCH</span>(<span class="s">"'+d.lookup+'"</span>,<span class="r">A2:A5</span>,0))'; },
+    step1:"先用 MATCH 找人在第几行",
+    calc:function(v,labels,d){
+      var i=labels.indexOf(d.lookup);
+      return i<0 ? "表里没有「"+d.lookup+"」" : "「"+d.lookup+"」在第 "+(i+1)+" 行，取这一行的电话";
+    },
+    step2pre:"再用 INDEX 取出来：",
+    match:function(v,labels,d){ return labels.map(function(l){return l===d.lookup;}); },
+    badges:true,
+    result:function(v,labels,d){
+      var i=labels.indexOf(d.lookup);
+      return i<0 ? "找不到" : String(v[i]);
+    },
+    quiz:{q:'<span class="mono">=MATCH("小红",A2:A4,0)</span>，小红在第 2 行，结果是？',
+          opts:["2","小红","9500"], ans:0, why:"MATCH 只负责找位置，在第 2 行就返回 2。"}
+  },
+  {
+    level:"中级", id:"xlookup", fn:"XLOOKUP", tag:"新版查找",
+    meaning:"和 VLOOKUP 一样是查找，但写法更短，查不到还能显示一句提示。",
+    use:"按姓名查部门、查工资，新表优先用它。",
+    title:"员工部门表", colA:"员工", colB:"部门",
+    rows:[["小明","销售部"],["小红","财务部"],["小刚","销售部"],["小丽","人事部"]],
+    editableText:true,
+    resultLabel:"查到的部门",
+    lookup:"小丽",
+    formulaFor:function(d){ return '=<span class="f">XLOOKUP</span>(<span class="s">"'+d.lookup+'"</span>,<span class="r">A2:A5</span>,<span class="r">B2:B5</span>,<span class="s">"未找到"</span>)'; },
+    step1:"在表里找这个人",
+    calc:function(v,labels,d){ return "找到「"+d.lookup+"」，取他所在的部门"; },
+    step2pre:"",
+    match:function(v,labels,d){ return labels.map(function(l){return l===d.lookup;}); },
+    badges:true,
+    result:function(v,labels,d){
+      var i=labels.indexOf(d.lookup);
+      return i<0 ? "未找到" : String(v[i]);
+    },
+    quiz:{q:'用 XLOOKUP 查一个表里没有的人，公式里写了 "未找到"，会显示？',
+          opts:["报错","未找到","空白"], ans:1, why:"查不到就显示你写好的「未找到」。"}
+  },
+  {
+    level:"中级", id:"unique", fn:"UNIQUE", tag:"去重",
+    meaning:"把重复的去掉，每样只留一个。",
+    use:"从一堆记录里列出有哪些部门、有哪些客户。",
+    title:"员工名单", cols:["部门","员工"],
+    rows:[["销售部","小明"],["财务部","小红"],["销售部","小刚"],["人事部","小丽"],["财务部","小强"]],
+    editableText:true,
+    resultLabel:"有哪些部门",
+    formula:'=<span class="f">UNIQUE</span>(<span class="r">A2:A6</span>)',
+    step1:"圈出部门这一列",
+    calc:function(v,labels){
+      var seen=[], out=[];
+      labels.forEach(function(l){ if(seen.indexOf(l)<0){seen.push(l);out.push(l);} });
+      return "只留：" + out.join("、");
+    },
+    step2pre:"重复的只留一个：",
+    match:function(v,labels){
+      var seen=[];
+      return labels.map(function(l){
+        if(seen.indexOf(l)>=0) return false;
+        seen.push(l); return true;
+      });
+    },
+    badges:true,
+    result:function(v,labels){
+      var seen=[], out=[];
+      labels.forEach(function(l){ if(seen.indexOf(l)<0){seen.push(l);out.push(l);} });
+      return out.join("、");
+    },
+    quiz:{q:'部门是 销售、财务、销售，UNIQUE 之后剩几个？',
+          opts:["3","2","1"], ans:1, why:"销售重复只留一个，剩销售、财务 2 个。"}
+  },
+  {
+    level:"中级", id:"sort", fn:"SORT", tag:"排序",
+    meaning:"把整张表按某一列重新排顺序。",
+    use:"做业绩排行榜、按金额从高到低排订单。",
+    title:"员工业绩", colA:"员工", colB:"业绩（元）",
+    rows:[["小明",8800],["小红",9500],["小刚",7600],["小丽",9100]],
+    resultLabel:"从高到低",
+    formula:'=<span class="f">SORT</span>(<span class="r">A2:B5</span>,2,FALSE)',
+    step1:"圈出整张表",
+    calc:function(){ return "按业绩从大到小重新排"; },
+    step2pre:"",
+    result:function(v,labels){
+      return labels.map(function(l,i){return [l,v[i]];})
+        .sort(function(a,b){return b[1]-a[1];})
+        .map(function(p){return p[0]+" "+fmt(p[1]);}).join("、");
+    },
+    quiz:{q:'<span class="mono">=SORT(A2:B5,2,FALSE)</span>，FALSE 是什么意思？',
+          opts:["从小到大","从大到小","不排序"], ans:1, why:"FALSE 是从大到小，TRUE 是从小到大。"}
+  },
+  {
+    level:"中级", id:"filter", fn:"FILTER", tag:"筛选",
+    meaning:"只把满足条件的行挑出来，组成一张新表。",
+    use:"筛出达标员工、筛出某个部门的订单。",
+    title:"员工业绩", colA:"员工", colB:"业绩（元）",
+    rows:[["小明",12000],["小红",8000],["小刚",15000],["小丽",9000]],
+    resultLabel:"业绩过万的人",
+    formula:'=<span class="f">FILTER</span>(<span class="r">A2:B5</span>,<span class="r">B2:B5</span>&gt;=10000)',
+    step1:"圈出整张表",
+    calc:function(v,labels){
+      var s=labels.filter(function(_,i){return v[i]>=10000;});
+      return "只留业绩 ≥10000 的：" + (s.length ? s.join("、") : "一个都没有");
+    },
+    step2pre:"",
+    match:function(v){ return v.map(function(x){return x>=10000;}); },
+    badges:true,
+    result:function(v,labels){
+      var s=labels.filter(function(_,i){return v[i]>=10000;});
+      return s.length ? s.join("、") : "一个都没有";
+    },
+    quiz:{q:'FILTER 只留 ≥60 的：70、50、90，留几个？',
+          opts:["1","2","3"], ans:1, why:"70 和 90 够 60，留 2 个。"}
+  },
+  {
+    level:"中级", id:"today", fn:"TODAY", tag:"今天日期",
+    meaning:"自动显示今天的日期，不用手填。",
+    use:"报表上写今天日期、算离截止日还剩几天。",
+    title:"日期", colA:"项目", colB:"日期",
+    rows:[["今天","自动显示"]],
+    resultLabel:"今天是",
+    formula:'=<span class="f">TODAY</span>()',
+    step1:"不用填，表格自己知道",
+    calc:function(){ return "今天是 " + fmtDate(new Date()); },
+    step2pre:"",
+    result:function(){ return fmtDate(new Date()); },
+    quiz:{q:'<span class="mono">=TODAY()</span> 需要自己填日期吗？',
+          opts:["需要填","不用，自动是今天","显示昨天"], ans:1, why:"TODAY 自动取今天的日期，每天自己变。"}
+  },
+  {
+    level:"中级", id:"datedif", fn:"DATEDIF", tag:"相差多久",
+    meaning:"算两个日期之间相差多少天、多少月或多少年。",
+    use:"算工龄、算合同还剩多少天到期。",
+    title:"在职时间", colA:"项目", colB:"日期",
+    rows:[["入职日期","2026-01-07"],["今天","2026-12-07"]],
+    editableText:true,
+    resultLabel:"相差",
+    formula:'=<span class="f">DATEDIF</span>(<span class="r">B2</span>,<span class="r">B3</span>,<span class="s">"D"</span>)',
+    step1:"看开始和结束两个日期",
+    calc:function(v){ return v[0]+" 到 "+v[1]; },
+    step2pre:"数中间隔了多少天：",
+    result:function(v){
+      var a=parseDate(v[0]), b=parseDate(v[1]);
+      if(!a||!b) return "日期不对";
+      return Math.round((b-a)/86400000)+" 天";
+    },
+    quiz:{q:'<span class="mono">=DATEDIF("2026-01-01","2026-01-11","D")</span>，结果是？',
+          opts:["9","10","11"], ans:1, why:"1 号到 11 号，相差 10 天。"}
+  },
+  {
+    level:"中级", id:"year", fn:"YEAR", tag:"取年份",
+    meaning:"从一个日期里把年份单独拿出来，MONTH 取月、DAY 取日用法一样。",
+    use:"按年汇总、按月汇总时，先把年月拆出来。",
+    title:"订单日期", colA:"项目", colB:"日期",
+    rows:[["订单日期","2026-12-07"]],
+    editableText:true,
+    resultLabel:"年份",
+    formula:'=<span class="f">YEAR</span>(<span class="r">B2</span>)',
+    step1:"只看这个日期",
+    calc:function(v){
+      var d=parseDate(v[0]);
+      return d ? v[0]+" 的年份是 "+d.getFullYear() : "日期要写成 2026-12-07 这样";
+    },
+    step2pre:"把年份单独拿出来：",
+    result:function(v){
+      var d=parseDate(v[0]);
+      return d ? d.getFullYear()+" 年" : "日期不对";
+    },
+    quiz:{q:'B2 是 2025-06-01，<span class="mono">=YEAR(B2)</span> 结果是？',
+          opts:["2025","6","1"], ans:0, why:"YEAR 只取年份；MONTH(B2) 取月是 6，DAY(B2) 取日是 1。"}
+  },
+
+  /* ================= 高级 ================= */
+  {
+    level:"高级", id:"len", fn:"LEN", tag:"数长度",
+    meaning:"数一串文字有几个字、几个字符。",
+    use:"检查手机号是不是 11 位、身份证号长度对不对。",
+    title:"手机号检查", colA:"项目", colB:"手机号",
+    rows:[["手机号","13812345678"]],
+    editableText:true,
+    resultLabel:"位数",
+    formula:'=<span class="f">LEN</span>(<span class="r">B2</span>)',
+    step1:"只看这一串",
+    calc:function(v){ return "一共 "+String(v[0]).length+" 个字符"; },
+    step2pre:"一个个数：",
+    result:function(v){ return String(v[0]).length+" 位"; },
+    quiz:{q:'<span class="mono">=LEN("小明")</span>，结果是？',
+          opts:["1","2","4"], ans:1, why:"两个字，就是 2。"}
+  },
+  {
+    level:"高级", id:"left", fn:"LEFT", tag:"取左边几字",
+    meaning:"从左边开始截取几个字，RIGHT 是从右边截，用法一样。",
+    use:"取订单号开头的地区代码、取姓名的姓。",
+    title:"订单号", colA:"项目", colB:"订单号",
+    rows:[["订单号","AB20261207"]],
+    editableText:true,
+    resultLabel:"开头两字",
+    formula:'=<span class="f">LEFT</span>(<span class="r">B2</span>,2)',
+    step1:"只看订单号",
+    calc:function(v){ return "从左边取 2 个："+String(v[0]).slice(0,2); },
+    step2pre:"从左边截：",
+    result:function(v){ return String(v[0]).slice(0,2); },
+    quiz:{q:'<span class="mono">=LEFT("北京分公司",2)</span>，结果是？',
+          opts:["北京","公司","京分"], ans:0, why:"从左边取 2 个字，就是北京。"}
+  },
+  {
+    level:"高级", id:"mid", fn:"MID", tag:"取中间几字",
+    meaning:"从中间某个位置开始截取几个字。",
+    use:"从订单号里取出年份、从身份证号里取出出生年月。",
+    title:"订单号", colA:"项目", colB:"订单号",
+    rows:[["订单号","AB20261207"]],
+    editableText:true,
+    resultLabel:"中间四位",
+    formula:'=<span class="f">MID</span>(<span class="r">B2</span>,3,4)',
+    step1:"只看订单号",
+    calc:function(v){ return "从第 3 个开始取 4 个："+String(v[0]).slice(2,6); },
+    step2pre:"从中间截：",
+    result:function(v){ return String(v[0]).slice(2,6); },
+    quiz:{q:'<span class="mono">=MID("AB2026",3,4)</span>，结果是？',
+          opts:["AB","2026","26"], ans:1, why:"从第 3 个开始取 4 个，就是 2026。"}
+  },
+  {
+    level:"高级", id:"textjoin", fn:"TEXTJOIN", tag:"拼接成一行",
+    meaning:"把一列文字用逗号、顿号等符号拼成一行。",
+    use:"把名单拼成一行发通知、把地址几段拼完整。",
+    title:"参会名单", colA:"姓名", colB:"部门",
+    rows:[["小明","销售部"],["小红","财务部"],["小刚","销售部"]],
+    editableText:true,
+    resultLabel:"拼成一行",
+    formula:'=<span class="f">TEXTJOIN</span>(<span class="s">"、"</span>,TRUE,<span class="r">A2:A4</span>)',
+    step1:"圈出姓名这一列",
+    calc:function(){ return "用「、」把名字连起来"; },
+    step2pre:"拼成一行：",
+    result:function(v,labels){ return labels.join("、"); },
+    quiz:{q:'<span class="mono">=TEXTJOIN("-",TRUE,"A","B")</span>，结果是？',
+          opts:["A-B","AB","A、B"], ans:0, why:"用「-」把 A 和 B 连起来，就是 A-B。"}
+  },
+  {
+    level:"高级", id:"trim", fn:"TRIM", tag:"去多余空格",
+    meaning:"去掉文字两边多余的空格。",
+    use:"复制来的名单带空格、查找对不上时先清理。",
+    title:"姓名清理", colA:"项目", colB:"姓名",
+    rows:[["姓名","  小明  "]],
+    editableText:true,
+    resultLabel:"清理后",
+    formula:'=<span class="f">TRIM</span>(<span class="r">B2</span>)',
+    step1:"只看这个格子，两边有空格",
+    calc:function(v){ return "去掉两边空格：「"+String(v[0]).trim()+"」"; },
+    step2pre:"清理空格：",
+    result:function(v){ return String(v[0]).trim(); },
+    quiz:{q:'<span class="mono">=TRIM("  你好  ")</span>，结果是？',
+          opts:["  你好  ","你好","你 好"], ans:1, why:"两边的空格去掉，只剩你好。"}
+  },
+  {
+    level:"高级", id:"substitute", fn:"SUBSTITUTE", tag:"替换文字",
+    meaning:"把文字里的某一段换成另一段。",
+    use:"统一部门叫法、把电话里的横线去掉。",
+    title:"部门名称", colA:"项目", colB:"部门名称",
+    rows:[["部门名称","销售一部"]],
+    editableText:true,
+    resultLabel:"改好后",
+    formula:'=<span class="f">SUBSTITUTE</span>(<span class="r">B2</span>,<span class="s">"一部"</span>,<span class="s">"部"</span>)',
+    step1:"只看部门名称",
+    calc:function(){ return "把「一部」换成「部」"; },
+    step2pre:"替换文字：",
+    result:function(v){ return String(v[0]).split("一部").join("部"); },
+    quiz:{q:'<span class="mono">=SUBSTITUTE("a-b","-","")</span>，结果是？',
+          opts:["a-b","ab","b"], ans:1, why:"把「-」换成空，就是删掉它，得 ab。"}
+  },
+  {
+    level:"高级", id:"find", fn:"FIND", tag:"找位置",
+    meaning:"找出某个字或符号在一串文字里的位置。",
+    use:"拆邮箱、拆带符号的编号时先定位。",
+    title:"邮箱", colA:"项目", colB:"邮箱",
+    rows:[["邮箱","xiaoming@example.com"]],
+    editableText:true,
+    resultLabel:"@ 的位置",
+    formula:'=<span class="f">FIND</span>(<span class="s">"@"</span>,<span class="r">B2</span>)',
+    step1:"只看邮箱",
+    calc:function(v){
+      var i=String(v[0]).indexOf("@");
+      return i<0 ? "里面没有 @" : "@ 在第 "+(i+1)+" 个位置";
+    },
+    step2pre:"找 @ 在哪：",
+    result:function(v){
+      var i=String(v[0]).indexOf("@");
+      return i<0 ? "找不到 @" : "第 "+(i+1)+" 位";
+    },
+    quiz:{q:'<span class="mono">=FIND("@","a@b.com")</span>，结果是？',
+          opts:["1","2","3"], ans:1, why:"a 是第 1 个，@ 是第 2 个。"}
+  },
+  {
+    level:"高级", id:"text", fn:"TEXT", tag:"变显示格式",
+    meaning:"把日期或数字换成你想要的写法显示。",
+    use:"做月度报表标题、把金额显示成带「元」的格式。",
+    title:"报表月份", colA:"项目", colB:"日期",
+    rows:[["报表日期","2026-12-07"]],
+    editableText:true,
+    resultLabel:"显示成",
+    formula:'=<span class="f">TEXT</span>(<span class="r">B2</span>,<span class="s">"yyyy年m月"</span>)',
+    step1:"只看这个日期",
+    calc:function(v){
+      var d=parseDate(v[0]);
+      return d ? "把日期写成 "+d.getFullYear()+"年"+(d.getMonth()+1)+"月" : "日期要写成 2026-12-07 这样";
+    },
+    step2pre:"换个写法：",
+    result:function(v){
+      var d=parseDate(v[0]);
+      return d ? d.getFullYear()+"年"+(d.getMonth()+1)+"月" : "日期不对";
+    },
+    quiz:{q:'TEXT 把 2026-12-07 写成 "yyyy年m月"，结果是？',
+          opts:["2026年12月","12月2026年","2026-12"], ans:0, why:"yyyy 是年，m 是月，拼起来是 2026年12月。"}
+  },
+  {
+    level:"高级", id:"sumproduct", fn:"SUMPRODUCT", tag:"对应相乘再加",
+    meaning:"两列对应相乘，再把结果全部加起来。",
+    use:"算订单总金额：每样单价乘数量再合计。",
+    title:"订单明细", cols:["商品","单价（元）","数量"],
+    rows:[["苹果",6,10],["牛奶",12,5],["面包",9,8]],
+    resultLabel:"总金额",
+    formula:'=<span class="f">SUMPRODUCT</span>(<span class="r">B2:B4</span>,<span class="r">C2:C4</span>)',
+    step1:"看单价和数量两列",
+    calc:function(v,labels,d){
+      return d.rows.map(function(r){return r[1]+"×"+r[2];}).join(" + ");
+    },
+    step2pre:"每行相乘再全部加：",
+    result:function(v,labels,d){
+      return fmt(d.rows.reduce(function(a,r){return a+r[1]*r[2];},0))+" 元";
+    },
+    quiz:{q:'单价 10 数量 3、单价 5 数量 2，总金额是？',
+          opts:["20","40","15"], ans:1, why:"10×3 + 5×2 = 40。"}
+  },
+
+  /* ================= 进阶 ================= */
+  {
+    level:"进阶", id:"query", fn:"QUERY", tag:"一句话出报表",
+    meaning:"用一句话从大表里筛选、分组、汇总，一步出报表。",
+    use:"按月汇总各部门金额、做月度报表。",
+    title:"订单记录", cols:["月份","部门","金额（元）"],
+    rows:[["11月","销售部",20000],["11月","财务部",9000],["12月","销售部",25000],
+          ["12月","财务部",11000],["11月","销售部",8000],["12月","销售部",10000]],
+    resultLabel:"销售部按月合计",
+    formula:'=<span class="f">QUERY</span>(<span class="r">A2:C7</span>,<span class="s">"select A,sum(C) where B=\'销售部\' group by A"</span>)',
+    step1:"看整张订单表",
+    calc:function(){ return "只留销售部，再按月份加起来"; },
+    step2pre:"",
+    match:function(v,labels,d){ return d.rows.map(function(r){return r[1]==="销售部";}); },
+    badges:true,
+    result:function(v,labels,d){
+      var sums={}, order=[];
+      d.rows.forEach(function(r){
+        if(r[1]!=="销售部") return;
+        if(!(r[0] in sums)){ sums[r[0]]=0; order.push(r[0]); }
+        sums[r[0]]+=r[2];
+      });
+      order.sort(function(a,b){return parseInt(a,10)-parseInt(b,10);});
+      return order.map(function(m){return m+" "+fmt(sums[m])+"元";}).join("、");
+    },
+    quiz:{q:'QUERY 里 where B=\'销售部\' 是什么意思？',
+          opts:["只看销售部","删掉销售部","把部门改名"], ans:0, why:"where 是筛选条件，只看销售部的行。"}
+  },
+  {
+    level:"进阶", id:"regexmatch", fn:"REGEXMATCH", tag:"是否包含",
+    meaning:"检查一串文字里有没有某个词。",
+    use:"从备注里筛加急订单、检查邮箱格式对不对。",
+    title:"订单备注", colA:"项目", colB:"备注",
+    rows:[["备注","客户加急，请优先处理"]],
+    editableText:true,
+    resultLabel:"含「加急」吗",
+    formula:'=<span class="f">REGEXMATCH</span>(<span class="r">B2</span>,<span class="s">"加急"</span>)',
+    step1:"只看备注",
+    calc:function(v){
+      return String(v[0]).indexOf("加急")>=0 ? "备注里有「加急」✓" : "备注里没有「加急」✕";
+    },
+    step2pre:"找一找：",
+    result:function(v){ return String(v[0]).indexOf("加急")>=0 ? "TRUE" : "FALSE"; },
+    quiz:{q:'<span class="mono">=REGEXMATCH("普通订单","加急")</span>，结果是？',
+          opts:["TRUE","FALSE","加急"], ans:1, why:"里面没有「加急」，所以是 FALSE。"}
+  },
+  {
+    level:"进阶", id:"regexextract", fn:"REGEXEXTRACT", tag:"提取一段",
+    meaning:"从一串文字里把符合规律的那段挑出来。",
+    use:"从备注里提取订单号、从地址里提取邮编。",
+    title:"订单备注", colA:"项目", colB:"备注",
+    rows:[["备注","订单号 A12345 已发货"]],
+    editableText:true,
+    resultLabel:"提取订单号",
+    formula:'=<span class="f">REGEXEXTRACT</span>(<span class="r">B2</span>,<span class="s">"[A-Z][0-9]+"</span>)',
+    step1:"只看备注",
+    calc:function(){ return "把字母加数字那段挑出来"; },
+    step2pre:"提取出来：",
+    result:function(v){
+      var m=String(v[0]).match(/[A-Z][0-9]+/);
+      return m ? m[0] : "找不到";
+    },
+    quiz:{q:'从「编号 B88 已寄出」提取字母加数字那段，结果是？',
+          opts:["B88","已寄出","编号"], ans:0, why:"B88 就是字母加数字那段。"}
+  },
+  {
+    level:"进阶", id:"regexreplace", fn:"REGEXREPLACE", tag:"批量清理",
+    meaning:"按规律把不需要的部分批量删掉或换掉。",
+    use:"清理电话号码、去掉文字里的符号和空格。",
+    title:"手机号", colA:"项目", colB:"手机号",
+    rows:[["手机号","138-1234-5678"]],
+    editableText:true,
+    resultLabel:"纯数字",
+    formula:'=<span class="f">REGEXREPLACE</span>(<span class="r">B2</span>,<span class="s">"\\D"</span>,<span class="s">""</span>)',
+    step1:"只看手机号",
+    calc:function(){ return "把不是数字的都删掉"; },
+    step2pre:"清理掉：",
+    result:function(v){ return String(v[0]).replace(/\D/g,""); },
+    quiz:{q:'REGEXREPLACE 把「a1b2」里的字母删掉，结果是？',
+          opts:["12","ab","a1b2"], ans:0, why:"字母删掉，只留数字 12。"}
+  },
+  {
+    level:"进阶", id:"arrayformula", fn:"ARRAYFORMULA", tag:"一次算整列",
+    meaning:"一条公式一次算一整列，不用逐行往下拖。",
+    use:"整列算小计、整列判断是否达标。",
+    title:"订单明细", cols:["商品","单价（元）","数量"],
+    rows:[["苹果",6,10],["牛奶",12,5],["面包",9,8]],
+    resultLabel:"每行小计",
+    formula:'=<span class="f">ARRAYFORMULA</span>(<span class="r">B2:B4</span>*<span class="r">C2:C4</span>)',
+    step1:"看单价和数量两列",
+    calc:function(v,labels,d){
+      return d.rows.map(function(r){return r[1]+"×"+r[2];}).join("、")+" 一次算完";
+    },
+    step2pre:"一整列一起算：",
+    result:function(v,labels,d){
+      return d.rows.map(function(r){return r[0]+" "+fmt(r[1]*r[2])+"元";}).join("、");
+    },
+    quiz:{q:'ARRAYFORMULA 一条公式算的是？',
+          opts:["一个格子","一整列","一张表"], ans:1, why:"一次算一整列，不用逐行往下拖。"}
+  },
+  {
+    level:"进阶", id:"importrange", fn:"IMPORTRANGE", tag:"多表核对",
+    meaning:"把另一张表格里的数据拉到这张表来用。",
+    use:"多表核对金额、把各部门表汇总到一张总表。",
+    title:"两表核对", colA:"项目", colB:"金额（元）",
+    rows:[["本表合计",35000],["财务表合计",35000]],
+    resultLabel:"差额",
+    formula:'=<span class="r">B2</span>-<span class="f">IMPORTRANGE</span>(<span class="s">"财务表的链接"</span>,<span class="s">"汇总!B2"</span>)',
+    step1:"看本表合计，再去财务表取数",
+    calc:function(v){ return v[0]+" - "+v[1]; },
+    step2pre:"两边相减看差多少：",
+    result:function(v){
+      var diff=v[0]-v[1];
+      return diff===0 ? "0，一致 ✓" : fmt(diff)+"，对不上";
+    },
+    quiz:{q:'本表 35000、财务表 35000，差额是？',
+          opts:["0","70000","35000"], ans:0, why:"两边一样，差额 0，说明对上了。"}
   }
 ];
 
 var cur = 0;          /* 当前函数下标 */
 var step = 0;         /* 0 未开始，1 圈格子，2 计算，3 出结果 */
+var filterLevel = "入门";
 var done = {};        /* id -> true（小题答对） */
-var quizState = {};   /* id -> "right" | 已选错的下标集合 */
+var quizState = {};   /* id -> {right, wrong} */
 
+var levelsEl = document.getElementById("levels");
+var levelDescEl = document.getElementById("levelDesc");
 var chipsEl = document.getElementById("chips");
 var sheetTitleEl = document.getElementById("sheetTitle");
 var sheetBox = document.getElementById("sheetBox");
@@ -419,7 +1150,8 @@ var live = document.getElementById("live");
 document.getElementById("totalCount").textContent = DEFS.length;
 
 function def(){ return DEFS[cur]; }
-function values(){ return def().rows.map(function(r){ return r[1]; }); }
+function colsOf(d){ return d.cols || [d.colA, d.colB]; }
+function values(){ return def().rows.map(function(r){ return r[r.length-1]; }); }
 function labels(){ return def().rows.map(function(r){ return r[0]; }); }
 function matchArr(){
   var d = def();
@@ -427,27 +1159,73 @@ function matchArr(){
   return d.match(values(), labels(), d);
 }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function escAttr(s){ return esc(s).replace(/"/g,"&quot;"); }
+function levelCount(name){
+  return DEFS.filter(function(d){ return d.level===name; }).length;
+}
 
-/* ---------- chips ---------- */
-DEFS.forEach(function(d, i){
-  var b = document.createElement("button");
-  b.type = "button";
-  b.className = "chip";
-  b.dataset.i = i;
-  b.innerHTML = '<span class="done" aria-hidden="true">✓</span>' +
-                '<span class="fn">'+esc(d.fn)+'</span>' +
-                '<span class="tg">'+esc(d.tag)+'</span>';
-  b.setAttribute("aria-label", d.fn + "，" + d.tag);
-  b.addEventListener("click", function(){ select(i); });
-  chipsEl.appendChild(b);
-});
+/* ---------- level tabs + chips ---------- */
+function renderLevels(){
+  levelsEl.innerHTML = "";
+  var names = ["全部"].concat(LEVELS.map(function(l){ return l.name; }));
+  names.forEach(function(name){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "level-btn" + (filterLevel===name ? " on" : "");
+    var cnt = name==="全部" ? DEFS.length : levelCount(name);
+    b.innerHTML = esc(name) + '<span class="cnt">'+cnt+'</span>';
+    b.setAttribute("aria-pressed", filterLevel===name ? "true" : "false");
+    b.addEventListener("click", function(){
+      filterLevel = name;
+      if (name!=="全部" && def().level!==name){
+        var i = DEFS.findIndex(function(d){ return d.level===name; });
+        select(i);
+      } else {
+        refreshChips();
+      }
+    });
+    levelsEl.appendChild(b);
+  });
+  var lv = LEVELS.filter(function(l){ return l.name===filterLevel; })[0];
+  levelDescEl.textContent = lv ? lv.desc
+    : "全部 "+DEFS.length+" 个函数，按入门到进阶排好，一级一级往下学。";
+}
+
+function renderChips(){
+  chipsEl.innerHTML = "";
+  var groups = filterLevel==="全部" ? LEVELS : LEVELS.filter(function(l){ return l.name===filterLevel; });
+  groups.forEach(function(lv){
+    var group = document.createElement("div");
+    group.className = "chip-group";
+    if (filterLevel==="全部"){
+      var h = document.createElement("p");
+      h.className = "group-title";
+      h.textContent = lv.name + " · " + lv.desc;
+      group.appendChild(h);
+    }
+    var grid = document.createElement("div");
+    grid.className = "chip-grid";
+    DEFS.forEach(function(d, i){
+      if (d.level!==lv.name) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (i===cur ? " on" : "") + (done[d.id] ? " is-done" : "");
+      b.innerHTML = '<span class="done" aria-hidden="true">✓</span>' +
+                    '<span class="fn">'+esc(d.fn)+'</span>' +
+                    '<span class="tg">'+esc(d.tag)+'</span>';
+      b.setAttribute("aria-label", d.level + "，" + d.fn + "，" + d.tag);
+      if (i===cur) b.setAttribute("aria-current","true");
+      b.addEventListener("click", function(){ select(i); });
+      grid.appendChild(b);
+    });
+    group.appendChild(grid);
+    chipsEl.appendChild(group);
+  });
+}
 
 function refreshChips(){
-  Array.prototype.forEach.call(chipsEl.children, function(b, i){
-    b.classList.toggle("on", i === cur);
-    b.classList.toggle("is-done", !!done[DEFS[i].id]);
-    if (i === cur) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current");
-  });
+  renderLevels();
+  renderChips();
   var n = Object.keys(done).length;
   document.getElementById("doneCount").textContent = n;
   document.getElementById("barFill").style.width = (n / DEFS.length * 100) + "%";
@@ -456,54 +1234,72 @@ function refreshChips(){
 /* ---------- sheet ---------- */
 function renderSheet(){
   var d = def();
+  var cols = colsOf(d);
+  var letters = "ABCDE";
   sheetTitleEl.textContent = d.title;
-  var html = '<table class="sheet"><thead><tr>' +
-    '<th class="corner"></th><th>A · '+esc(d.colA)+'</th><th>B · '+esc(d.colB)+'</th></tr></thead><tbody>';
+  var html = '<table class="sheet"><thead><tr><th class="corner"></th>';
+  cols.forEach(function(c, ci){
+    html += '<th>'+letters[ci]+' · '+esc(c)+'</th>';
+  });
+  html += '</tr></thead><tbody>';
   d.rows.forEach(function(r, i){
-    var cell;
-    if (typeof r[1] === "number"){
-      cell = '<input type="number" inputmode="decimal" data-row="'+i+'" value="'+r[1]+'" ' +
-             'aria-label="'+esc(r[0])+' 的数字，可以改">';
-    } else {
-      cell = '<span class="fixed">'+esc(r[1])+'</span>';
-    }
-    html += '<tr data-row="'+i+'"><td class="rownum">'+(i+2)+'</td>' +
-            '<td class="label">'+esc(r[0])+'</td>' +
-            '<td class="val">'+cell+'<span class="badge" aria-hidden="true"></span></td></tr>';
+    html += '<tr data-row="'+i+'"><td class="rownum">'+(i+2)+'</td>';
+    r.forEach(function(cellVal, ci){
+      var cls = ci===0 ? "label" : (ci===r.length-1 ? "val" : "mid");
+      var cell;
+      if (typeof cellVal === "number"){
+        cell = '<input type="number" inputmode="decimal" data-row="'+i+'" data-col="'+ci+'" value="'+cellVal+'" ' +
+               'aria-label="'+esc(cols[ci])+'，可以改">';
+      } else if (d.editableText){
+        cell = '<input type="text" data-row="'+i+'" data-col="'+ci+'" value="'+escAttr(cellVal)+'" ' +
+               'aria-label="'+esc(cols[ci])+'，可以改">';
+      } else {
+        cell = '<span class="fixed">'+esc(cellVal)+'</span>';
+      }
+      if (ci===r.length-1) cell += '<span class="badge" aria-hidden="true"></span>';
+      html += '<td class="'+cls+'">'+cell+'</td>';
+    });
+    html += '</tr>';
   });
   html += '<tr class="result" id="resultRow"><td class="rownum">'+(d.rows.length+2)+'</td>' +
-          '<td class="label">'+esc(d.resultLabel)+'</td>' +
-          '<td class="val"><span id="resultVal">?</span></td></tr>';
+          '<td class="label"'+(cols.length>2 ? ' colspan="'+(cols.length-1)+'"' : '')+'>'+esc(d.resultLabel)+'</td>' +
+          '<td class="val" id="resultCell"><span id="resultVal">?</span></td></tr>';
   html += '</tbody></table>';
   sheetBox.innerHTML = html;
 
   Array.prototype.forEach.call(sheetBox.querySelectorAll("input[data-row]"), function(inp){
     inp.addEventListener("input", function(){
-      var i = Number(inp.dataset.row);
-      var v = parseFloat(inp.value);
-      if (!isNaN(v)) def().rows[i][1] = v;
+      var i = Number(inp.dataset.row), ci = Number(inp.dataset.col);
+      if (inp.type === "number"){
+        var v = parseFloat(inp.value);
+        if (!isNaN(v)) def().rows[i][ci] = v;
+      } else {
+        def().rows[i][ci] = inp.value;
+      }
       syncSlider();
       updateDynamic();
     });
     inp.addEventListener("blur", function(){
-      inp.value = def().rows[Number(inp.dataset.row)][1];
+      inp.value = def().rows[Number(inp.dataset.row)][Number(inp.dataset.col)];
     });
   });
 
   /* extra controls: slider / lookup picker */
   extraBox.innerHTML = "";
   if (d.slider){
+    var srow = d.slider.row || 0;
+    var scol = d.rows[srow].length - 1;
     var row = document.createElement("div");
     row.className = "slider-row";
     row.innerHTML = '<span class="lab">'+esc(d.slider.label)+'</span>' +
       '<input type="range" id="slider" min="'+d.slider.min+'" max="'+d.slider.max+'" step="'+d.slider.step+'" ' +
-      'value="'+d.rows[0][1]+'" aria-label="'+esc(d.slider.label)+'">' +
+      'value="'+d.rows[srow][scol]+'" aria-label="'+esc(d.slider.label)+'">' +
       '<span class="sv" id="sliderVal"></span>';
     extraBox.appendChild(row);
     row.querySelector("#slider").addEventListener("input", function(e){
-      d.rows[0][1] = parseFloat(e.target.value);
-      var inp = sheetBox.querySelector('input[data-row="0"]');
-      if (inp) inp.value = d.rows[0][1];
+      d.rows[srow][scol] = parseFloat(e.target.value);
+      var inp = sheetBox.querySelector('input[data-row="'+srow+'"][data-col="'+scol+'"]');
+      if (inp) inp.value = d.rows[srow][scol];
       updateDynamic();
     });
   }
@@ -528,13 +1324,17 @@ function renderSheet(){
 }
 
 function syncSlider(){
+  var d = def();
+  if (!d.slider) return;
   var s = document.getElementById("slider");
   var sv = document.getElementById("sliderVal");
-  if (s){ s.value = def().rows[0][1]; }
-  if (sv){ sv.textContent = def().rows[0][1]; }
+  var srow = d.slider.row || 0;
+  var val = d.rows[srow][d.rows[srow].length-1];
+  if (s){ s.value = val; }
+  if (sv){ sv.textContent = val; }
 }
 
-/* ---------- steps / result ---------- */
+/* ---------- info / steps / result ---------- */
 function stepTexts(){
   var d = def(), v = values(), lb = labels();
   var calcTxt = d.calc(v, lb, d);
@@ -549,6 +1349,11 @@ function stepTexts(){
 
 function updateDynamic(){
   var d = def();
+  document.getElementById("infoLevel").textContent = d.level;
+  document.getElementById("infoFn").textContent = d.fn;
+  document.getElementById("infoTag").textContent = d.tag;
+  document.getElementById("infoMeaning").textContent = d.meaning;
+  document.getElementById("infoUse").textContent = d.use;
   formulaEl.innerHTML = d.formulaFor ? d.formulaFor(d) : d.formula;
 
   var texts = stepTexts();
@@ -573,11 +1378,13 @@ function updateDynamic(){
   });
 
   var rr = document.getElementById("resultRow");
+  var rc = document.getElementById("resultCell");
   var rv = document.getElementById("resultVal");
   if (rr && rv){
     var revealed = step >= 3;
     rr.classList.toggle("revealed", revealed);
     var txt = revealed ? d.result(values(), labels(), d) : "?";
+    if (rc) rc.classList.toggle("long", txt.length > 14);
     if (rv.textContent !== txt){
       rv.innerHTML = '<span class="pop">'+esc(txt)+'</span>';
     }
@@ -639,11 +1446,12 @@ function renderQuiz(){
 function select(i){
   cur = i;
   step = 0;
+  if (filterLevel!=="全部" && def().level!==filterLevel) filterLevel = def().level;
   refreshChips();
   renderSheet();
   updateDynamic();
   renderQuiz();
-  live.textContent = def().fn + "，" + def().tag + "。点一步步看。";
+  live.textContent = def().level + "，" + def().fn + "，" + def().tag + "。" + def().meaning;
 }
 
 nextBtn.addEventListener("click", function(){
