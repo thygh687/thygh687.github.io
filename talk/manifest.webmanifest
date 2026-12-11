@@ -1,0 +1,32 @@
+{
+  "background_color": "#eef3f8",
+  "description": "中文和西班牙语双方实时沟通：说话自动翻译并朗读，带购物出行常用句",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "zh-CN",
+  "name": "西语沟通桥",
+  "orientation": "any",
+  "scope": ".",
+  "short_name": "沟通桥",
+  "start_url": ".",
+  "theme_color": "#1d6fb8"
+}

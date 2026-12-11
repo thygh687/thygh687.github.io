@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d6fb8">
+<title>西语沟通桥 · Puente de conversación</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; font-family: system-ui, "Microsoft YaHei", sans-serif; background: #eef3f8; color: #17242f; }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #1d6fb8; color: #fff; flex: none; }
+  header .title { font-weight: 700; font-size: 17px; margin-right: auto; }
+  header .title small { display: block; font-weight: 400; font-size: 11px; opacity: .85; }
+  header button { border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.14); color: #fff;
+    border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+  header button.on { background: #fff; color: #1d6fb8; font-weight: 700; }
+  #status { flex: none; padding: 5px 12px; font-size: 12.5px; background: #dce9f4; color: #33506b; }
+  #status.warn { background: #fde8e0; color: #8a3b16; }
+  main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  .panel { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 12px; min-height: 0; }
+  .panel.other { background: #fff7e8; border-bottom: 3px dashed #c9a24d; }
+  .panel.me { background: #eaf4fd; }
+  body.face .panel.other { transform: rotate(180deg); border-bottom: none; border-top: 3px dashed #c9a24d; }
+  .who { font-size: 15px; font-weight: 700; }
+  .who small { font-weight: 400; color: #5a6b7a; margin-left: 6px; }
+  .row { display: flex; gap: 10px; align-items: stretch; }
+  .mic { flex: none; width: 92px; min-height: 76px; border: none; border-radius: 18px; cursor: pointer;
+    background: #1d6fb8; color: #fff; font-size: 15px; font-weight: 700; line-height: 1.35; padding: 8px 4px; }
+  .other .mic { background: #c47f17; }
+  .mic .ico { display: block; font-size: 30px; }
+  .mic.listening { background: #d63a2f; animation: pulse 1s infinite; }
+  .mic:disabled { background: #9db3c4; cursor: not-allowed; animation: none; }
+  @keyframes pulse { 50% { opacity: .65; } }
+  .texts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .src { font-size: 16px; color: #42566a; min-height: 22px; word-break: break-word; }
+  .src:empty::before { content: attr(data-hint); color: #93a5b5; }
+  .dst { font-size: clamp(24px, 6vw, 40px); font-weight: 800; line-height: 1.25; word-break: break-word;
+    cursor: pointer; min-height: 34px; }
+  .dst:empty::before { content: attr(data-hint); font-size: 15px; font-weight: 400; color: #93a5b5; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tools button, .typebar button { border: 1px solid #b8cbdc; background: #fff; border-radius: 999px;
+    padding: 8px 14px; font-size: 14px; cursor: pointer; }
+  .typebar { display: flex; gap: 8px; margin-top: auto; }
+  .typebar input { flex: 1; min-width: 0; font-size: 16px; padding: 10px 12px; border: 1px solid #b8cbdc; border-radius: 12px; }
+  .typebar button { background: #1d6fb8; color: #fff; border: none; font-weight: 700; }
+  .other .typebar button { background: #c47f17; }
+  #midbar { flex: none; display: flex; gap: 8px; padding: 8px 12px; background: #fff; border-top: 1px solid #d5e1ec; }
+  #midbar button { flex: 1; padding: 12px 4px; font-size: 15px; font-weight: 700; border-radius: 12px;
+    border: 1px solid #b8cbdc; background: #f4f9fd; cursor: pointer; }
+  .sheet { position: fixed; inset: 0; background: rgba(10,25,40,.5); display: none; z-index: 20; }
+  .sheet.open { display: block; }
+  .sheet .box { position: absolute; left: 0; right: 0; bottom: 0; top: 6%; background: #fff;
+    border-radius: 18px 18px 0 0; display: flex; flex-direction: column; }
+  .sheet .head { display: flex; align-items: center; padding: 14px 16px 8px; font-size: 18px; font-weight: 800; }
+  .sheet .head button { margin-left: auto; border: none; background: #eef3f8; border-radius: 999px;
+    width: 38px; height: 38px; font-size: 18px; cursor: pointer; }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding: 6px 16px 10px; flex: none; }
+  .cats button { flex: none; border: 1px solid #b8cbdc; background: #fff; border-radius: 999px;
+    padding: 8px 14px; font-size: 14px; cursor: pointer; }
+  .cats button.on { background: #1d6fb8; color: #fff; border-color: #1d6fb8; font-weight: 700; }
+  .list { overflow-y: auto; padding: 0 16px 24px; }
+  .phrase { width: 100%; text-align: left; border: 1px solid #dbe6f0; background: #fbfdff; border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 10px; cursor: pointer; font: inherit; }
+  .phrase .zh { font-size: 16px; font-weight: 700; }
+  .phrase .es { font-size: 19px; color: #1d6fb8; font-weight: 700; margin-top: 3px; }
+  .phrase .pr { font-size: 12.5px; color: #7a8b9a; margin-top: 2px; }
+  .hist { border-bottom: 1px solid #e3ecf4; padding: 11px 2px; cursor: pointer; }
+  .hist .h-src { color: #5a6b7a; font-size: 14px; }
+  .hist .h-dst { font-size: 19px; font-weight: 700; }
+  .empty { color: #7a8b9a; padding: 24px 0; text-align: center; }
+  #bigshow { position: fixed; inset: 0; background: #10222f; color: #fff; z-index: 30; display: none;
+    flex-direction: column; align-items: center; justify-content: center; gap: 26px; padding: 28px; text-align: center; }
+  #bigshow.open { display: flex; }
+  #bigtext { font-size: clamp(38px, 11vw, 84px); font-weight: 800; line-height: 1.3; word-break: break-word; }
+  #bigshow .sub { font-size: 18px; opacity: .75; }
+  #bigshow button { font-size: 17px; padding: 13px 26px; border-radius: 999px; border: none; cursor: pointer; font-weight: 700; }
+  #bigplay { background: #1d6fb8; color: #fff; }
+  #bigclose { background: #fff; color: #10222f; }
+  @media (min-width: 900px) {
+    main { flex-direction: row; }
+    .panel.other { border-bottom: none; border-right: 3px dashed #c9a24d; }
+    body.face .panel.other { border-top: none; }
+    .mic { width: 120px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">西语沟通桥<small>中文 ⇄ Español · 双方实时沟通</small></div>
+  <button id="faceBtn" title="对方那半边倒过来，隔着柜台面对面用">面对面</button>
+</header>
+<div id="status">准备中…</div>
+
+<main>
+  <section class="panel other" id="panelOther">
+    <div class="who">对方说西班牙语<small>La otra persona habla español</small></div>
+    <div class="row">
+      <button class="mic" id="micEs"><span class="ico">🎤</span>Hablar<br>请对方说话</button>
+      <div class="texts">
+        <div class="src" id="srcEs" data-hint="对方说的话会显示在这里 / Aquí aparecerá lo que diga"></div>
+        <div class="dst" id="dstZh" data-hint="中文翻译显示在这里，点大字可全屏" title="点一下全屏大字"></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="playZh">🔊 读中文</button>
+      <button id="bigZh">⛶ 大字给我看</button>
+    </div>
+    <div class="typebar">
+      <input id="inEs" placeholder="对方也可以打字：Escriba aquí…" autocomplete="off">
+      <button id="sendEs">翻译</button>
+    </div>
+  </section>
+
+  <section class="panel me" id="panelMe">
+    <div class="who">我说中文<small>翻译成西班牙语读给对方听</small></div>
+    <div class="row">
+      <button class="mic" id="micZh"><span class="ico">🎤</span>点一下说话<br>说中文</button>
+      <div class="texts">
+        <div class="src" id="srcZh" data-hint="你说的话会显示在这里"></div>
+        <div class="dst" id="dstEs" data-hint="西班牙语显示在这里，点大字给对方看" title="点一下全屏大字"></div>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="playEs">🔊 读西语给对方</button>
+      <button id="bigEs">⛶ 大字给对方看</button>
+    </div>
+    <div class="typebar">
+      <input id="inZh" placeholder="也可以打中文，点翻译" autocomplete="off">
+      <button id="sendZh">翻译</button>
+    </div>
+  </section>
+</main>
+
+<div id="midbar">
+  <button id="phrasesBtn">💬 常用句（断网可用）</button>
+  <button id="histBtn">🕘 记录</button>
+  <button id="clearBtn">🧹 清空</button>
+</div>
+
+<div class="sheet" id="phraseSheet">
+  <div class="box">
+    <div class="head">常用句 · 点一句就读给对方听<button data-close>✕</button></div>
+    <div class="cats" id="cats"></div>
+    <div class="list" id="phraseList"></div>
+  </div>
+</div>
+
+<div class="sheet" id="histSheet">
+  <div class="box">
+    <div class="head">对话记录（只存在这台设备）<button data-close>✕</button></div>
+    <div class="list" id="histList"></div>
+  </div>
+</div>
+
+<div id="bigshow">
+  <div id="bigtext"></div>
+  <div class="sub" id="bigsub"></div>
+  <div>
+    <button id="bigplay">🔊 再读一遍</button>
+    <button id="bigclose">关闭</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const statusEl = $("status");
+function setStatus(msg, warn) {
+  statusEl.textContent = msg;
+  statusEl.classList.toggle("warn", !!warn);
+}
+
+/* ---------- 常用句：[中文, 西班牙语, 近似读音] ---------- */
+const PHRASES = {
+  "日常": [
+    ["你好", "Hola.", "奥拉"],
+    ["谢谢", "Muchas gracias.", "穆恰斯 格拉西亚斯"],
+    ["不好意思，打扰一下", "Perdón, disculpe.", "佩尔东，迪斯库尔佩"],
+    ["我不会说西班牙语", "No hablo español.", "诺 阿布洛 埃斯帕尼奥尔"],
+    ["我正在学西班牙语", "Estoy aprendiendo español.", "埃斯托伊 阿普连迪恩多 埃斯帕尼奥尔"],
+    ["请说慢一点", "Por favor, hable más despacio.", "波尔 法沃尔，阿布勒 马斯 德斯帕西奥"],
+    ["请再说一遍", "Por favor, repítalo otra vez.", "波尔 法沃尔，雷皮塔洛 奥特拉 贝斯"],
+    ["我听不懂", "No entiendo.", "诺 恩蒂恩多"],
+    ["你会说英语吗？", "¿Habla inglés?", "阿布拉 因格莱斯"],
+    ["请写下来", "Por favor, escríbalo.", "波尔 法沃尔，埃斯克里巴洛"],
+    ["请把价格写下来", "Por favor, escriba el precio.", "波尔 法沃尔，埃斯克里巴 埃尔 普雷西奥"]
+  ],
+  "购物": [
+    ["这个多少钱？", "¿Cuánto cuesta esto?", "宽托 宽斯塔 埃斯托"],
+    ["太贵了", "Es demasiado caro.", "埃斯 德马西亚多 卡罗"],
+    ["可以便宜一点吗？", "¿Puede hacerme un descuento?", "普埃德 阿塞尔梅 乌恩 德斯宽托"],
+    ["我要这个，谢谢", "Quisiera esto, por favor.", "基西埃拉 埃斯托，波尔 法沃尔"],
+    ["有小一点的吗？", "¿Tiene una talla más pequeña?", "蒂埃内 乌纳 塔亚 马斯 佩克尼亚"],
+    ["有大一点的吗？", "¿Tiene una talla más grande?", "蒂埃内 乌纳 塔亚 马斯 格兰德"],
+    ["我只是看看，谢谢", "Solo estoy mirando, gracias.", "索洛 埃斯托伊 米兰多，格拉西亚斯"],
+    ["可以刷卡吗？", "¿Puedo pagar con tarjeta?", "普埃多 帕加尔 孔 塔尔赫塔"],
+    ["我需要一个袋子", "Necesito una bolsa, por favor.", "内塞西托 乌纳 博尔萨，波尔 法沃尔"],
+    ["请给我小票", "El ticket, por favor.", "埃尔 蒂凯特，波尔 法沃尔"],
+    ["我要退货", "Quiero devolver esto.", "基埃罗 德沃尔贝尔 埃斯托"]
+  ],
+  "超市": [
+    ["牛奶在哪里？", "¿Dónde está la leche?", "东德 埃斯塔 拉 莱切"],
+    ["鸡蛋在哪里？", "¿Dónde están los huevos?", "东德 埃斯坦 洛斯 乌埃沃斯"],
+    ["面包在哪里？", "¿Dónde está el pan?", "东德 埃斯塔 埃尔 潘"],
+    ["这个新鲜吗？", "¿Esto es fresco?", "埃斯托 埃斯 弗雷斯科"],
+    ["保质期到什么时候？", "¿Cuál es la fecha de caducidad?", "夸尔 埃斯 拉 费恰 德 卡杜西达德"],
+    ["无糖的在哪里？", "¿Dónde están los productos sin azúcar?", "东德 埃斯坦 洛斯 普罗杜克托斯 辛 阿苏卡尔"],
+    ["我对花生过敏", "Soy alérgico a los cacahuetes.", "索伊 阿莱尔希科 阿 洛斯 卡卡乌埃特斯"],
+    ["结账在哪里？", "¿Dónde está la caja?", "东德 埃斯塔 拉 卡哈"]
+  ],
+  "餐厅": [
+    ["有空位吗？", "¿Tiene una mesa libre?", "蒂埃内 乌纳 梅萨 利布雷"],
+    ["请给我菜单", "La carta, por favor.", "拉 卡尔塔，波尔 法沃尔"],
+    ["我要这个菜", "Quisiera este plato.", "基西埃拉 埃斯特 普拉托"],
+    ["不要辣，谢谢", "Sin picante, por favor.", "辛 皮坎特，波尔 法沃尔"],
+    ["少放盐，谢谢", "Con poca sal, por favor.", "孔 波卡 萨尔，波尔 法沃尔"],
+    ["请给我水", "Agua, por favor.", "阿瓜，波尔 法沃尔"],
+    ["买单，谢谢", "La cuenta, por favor.", "拉 宽塔，波尔 法沃尔"],
+    ["很好吃", "Está muy rico.", "埃斯塔 穆伊 里科"],
+    ["打包带走", "Para llevar, por favor.", "帕拉 耶瓦尔，波尔 法沃尔"],
+    ["洗手间在哪里？", "¿Dónde está el baño?", "东德 埃斯塔 埃尔 巴尼奥"]
+  ],
+  "出行问路": [
+    ["火车站在哪里？", "¿Dónde está la estación de tren?", "东德 埃斯塔 拉 埃斯塔西翁 德 特连"],
+    ["怎么去市中心？", "¿Cómo puedo ir al centro?", "科莫 普埃多 伊尔 阿尔 森特罗"],
+    ["这辆公交到市中心吗？", "¿Este autobús va al centro?", "埃斯特 奥托布斯 巴 阿尔 森特罗"],
+    ["在哪里买票？", "¿Dónde puedo comprar el billete?", "东德 普埃多 孔普拉尔 埃尔 比耶特"],
+    ["一张单程票，谢谢", "Un billete de ida, por favor.", "乌恩 比耶特 德 伊达，波尔 法沃尔"],
+    ["几点发车？", "¿A qué hora sale?", "阿 克 奥拉 萨勒"],
+    ["请在这里停", "Pare aquí, por favor.", "帕雷 阿基，波尔 法沃尔"],
+    ["我要去这个地址", "Quiero ir a esta dirección.", "基埃罗 伊尔 阿 埃斯塔 迪雷克西翁"],
+    ["我迷路了", "Me he perdido.", "梅 埃 佩尔迪多"],
+    ["远吗？走路能到吗？", "¿Está lejos? ¿Se puede ir andando?", "埃斯塔 莱霍斯？塞 普埃德 伊尔 安丹多"]
+  ],
+  "酒店住宿": [
+    ["我预订了房间", "Tengo una reserva.", "腾戈 乌纳 雷塞尔瓦"],
+    ["还有空房吗？", "¿Tiene habitaciones libres?", "蒂埃内 阿比塔西奥内斯 利布雷斯"],
+    ["一晚多少钱？", "¿Cuánto cuesta una noche?", "宽托 宽斯塔 乌纳 诺切"],
+    ["含早餐吗？", "¿Incluye el desayuno?", "因克鲁耶 埃尔 德萨尤诺"],
+    ["WiFi 密码是什么？", "¿Cuál es la contraseña del wifi?", "夸尔 埃斯 拉 孔特拉塞尼亚 德尔 维菲"],
+    ["空调坏了", "El aire acondicionado no funciona.", "埃尔 艾雷 阿孔迪西奥纳多 诺 冯西奥纳"],
+    ["几点退房？", "¿A qué hora es la salida?", "阿 克 奥拉 埃斯 拉 萨利达"],
+    ["可以寄存行李吗？", "¿Puedo dejar las maletas aquí?", "普埃多 德哈尔 拉斯 马莱塔斯 阿基"]
+  ],
+  "药店医院": [
+    ["我不舒服", "Me encuentro mal.", "梅 恩宽特罗 马尔"],
+    ["我头疼", "Me duele la cabeza.", "梅 杜埃勒 拉 卡贝萨"],
+    ["我肚子疼", "Me duele el estómago.", "梅 杜埃勒 埃尔 埃斯托马戈"],
+    ["我发烧了", "Tengo fiebre.", "腾戈 菲埃布雷"],
+    ["我咳嗽", "Tengo tos.", "腾戈 托斯"],
+    ["我要感冒药", "Necesito algo para el resfriado.", "内塞西托 阿尔戈 帕拉 埃尔 雷斯弗里亚多"],
+    ["一天吃几次？", "¿Cuántas veces al día tengo que tomarlo?", "宽塔斯 贝塞斯 阿尔 迪亚 腾戈 克 托马尔洛"],
+    ["饭前还是饭后吃？", "¿Antes o después de comer?", "安特斯 奥 德斯普埃斯 德 科梅尔"],
+    ["我要看医生", "Necesito ver a un médico.", "内塞西托 贝尔 阿 乌恩 梅迪科"],
+    ["最近的医院在哪里？", "¿Dónde está el hospital más cercano?", "东德 埃斯塔 埃尔 奥斯皮塔尔 马斯 塞尔卡诺"]
+  ],
+  "紧急求助": [
+    ["救命！", "¡Ayuda!", "阿尤达"],
+    ["请叫救护车", "Llame a una ambulancia, por favor.", "亚梅 阿 乌纳 安布兰西亚，波尔 法沃尔"],
+    ["请报警", "Llame a la policía, por favor.", "亚梅 阿 拉 波利西亚，波尔 法沃尔"],
+    ["我的钱包丢了", "He perdido mi cartera.", "埃 佩尔迪多 米 卡尔特拉"],
+    ["我的手机被偷了", "Me han robado el móvil.", "梅 安 罗巴多 埃尔 莫比尔"],
+    ["我需要翻译", "Necesito un traductor.", "内塞西托 乌恩 特拉杜克托尔"],
+    ["请联系我的家人", "Por favor, contacte con mi familia.", "波尔 法沃尔，孔塔克特 孔 米 法米利亚"],
+    ["着火了！", "¡Hay un incendio!", "艾 乌恩 因森迪奥"],
+    ["我受伤了", "Estoy herido.", "埃斯托伊 埃里多"]
+  ]
+};
+
+/* ---------- 翻译：浏览器内置 → Google → MyMemory，逐个试 ---------- */
+const translatorCache = {};
+async function viaBuiltin(text, from, to) {
+  if (!("Translator" in window)) throw new Error("no builtin");
+  const key = from + ">" + to;
+  if (!translatorCache[key]) {
+    const avail = await Translator.availability({ sourceLanguage: from, targetLanguage: to });
+    if (avail === "unavailable") throw new Error("pair unavailable");
+    translatorCache[key] = await Translator.create({ sourceLanguage: from, targetLanguage: to });
+  }
+  return await translatorCache[key].translate(text);
+}
+async function viaGoogle(text, from, to) {
+  const sl = from === "zh" ? "zh-CN" : from, tl = to === "zh" ? "zh-CN" : to;
+  const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + sl +
+    "&tl=" + tl + "&dt=t&q=" + encodeURIComponent(text);
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("google " + r.status);
+  const data = await r.json();
+  const out = (data[0] || []).map(seg => seg[0]).join("").trim();
+  if (!out) throw new Error("google empty");
+  return out;
+}
+async function viaMyMemory(text, from, to) {
+  const sl = from === "zh" ? "zh-CN" : from, tl = to === "zh" ? "zh-CN" : to;
+  const url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) +
+    "&langpair=" + encodeURIComponent(sl + "|" + tl);
+  const r = await fetch(url);
+  const data = await r.json();
+  const out = data && data.responseData && data.responseData.translatedText;
+  if (!out || /MYMEMORY WARNING/i.test(out)) throw new Error("mymemory quota");
+  return out.trim();
+}
+async function translate(text, from, to) {
+  let lastErr;
+  for (const fn of [viaBuiltin, viaGoogle, viaMyMemory]) {
+    try { return await fn(text, from, to); } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("translate failed");
+}
+
+/* ---------- 朗读 ---------- */
+function speak(text, lang) {
+  if (!text || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang === "es" ? "es-ES" : "zh-CN";
+  u.rate = 0.92;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(lang));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+
+/* ---------- 记录 ---------- */
+const HIST_KEY = "talk-bridge-history-v1";
+function loadHist() { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch (e) { return []; } }
+function addHist(src, dst, dir) {
+  const h = loadHist();
+  h.unshift({ src, dst, dir, t: Date.now() });
+  localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(0, 100)));
+}
+
+/* ---------- 一次沟通：原文 → 译文 → 显示 + 朗读 ---------- */
+let busy = false;
+async function communicate(text, from) {
+  text = (text || "").trim();
+  if (!text || busy) return;
+  const to = from === "zh" ? "es" : "zh";
+  const srcEl = from === "zh" ? $("srcZh") : $("srcEs");
+  const dstEl = from === "zh" ? $("dstEs") : $("dstZh");
+  srcEl.textContent = text;
+  dstEl.textContent = "翻译中…";
+  busy = true;
+  try {
+    const out = await translate(text, from, to);
+    dstEl.textContent = out;
+    addHist(text, out, from + ">" + to);
+    speak(out, to);
+    setStatus(navigator.onLine ? "翻译好了，已读给对方听。点大字可以全屏给对方看。" : "现在没网，常用句还能用。", !navigator.onLine);
+  } catch (e) {
+    dstEl.textContent = "";
+    setStatus("翻译失败：多半是没网或翻译服务忙。先点下面「常用句」，断网也能读。", true);
+  } finally { busy = false; }
+}
+
+/* ---------- 语音识别 ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognizer = null, listeningBtn = null;
+function stopListening() {
+  if (recognizer) { try { recognizer.stop(); } catch (e) {} recognizer = null; }
+  if (listeningBtn) { listeningBtn.classList.remove("listening"); listeningBtn = null; }
+}
+function listen(lang, btn) {
+  if (!SR) { setStatus("这个浏览器不支持语音识别。请用 Chrome 或 Edge 打开，或者打字、点常用句。", true); return; }
+  if (listeningBtn === btn) { stopListening(); return; }
+  stopListening();
+  const rec = new SR();
+  recognizer = rec; listeningBtn = btn;
+  rec.lang = lang === "zh" ? "zh-CN" : "es-ES";
+  rec.interimResults = true;
+  rec.continuous = false;
+  btn.classList.add("listening");
+  setStatus(lang === "zh" ? "正在听你说中文…说完停一下自动翻译" : "Escuchando… 正在听对方说西班牙语");
+  const srcEl = lang === "zh" ? $("srcZh") : $("srcEs");
+  let finalText = "";
+  rec.onresult = ev => {
+    let interim = "";
+    for (const res of ev.results) {
+      if (res.isFinal) finalText += res[0].transcript;
+      else interim += res[0].transcript;
+    }
+    srcEl.textContent = finalText + interim;
+  };
+  rec.onerror = ev => {
+    stopListening();
+    const msgs = {
+      "not-allowed": "麦克风被拒绝了：点浏览器地址栏旁边的锁/设置，允许麦克风，再试。",
+      "no-speech": "没听到声音，靠近一点再按一次。",
+      "network": "语音识别需要联网，现在网络不通。先用打字或常用句。",
+      "audio-capture": "找不到麦克风，检查一下设备。"
+    };
+    setStatus(msgs[ev.error] || ("语音识别出错：" + ev.error + "，可以打字或点常用句。"), true);
+  };
+  rec.onend = () => {
+    const wasBtn = listeningBtn;
+    stopListening();
+    if (finalText.trim()) communicate(finalText, lang);
+    else if (wasBtn) setStatus("没听清，再按一次慢慢说，或者打字。", true);
+  };
+  try { rec.start(); } catch (e) { stopListening(); setStatus("语音识别启动失败，可以打字或点常用句。", true); }
+}
+$("micZh").addEventListener("click", () => listen("zh", $("micZh")));
+$("micEs").addEventListener("click", () => listen("es", $("micEs")));
+
+/* ---------- 打字 ---------- */
+function bindType(inputId, btnId, from) {
+  const input = $(inputId);
+  const go = () => { const v = input.value; input.value = ""; communicate(v, from); };
+  $(btnId).addEventListener("click", go);
+  input.addEventListener("keydown", ev => {
+    if (ev.key === "Enter" && !ev.isComposing) go();
+  });
+}
+bindType("inZh", "sendZh", "zh");
+bindType("inEs", "sendEs", "es");
+
+/* ---------- 朗读 / 大字 ---------- */
+let bigLang = "es";
+function showBig(text, sub, lang) {
+  if (!text) { setStatus("还没有译文，先说一句或点常用句。", true); return; }
+  $("bigtext").textContent = text;
+  $("bigsub").textContent = sub || "";
+  bigLang = lang;
+  $("bigshow").classList.add("open");
+}
+$("playEs").addEventListener("click", () => speak($("dstEs").textContent, "es"));
+$("playZh").addEventListener("click", () => speak($("dstZh").textContent, "zh"));
+$("bigEs").addEventListener("click", () => showBig($("dstEs").textContent, $("srcZh").textContent, "es"));
+$("bigZh").addEventListener("click", () => showBig($("dstZh").textContent, $("srcEs").textContent, "zh"));
+$("dstEs").addEventListener("click", () => showBig($("dstEs").textContent, $("srcZh").textContent, "es"));
+$("dstZh").addEventListener("click", () => showBig($("dstZh").textContent, $("srcEs").textContent, "zh"));
+$("bigplay").addEventListener("click", () => speak($("bigtext").textContent, bigLang));
+$("bigclose").addEventListener("click", () => $("bigshow").classList.remove("open"));
+
+/* ---------- 面对面 ---------- */
+$("faceBtn").addEventListener("click", () => {
+  const on = document.body.classList.toggle("face");
+  $("faceBtn").classList.toggle("on", on);
+  setStatus(on ? "面对面模式：上半边倒过来了，把手机放在你和对方中间，对方看上半边、你看下半边。"
+               : "普通模式：两边同方向。");
+});
+
+/* ---------- 常用句 ---------- */
+const catsEl = $("cats"), phraseList = $("phraseList");
+function renderPhrases(cat) {
+  [...catsEl.children].forEach(b => b.classList.toggle("on", b.textContent === cat));
+  phraseList.innerHTML = "";
+  for (const [zh, es, pr] of PHRASES[cat]) {
+    const b = document.createElement("button");
+    b.className = "phrase";
+    b.innerHTML = '<div class="zh"></div><div class="es"></div><div class="pr"></div>';
+    b.children[0].textContent = zh;
+    b.children[1].textContent = es;
+    b.children[2].textContent = "读音参考：" + pr;
+    b.addEventListener("click", () => {
+      $("srcZh").textContent = zh;
+      $("dstEs").textContent = es;
+      addHist(zh, es, "zh>es");
+      $("phraseSheet").classList.remove("open");
+      speak(es, "es");
+      setStatus("已读给对方听。点大字可以全屏给对方看。");
+    });
+    phraseList.appendChild(b);
+  }
+}
+Object.keys(PHRASES).forEach((cat, i) => {
+  const b = document.createElement("button");
+  b.textContent = cat;
+  b.addEventListener("click", () => renderPhrases(cat));
+  catsEl.appendChild(b);
+  if (i === 0) renderPhrases(cat);
+});
+$("phrasesBtn").addEventListener("click", () => $("phraseSheet").classList.add("open"));
+
+/* ---------- 记录 / 清空 ---------- */
+$("histBtn").addEventListener("click", () => {
+  const list = $("histList");
+  const h = loadHist();
+  list.innerHTML = h.length ? "" : '<div class="empty">还没有记录。说一句或点一句常用句，这里就会有。</div>';
+  for (const item of h) {
+    const d = document.createElement("div");
+    d.className = "hist";
+    d.innerHTML = '<div class="h-src"></div><div class="h-dst"></div>';
+    d.children[0].textContent = (item.dir === "zh>es" ? "我：" : "对方：") + item.src;
+    d.children[1].textContent = item.dst;
+    d.addEventListener("click", () => {
+      $("histSheet").classList.remove("open");
+      if (item.dir === "zh>es") { $("srcZh").textContent = item.src; $("dstEs").textContent = item.dst; speak(item.dst, "es"); }
+      else { $("srcEs").textContent = item.src; $("dstZh").textContent = item.dst; speak(item.dst, "zh"); }
+    });
+    list.appendChild(d);
+  }
+  $("histSheet").classList.add("open");
+});
+$("clearBtn").addEventListener("click", () => {
+  stopListening();
+  speechSynthesis && speechSynthesis.cancel();
+  for (const id of ["srcZh", "dstEs", "srcEs", "dstZh"]) $(id).textContent = "";
+  setStatus("清空了，可以开始下一句。");
+});
+document.querySelectorAll("[data-close]").forEach(b =>
+  b.addEventListener("click", () => b.closest(".sheet").classList.remove("open")));
+
+/* ---------- 状态 ---------- */
+function refreshStatus() {
+  if (!SR) setStatus("这个浏览器不支持语音说话：请用 Chrome（安卓）或 Edge/Chrome（Windows）打开。打字和常用句现在就能用。", true);
+  else if (!navigator.onLine) setStatus("现在没网：常用句可以点、可以读；语音翻译要联网。", true);
+  else setStatus("点蓝色大按钮说中文，或点橙色按钮让对方说西班牙语。常用句断网也能用。");
+}
+window.addEventListener("online", refreshStatus);
+window.addEventListener("offline", refreshStatus);
+refreshStatus();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
