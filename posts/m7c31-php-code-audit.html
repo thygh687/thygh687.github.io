@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模块七第 31 章：PHP 代码审计 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h1>模块七第 31 章：PHP 代码审计</h1>
+      <div class="meta"><span class="tag">Web 安全与渗透测试</span>2026-12-11 · 模块七</div>
+      <p><a href="m7c30-code-audit-method.html">上一章</a>讲了审计的总方法：追污点从 source 到 sink 的路，中间看净化对不对。这一章把方法落到第一种具体语言——PHP。选 PHP 打头阵有三个理由：第一，它是 Web 世界里存量最大的语言之一，大量网站、论坛、商城、后台系统都是 PHP 写的，审计工作中遇到的概率很高；第二，PHP 的写法相对直白，入口、参数、危险函数都写在明面上，特别适合练污点追踪的基本功；第三，前面黑盒章节里你打过的很多靶场，背后就是 PHP，<a href="m7c2-sqli-lab.html">第 2 章的 SQL 注入</a>、<a href="m7c3-xss.html">第 3 章的 XSS</a>、<a href="m7c6-xxe-deserialization.html">第 6 章的反序列化</a>，这一章我们翻到代码那一侧，看看那些漏洞在源码里长什么样。</p>
+      <p>先把范围说清楚：这一章不要求你成为 PHP 开发者，只要求<strong>最小阅读能力</strong>——能看懂变量、数组、超全局变量、函数和类的基本写法，能顺着数据流追下去。所有代码例子都是我为教学<strong>自造的小例子</strong>，不是任何真实项目、真实框架的代码，更不是让你去背某个旧工具的操作。审计的本事在眼睛和脑子，不在工具菜单里。练习全部在你自己的虚拟机里，用自己写的文件、自己造的数据。</p>
+
+      <h2>最小阅读能力一：变量、字符串与数组</h2>
+      <p>PHP 变量以美元符号开头，比如 <code>$name</code>、<code>$id</code>，赋值用等号，这和<a href="m4c1-what-is-programming.html">模块四第 1 章</a>讲的“把值装进贴了标签的盒子”完全一致，只是标签前面多了个 $。字符串可以用单引号或双引号包起来，审计时有个关键区别：<strong>双引号字符串里可以直接嵌变量</strong>，比如 <code>"编号是 $id"</code>，运行时 $id 的值会被拼进去；单引号里写 $id 就只是四个普通字符。看到双引号里嵌变量、或者用点号 <code>.</code> 把字符串和变量拼接（PHP 里点号是字符串连接符），就要多看一眼：拼的是什么数据、拼完拿去干什么——拼接正是注入类漏洞最常见的成因。</p>
+      <p>数组是 PHP 里最常用的数据结构，写法像 <code>$user = ['name' =&gt; 'test', 'age' =&gt; 20];</code>，取值用 <code>$user['name']</code>。审计时数组的意义在于：数据经常以数组形式整包传递，比如一整组表单字段被装进一个数组，再传给某个函数处理。追污点时不能因为“它进了数组”就跟丢——要记下污染的是数组的哪个键，或者整个数组都不可信。还有一种常见写法是把数组展开、遍历后逐个使用，追的时候要跟进循环内部，看每个元素最终流向哪里。</p>
+      <p>判断和循环的写法和你学过的语言大同小异：<code>if (...) { ... } else { ... }</code>、<code>foreach ($list as $item) { ... }</code>。审计时看判断，重点不是语法，而是<strong>条件能不能被攻击者操纵</strong>、<strong>每个分支里有没有漏掉检查</strong>。比如一段代码在条件成立时做了校验、不成立时直接用了原始数据，这种“一个分支洗了、另一个分支没洗”的情况，是审计中非常典型的漏网之鱼。</p>
+
+      <h2>最小阅读能力二：超全局变量——PHP 的 source 大本营</h2>
+      <p>PHP 把请求数据直接放在几个特殊的全局数组里，叫超全局变量。它们就是上一章说的 source 在 PHP 里的具体长相，审计 PHP 代码，第一件事就是盯住它们：</p>
+      <p><code>$_GET</code>：网址问号后面的查询参数，比如 <code>?id=5</code>，代码里用 <code>$_GET['id']</code> 取。<code>$_POST</code>：表单以 POST 方式提交的字段。<code>$_REQUEST</code>：GET 和 POST 的合集，来源更模糊，审计时要格外小心，因为你分不清数据到底从哪来。<code>$_COOKIE</code>：浏览器带过来的 Cookie，内容完全由客户端决定，千万别因为“这是我们自己发的 Cookie”就信任它——攻击者改 Cookie 和改参数一样容易。<code>$_FILES</code>：上传文件的信息，包含文件名、临时路径、大小等，文件上传类漏洞的源头。<code>$_SERVER</code>：服务器和请求的环境信息，其中有些字段（比如请求头相关的）同样来自客户端，不可全信。</p>
+      <p>记住一条铁律：<strong>凡是从超全局变量里取出来的数据，默认都是污染的</strong>，直到你亲眼看到它被正确校验或净化为止。审计时我习惯在纸上或注释里给变量标污染：<code>$id = $_GET['id'];</code> 这一行之后，$id 就是污染变量；它传给谁，谁就带着污染；只有经过对的净化，标记才能摘掉。还有一种隐蔽的 source：从数据库读出来的数据。如果当初存进去的是用户输入、存的时候没处理，读出来再输出或再拼 SQL，污染依然在——这就是存储型漏洞在代码里的样子，追踪时不能因为“数据来自数据库”就摘标记。</p>
+
+      <h2>最小阅读能力三：函数与类——数据流的转弯处</h2>
+      <p>真实项目不会把所有代码写在一个文件里，数据会在函数和类之间传递。函数定义长这样：<code>function showName($name) { echo $name; }</code>，调用时把数据当参数传进去。审计追踪时，函数是“转弯处”：污染数据传进函数，要跟进函数内部看它最终流向哪个 sink；函数有返回值时，要判断返回值还带不带污染——比如一个函数只是把输入原样返回，污染还在；一个函数把输入查表换成了固定值，污染就断了。</p>
+      <p>类是把数据和函数打包在一起的写法：<code>class UserService { public function getUser($id) { ... } }</code>，使用时先创建对象，再用 <code>-&gt;</code> 调用方法，比如 <code>$service-&gt;getUser($id)</code>。审计时看到 <code>-&gt;</code>，就去找这个类里对应的方法定义，继续追。框架项目里还常见静态调用 <code>SomeClass::method()</code>，道理一样：找到定义，跟进去。追踪时最容易丢的，就是“以为这个函数会处理、其实它只是转发”——所以对每个关键函数，要么亲眼读过它的实现，要么明确标记“未确认”，不能想当然。</p>
+      <p>还有一个 PHP 特有的阅读点：<strong>变量变量和动态调用</strong>。PHP 允许用变量的值当变量名、当函数名，比如 <code>$$x</code> 或 <code>$func()</code>。这种写法灵活性高，但审计时是警报：函数名、变量名如果来自用户输入，攻击者就可能调用到意料之外的函数。看到这类写法，先查名字从哪来、有没有白名单限制。</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 560 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PHP 请求处理与审计追踪示意">
+          <defs>
+            <marker id="c31ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="10" y="115" width="100" height="56" rx="8" fill="#fee2e2" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="60" y="139" text-anchor="middle" font-size="13" fill="#1a1a2e">浏览器请求</text>
+          <text x="60" y="158" text-anchor="middle" font-size="11" fill="#666">参数/Cookie/文件</text>
+          <rect x="150" y="115" width="120" height="56" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="210" y="139" text-anchor="middle" font-size="13" fill="#1a1a2e">超全局变量</text>
+          <text x="210" y="158" text-anchor="middle" font-size="11" fill="#666">$_GET/$_POST 等</text>
+          <rect x="310" y="40" width="110" height="52" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="365" y="62" text-anchor="middle" font-size="13" fill="#1a1a2e">业务代码</text>
+          <text x="365" y="80" text-anchor="middle" font-size="11" fill="#666">函数/类之间传递</text>
+          <rect x="310" y="190" width="110" height="52" rx="8" fill="#dcfce7" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="365" y="212" text-anchor="middle" font-size="13" fill="#1a1a2e">校验/净化</text>
+          <text x="365" y="230" text-anchor="middle" font-size="11" fill="#666">类型/白名单/转义</text>
+          <rect x="460" y="115" width="90" height="56" rx="8" fill="#1a1a2e" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="505" y="139" text-anchor="middle" font-size="13" fill="#fff">sink</text>
+          <text x="505" y="158" text-anchor="middle" font-size="10" fill="#ccc">SQL/echo/include</text>
+          <line x1="110" y1="143" x2="148" y2="143" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#c31ar)"/>
+          <path d="M270 130 C290 100 290 80 308 68" fill="none" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#c31ar)"/>
+          <path d="M420 66 C455 80 480 100 492 113" fill="none" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#c31ar)"/>
+          <text x="478" y="70" text-anchor="middle" font-size="11" fill="#b91c1c">没洗就进</text>
+          <path d="M270 156 C290 190 290 205 308 214" fill="none" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#c31ar)"/>
+          <path d="M420 220 C455 208 480 190 492 173" fill="none" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#c31ar)"/>
+          <text x="478" y="232" text-anchor="middle" font-size="11" fill="#666">洗对了再进</text>
+        </svg>
+        <figcaption>图：PHP 里污染从超全局变量出发，经业务代码传递，到 sink 前有没有被正确校验/净化</figcaption>
+      </figure>
+
+      <h2>危险汇聚点清单：PHP 里重点盯这几类</h2>
+      <p>下面逐类讲 PHP 常见的 sink。每类都配一个<strong>自造教学例子</strong>——代码是我编的，结构是简化的，目的是让你看清“污染怎么流进 sink”，不要把它们当成任何真实项目的代码。</p>
+      <p><strong>一、SQL 拼接。</strong>自造例子：<code>$id = $_GET['id']; $sql = "SELECT * FROM users WHERE id = $id";</code> 然后把 $sql 交给数据库执行。问题一目了然：$_GET 里的内容原样拼进 SQL，攻击者改 id 的值就能改查询的含义，这就是<a href="m5c4-sql-injection.html">SQL 注入</a>在代码里的样子。正确的写法是参数绑定（预处理）：SQL 模板里只留占位符，数据单独传给数据库，数据库永远把数据当数据、不当指令。审计时看到拼接，就追拼接的变量污不污染；看到参数绑定，要确认绑的是不是全部参数——有些代码一半绑定、一半拼接（比如排序字段拼进去），拼接的那一半照样出事。</p>
+      <p><strong>二、echo 未转义输出。</strong>自造例子：<code>$name = $_GET['name']; echo "你好，" . $name;</code> 输入原样进页面，浏览器会把里面的标签当代码执行，这就是<a href="m7c3-xss.html">XSS</a>。正确做法是输出前按网页上下文转义，比如用 htmlspecialchars 把尖括号等字符变成无害的实体。审计要点：转义要在输出的那一刻做、且对每个输出点都做；存进数据库前转义、或者只转义了一部分字段，都容易留口子。还要看输出位置：输出在标签之间、属性里面、脚本里面，需要的转义各不相同，用错上下文照样能被绕过。</p>
+      <p><strong>三、文件包含 include。</strong>自造例子：<code>$page = $_GET['page']; include $page . '.php';</code> 本意是根据参数加载不同页面，但参数可控时，攻击者可以让它包含意料之外的文件，轻则读到不该读的内容，重则执行上传上去的恶意文件。文件包含是下一阶段要专门展开的专题，这里先记住审计判断：include 后面跟的路径里有没有用户输入、有没有白名单限制（只允许几个固定页面名）。白名单是最稳的修法：参数只能从预先列好的几个值里选，其余一律拒绝。</p>
+      <p><strong>四、反序列化 unserialize。</strong>自造例子：<code>$data = unserialize($_COOKIE['profile']);</code> 把 Cookie 里的字符串直接还原成对象。问题在于：反序列化会根据数据内容去构造对象、触发类里的特殊方法，攻击者精心构造的数据可能引发一连串意料之外的操作，这正是<a href="m7c6-xxe-deserialization.html">第 6 章</a>讲的反序列化风险。审计判断很简单：<strong>unserialize 的参数只要来自用户可控数据，就是高危信号</strong>，除非数据经过了签名校验、能证明没被篡改。正常业务里更推荐用 JSON 这类只传数据、不构造对象的格式。</p>
+      <p><strong>五、命令执行。</strong>PHP 里能执行系统命令的函数有好几个，常见的如 exec、shell_exec、system、passthru。自造例子：<code>$host = $_GET['host']; echo shell_exec("ping -c 1 " . $host);</code> 参数拼进命令，攻击者用分隔符就能在后面接上自己的命令。审计看到这类函数，先问两个问题：这个功能真的需要调系统命令吗？参数有没有严格白名单？多数情况下答案都是否定的，修复方向是去掉命令调用、改用语言自带功能，或者把参数限制成固定选项。</p>
+      <p><strong>六、文件上传与路径操作。</strong>上传处理看 <code>$_FILES</code>：审计要点是扩展名/类型有没有白名单校验、保存的文件名是不是用户说了算、保存目录能不能被当代码执行。路径操作看读文件、写文件、删文件的函数（如 file_get_contents、fopen、unlink）后面跟的路径里有没有用户输入，有的话能不能用 ../ 跳出预期目录。这一类和 include 一样，核心修法都是白名单加路径规范化后校验是否在允许目录内。</p>
+      <p>除了上面六类，还有几个值得顺手查的：<code>eval</code> 把字符串当代码执行，参数带污染基本就是严重问题；动态函数调用 <code>$func()</code> 名字可控；<code>header()</code> 跳转地址可控可能被用来做钓鱼跳转；正则、类型比较里的松散比较（双等号）在涉及身份校验时可能被特殊值绕过，涉及登录、令牌校验的代码要看是不是严格比较。清单不用一次背全，先把六大类练成条件反射。</p>
+
+      <h2>从框架路由追到漏洞：大项目的追踪方法</h2>
+      <p>上面的例子都是单文件小脚本，真实项目大多用了框架：请求先经过路由分发到某个控制器方法，方法里调用业务层，业务层再调数据层。代码量大了，追踪方法不变，只是要多走几步路。</p>
+      <p>第一步，<strong>从路由表入手列入口</strong>。框架通常有集中的路由定义，把网址路径映射到控制器方法。把路由表读一遍，入口清单就有了大半，同时标清每个入口要不要登录、什么角色能访问。第二步，<strong>顺着调用链往下追</strong>：控制器方法收到参数后传给了谁、业务层做了什么处理、数据层最后怎么拼查询或输出。用编辑器的“跳转到定义”和全文搜索找函数实现，追一层记一层，在纸上画调用链，避免追着追着忘了自己在哪。第三步，<strong>反向从 sink 倒推</strong>：在整个项目里搜索危险函数和拼接模式，列出 sink 清单，再逐个往回查数据来源。项目越大，反向追踪越省力，因为入口可能有几百个，sink 通常就几十处。</p>
+      <p>框架还带来一个审计要点：<strong>框架自带的防护不能想当然</strong>。很多框架默认对输出转义、对查询参数绑定，但开发者可能用“原样输出”语法绕过转义、用原生 SQL 拼接绕过绑定。审计时要查的正是这些绕过点：框架帮你洗干净的前提，是开发者没把防护关掉。同样，框架的自动参数绑定（把请求参数自动填进对象）如果没限制可填字段，攻击者可能多传一个字段就改了不该改的属性——这类“批量赋值”问题，追数据流时要留意参数是怎么进对象的。</p>
+      <p>还有权限逻辑，在框架项目里通常靠中间件或注解统一拦截。审计时不能只看“这个接口加了登录拦截”，还要看拦截的配置有没有漏掉某些路径、角色判断是不是写对了、数据归属校验（能不能看别人的数据）是不是每个接口都做了。上一章说过，这类问题没有危险函数可搜，只能靠读逻辑、查假设。</p>
+
+      <div class="teacher-note"><strong>老师经验：</strong>审 PHP 项目，我有个很土但有效的习惯：先全文搜索超全局变量，把所有 source 出现的位置列出来；再搜索六大类 sink，把位置列出来；然后才开始逐条连线。两张清单一对，哪些链是通的、哪些中间有净化，心里立刻有谱。还有个经验是关于净化函数的：项目自己写的“过滤函数”一定要打开看实现——我见过名字叫 safe_filter、里面只删了空格的，也见过只替换了一个关键词、换个大小写就绕过去的。名字起得再安全，不看实现都不算数。最后提醒：审计时遇到看不懂的框架写法，不要跳过，查文档或在虚拟机里写个小例子验证它的行为。跳过的地方，往往就是漏洞藏的地方。</div>
+
+      <h2>动手做</h2>
+      <p>以下练习全部在你自己的虚拟机里完成：自己建文件、自己造数据、只在本地运行，不连接任何真实网站。</p>
+      <p>1. 在虚拟机里自造一个小 PHP 文件：接收一个编号参数，拼进查询语句，查虚拟机里自建的测试表（只放自己造的假数据）。先按审计流程写下 source、sink、数据流判断，再在本地用自己构造的输入验证问题存在；然后改成参数绑定写法，重新验证，确认同样的输入不再改变查询含义。<br>2. 自造第二个小文件：把输入参数原样 echo 到页面。在本地浏览器打开自己的测试页，用自己造的标记输入验证未转义的问题；再加上 htmlspecialchars 转义，刷新确认标记变成了纯文本显示。<br>3. 自造第三个小文件：根据参数 include 不同页面文件（页面文件也自己造，只写无害文字）。审计它，指出风险；改成白名单写法（参数只允许几个固定值），再验证传白名单外的值会被拒绝。<br>4. 把三个文件的审计记录整理成一页纸：每个问题写清位置、数据流、影响、修复方法、复核结果。这就是一份迷你审计报告，格式从现在就练规范。</p>
+
+      <h2>避坑</h2>
+      <p>别信任 Cookie 和请求头：它们和参数一样由客户端决定，同样是污染源；别只看函数名判断安全：自写过滤函数必须读实现，名字不算数；别以为转义一次处处管用：网页转义挡不住 SQL 注入，净化要对准 sink 上下文；别漏看一半绑定一半拼接：排序字段、表名这类拼进去的部分同样危险；别放过 unserialize 和 eval：参数可控就是高危，先查签名和白名单；别跳过看不懂的框架写法：查文档或在虚拟机里小例子验证；别在真实网站上验证：所有复现只在自己的虚拟机和自造文件里。</p>
+      <p>PHP 这一章把最小阅读能力和六大类 sink 过了一遍，追踪方法还是上一章那条污点线。下一章（<a href="m7c32-java-code-audit.html">第 32 章：Java/Spring 代码审计</a>）换到企业级项目最常见的技术栈：代码分层更规整，但审计点也换了花样——MyBatis 的两种占位符、表达式注入、未授权接口，逐个来看。</p>
+
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>最小阅读能力：变量以 $ 开头、点号拼接字符串、数组按键取值、函数和类是数据流的转弯处，要跟进实现看。</li>
+          <li>超全局变量是 PHP 的 source 大本营：$_GET、$_POST、$_REQUEST、$_COOKIE、$_FILES 取出的数据默认污染，直到亲眼看到正确净化。</li>
+          <li>六大类 sink：SQL 拼接、echo 未转义、include 路径可控、unserialize 参数可控、命令执行、上传与路径操作；另留意 eval 和动态调用。</li>
+          <li>框架项目先读路由表列入口，再顺调用链追踪，或从 sink 清单反向倒推；框架自带防护要查有没有被绕过。</li>
+          <li>自写过滤函数必须读实现；净化要对准 sink 上下文；所有练习只在虚拟机里用自造文件和数据。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="m7c30-code-audit-method.html">← 上一章：第 30 章：代码审计方法总论</a>
+        <a href="../course.html">课程目录</a>
+        <a href="m7c32-java-code-audit.html">下一章：第 32 章：Java/Spring 代码审计 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
+</atem:parameter>
+</atem:invoke>
+</atem:function_calls>

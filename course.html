@@ -59,13 +59,13 @@
         <div class="course-tabs"><a href="course.html" class="active">网络安全</a> <a href="dev-course.html">学习开发</a> <a href="sheets-course.html">表格函数</a> <a href="language-course.html">语言学习</a></div>
         <h1 style="font-size: 28px; margin-bottom: 8px;">课程目录</h1>
         <p style="color: #666; margin-bottom: 8px;">从小白到网络安全工程师的完整路线，按专业课程框架排：先打基础（组成原理、操作系统、网络、编程），再学安全核心，最后实战与进阶。由浅入深，顺序建议从预备课开始往下学。</p>
-        <p style="color: #666;">全套 10 个模块、226 章，外加预备课 22 课和 4 个专项 28 章，按大学专业课的深度排：每章讲透一个知识点，不精简、不跳步。每课都有文字讲解、一个动手做的步骤和一个避坑提示，需要看演示的地方会附视频链接。所有实验都在虚拟机里做，不动主力系统，也绝不在真实网站上练手。内容比较多，一批一批写，写完的先上线，标“已上线”的点开就能学。</p>
+        <p style="color: #666;">全套 10 个模块、234 章，外加预备课 22 课和 4 个专项 28 章，共 284 章，按大学专业课的深度排：每章讲透一个知识点，不精简、不跳步。每课都有文字讲解、一个动手做的步骤和一个避坑提示，需要看演示的地方会附视频链接。所有实验都在虚拟机里做，不动主力系统，也绝不在真实网站上练手。内容比较多，一批一批写，写完的先上线，标“已上线”的点开就能学。</p>
       </section>
 
       <section class="section" id="teacher">
         <h2 class="section-title">老师的话 <span>这不是速成课</span></h2>
         <p style="color: #666; margin-bottom: 8px;">这门课是按专业培养来排的，不是速成：基础必须打牢，每章讲透一个知识点，配动手练习和避坑提示。讲法上尽量通俗易懂，但内容不打折——大学专业课讲什么，这里就讲什么。</p>
-        <p style="color: #666;">安全是手艺活，理论、动手、经验三样缺一不可。所以每一章除了概念和动手，还有一段老师经验，是工作中真实遇到过的情况。慢慢学，一章一章过，学完 226 章，你就是按专业标准培养出来的。</p>
+        <p style="color: #666;">安全是手艺活，理论、动手、经验三样缺一不可。所以每一章除了概念和动手，还有一段老师经验，是工作中真实遇到过的情况。慢慢学，一章一章过，学完 234 章，你就是按专业标准培养出来的。</p>
       </section>
 
       <section class="section" id="levels">
@@ -414,7 +414,7 @@
       </section>
 
       <section class="course-stage" id="m7">
-        <h2>模块七：Web 安全与渗透测试 <span>29 章 · 已上线</span></h2>
+        <h2>模块七：Web 安全与渗透测试 <span>34 章 · 已上线</span></h2>
         <p>网站是怎么被攻破的，以及怎么合法地去找漏洞。</p>
         <ol class="lesson-list">
           <li><a href="posts/m7c1-web-internals.html">第 1 章：Web 工作原理深入</a><span>请求、响应、会话、Cookie，先会模块四第 9 章的 HTML/JS</span></li>
@@ -445,13 +445,18 @@
           <li><a href="posts/m7c26-owasp-top10-lab.html">第 26 章：动手：OWASP Top 10 逐条过</a><span>按 OWASP Top 10 2025 版逐条过（新增供应链 A03 与异常处理 A10）</span></li>
           <li><a href="posts/m7c27-pentest-methodology.html">第 27 章：渗透测试方法论</a><span>一次测试的标准流程</span></li>
           <li><a href="posts/m7c28-legal-ethics.html">第 28 章：法律与道德边界</a><span>什么能做，什么绝对不能做</span></li>
+          <li><a href="posts/m7c30-code-audit-method.html">第 30 章：代码审计方法总论</a><span>后补章 · source/sink、污点追踪、人工审计流程与 SAST 误报</span></li>
+          <li><a href="posts/m7c31-php-code-audit.html">第 31 章：PHP 代码审计</a><span>后补章 · 最小 PHP 阅读能力、危险函数与框架路由到漏洞</span></li>
+          <li><a href="posts/m7c32-java-code-audit.html">第 32 章：Java/Spring 代码审计</a><span>后补章 · Spring 路由、反序列化与表达式注入审计点</span></li>
+          <li><a href="posts/m7c33-file-inclusion.html">第 33 章：文件包含专题</a><span>后补章 · LFI/RFI、路径穿越、日志投毒与截断适用条件</span></li>
+          <li><a href="posts/m7c34-python-recon-tools.html">第 34 章：Python 信息收集工具进阶</a><span>后补章 · Scrapy/Selenium 合法边界与爆破防御</span></li>
           <li><a href="posts/m7c29-capstone.html">第 29 章：动手：综合实战——一次完整的渗透测试</a><span>模块七结课实战</span></li>
         </ol>
         <p>模块七学完，先停一下：<a href="posts/summary-module7.html">模块七小结：从看懂网站到合法找漏洞 →</a></p>
       </section>
 
       <section class="course-stage" id="m8">
-        <h2>模块八：安全运营与应急响应 <span>20 章 · 已上线</span></h2>
+        <h2>模块八：安全运营与应急响应 <span>23 章 · 已上线</span></h2>
         <p>蓝队的工作：盯着、发现、出事之后怎么办。</p>
         <ol class="lesson-list">
           <li><a href="posts/m8c1-soc-intro.html">第 1 章：SOC 是干什么的</a><span>7×24 小时盯着屏幕的人</span></li>
@@ -473,6 +478,9 @@
           <li><a href="posts/m8c17-vuln-management-loop.html">第 17 章：漏洞管理闭环：扫描节奏、SLA 与修复验证</a><span>发现漏洞只是开头，修完还要回头验证</span></li>
           <li><a href="posts/m8c18-detection-engineering.html">第 18 章：检测工程深入</a><span>把一次攻击手法变成能长期跑的检测</span></li>
           <li><a href="posts/m8c19-ir-exercise.html">第 19 章：应急响应演练：红蓝对抗复盘</a><span>真刀真枪演练一次，再复盘哪里没做好</span></li>
+          <li><a href="posts/m8c21-vuln-scanner-hands-on.html">第 21 章：漏洞扫描实操</a><span>后补章 · 自己靶场用开源扫描器跑一遍并读报告</span></li>
+          <li><a href="posts/m8c22-scanner-report-compare.html">第 22 章：扫描报告对比与误报处理</a><span>后补章 · 两份报告对比、误报判断与报告模板</span></li>
+          <li><a href="posts/m8c23-security-inspection-deliverables.html">第 23 章：安全巡检交付物</a><span>后补章 · 巡检清单、证据留存、报告模板与整改跟踪</span></li>
           <li><a href="posts/m8c20-capstone.html">第 20 章：动手：综合实战——完整应急响应演练</a><span>模块八结课实战</span></li>
         </ol>
         <p>模块八学完，先停一下：<a href="posts/summary-module8.html">模块八小结：从告警到复盘——安全运营的一天 →</a></p>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模块七第 32 章：Java/Spring 代码审计 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h1>模块七第 32 章：Java/Spring 代码审计</h1>
+      <div class="meta"><span class="tag">Web 安全与渗透测试</span>2026-12-11 · 模块七</div>
+      <p><a href="m7c31-php-code-audit.html">上一章</a>我们用 PHP 练了污点追踪：超全局变量是 source，六大类危险函数是 sink。这一章换到企业级项目最常见的技术栈——Java 加 Spring 框架。先说清不变的东西：<a href="m7c30-code-audit-method.html">第 30 章</a>的方法论全部适用，追的还是那条线，不可信数据从哪进来、经过什么处理、最后进哪个危险汇聚点。变的是代码的组织方式和 sink 的长相：Java 项目分层规整、类型严格，很多 PHP 里随手能写出的危险写法在这里被框架挡住了；但与此同时，它也有自己特有的坑——MyBatis 的占位符写错一种、表达式被当代码求值、接口忘了加权限注解，这些都是审计 Java 项目时反复出现的真实问题。</p>
+      <p>和上一章一样，范围先说清：不要求你成为 Java 开发者，只要求<strong>最小阅读能力</strong>——能看懂类、方法、注解，能顺着 Controller 到 Service 再到 Mapper 的调用链追下去。所有代码片段都是<strong>自造教学例子</strong>，结构简化、名字虚构，不是任何真实项目的代码。练习在自己的虚拟机里做，用自己造的数据，不碰真实系统。</p>
+
+      <h2>最小阅读能力一：类、方法与注解</h2>
+      <p>Java 代码的基本单位是类（class），类里面是方法（method），相当于<a href="m4c1-what-is-programming.html">模块四第 1 章</a>说的“打包好的步骤”，只是打包得更正式：每个方法要声明返回什么类型、接收什么类型的参数，比如 <code>public User getUser(Long id)</code>，意思是“这个方法接收一个长整数编号，返回一个用户对象”。类型写得明明白白，对审计是好事：参数声明成数字类型，攻击者传进来的字符串在进入方法前就会被框架转换，转换失败直接报错——这天然挡住了一部分注入。反过来，参数声明成字符串、又被拼进查询语句的地方，就是要重点看的。</p>
+      <p>注解是 Java/Spring 代码里最醒目的标志，就是方法或类上方以 @ 开头的标记，比如 <code>@RestController</code>、<code>@GetMapping("/users")</code>。注解本身不执行逻辑，它是贴给框架看的“标签”：框架启动时扫描这些标签，知道哪个类负责处理请求、哪个方法对应哪个网址、哪个方法需要什么权限。审计时注解就是路标：看到 @GetMapping、@PostMapping，就知道这是一个对外入口；看到权限相关的注解，就知道这个入口的访问控制；<strong>入口方法上没有权限注解、也没有其他拦截</strong>，就要打个问号——这正是后面“未授权接口”问题的来源。</p>
+      <p>还有几个常见写法要认识：<code>private UserService userService;</code> 是类里声明的一个成员，配合 <code>@Autowired</code> 注解表示框架会自动把对象注入进来，审计时不用管它怎么创建，只要知道调用 <code>userService.xxx()</code> 就是跳到另一个类的方法里继续追。字符串拼接用加号，比如 <code>"SELECT * FROM users WHERE id = " + id</code>，看到加号拼接查询、命令、路径，就和 PHP 里看到点号拼接一样警觉。</p>
+
+      <h2>最小阅读能力二：Controller 路由与参数绑定</h2>
+      <p>Spring 项目的入口在 Controller 层。类上标 @RestController 或 @Controller，方法上标 @GetMapping、@PostMapping 等并写明路径，这个方法就是一个接口。审计列入口清单时，把所有 Controller 的映射注解搜一遍，接口列表就出来了——这和上一章读 PHP 框架路由表是同一件事，只是 Java 里路由写在代码注解上、更集中好找。</p>
+      <p>参数怎么进来，看方法参数上的注解：<code>@RequestParam</code> 表示从请求参数里取单个值；<code>@PathVariable</code> 表示从网址路径里取一段，比如 /users/5 里的 5；<code>@RequestBody</code> 表示把请求体里的 JSON 整体转换成一个对象；<code>@RequestHeader</code>、<code>@CookieValue</code> 分别取请求头和 Cookie。这些就是 Java/Spring 里的 source，和 PHP 的超全局变量一一对应：<strong>凡是这样绑进来的数据，默认污染</strong>。区别在于类型：绑成 Long、Integer 的数字参数，框架会做类型转换，污染空间小；绑成 String 的、绑成整个对象的，污染面大，要追到底。</p>
+      <p>参数绑定还有一个特有风险，叫<strong>批量赋值</strong>：当 @RequestBody 或表单绑定把请求字段自动填进一个对象时，如果没有限制哪些字段可填，攻击者可以在请求里多加一个字段，比如把普通用户的资料对象里多塞一个“角色=管理员”或“余额=99999”，框架照单全收。审计时看到整对象绑定，要查两件事：这个对象里有没有敏感字段、代码有没有用专门的接收对象（只含允许字段）或白名单来限制。这一条和 PHP 章节里提的批量赋值是同一个问题，换了框架、没换本质。</p>
+
+      <h2>最小阅读能力三：Service 与 Mapper 分层</h2>
+      <p>规整的 Spring 项目通常分三层。Controller 层只管接收请求、返回响应，不写业务逻辑；Service 层写业务规则：校验、权限判断、流程编排都在这里；Mapper（或 Repository）层负责和数据库打交道，执行查询和更新。数据流的方向是单向的：Controller 收到参数，传给 Service，Service 处理后传给 Mapper，Mapper 把结果原路返回。这正是<a href="m4c12-software-engineering.html">软件工程</a>里讲的分层思想，审计时它给了你一张现成的地图：追一条数据流，就是顺着三层往下走，每层问一句“这一层有没有校验、有没有净化”。</p>
+      <p>分层对审计还有一个实际好处：<strong>sink 的位置高度集中</strong>。SQL 都在 Mapper 层，文件操作、外部调用大多在 Service 层。反向追踪时，先把 Mapper 层的查询语句全扫一遍，再往回查每个参数的来源，效率比逐个入口正向追高得多。但也要防分层带来的错觉：以为“Service 层肯定校验过了”就跳过不看。每一层的处理都要亲眼确认，尤其是校验逻辑到底校验了什么——校验了非空，不等于校验了格式；校验了格式，不等于做了权限判断。</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Spring 三层结构与审计追踪">
+          <defs>
+            <marker id="c32ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="150" y="10" width="260" height="48" rx="8" fill="#fee2e2" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="31" text-anchor="middle" font-size="14" fill="#1a1a2e">Controller 入口层</text>
+          <text x="280" y="49" text-anchor="middle" font-size="11" fill="#666">路由注解 · 参数绑定（source）</text>
+          <rect x="150" y="90" width="260" height="48" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="111" text-anchor="middle" font-size="14" fill="#1a1a2e">Service 业务层</text>
+          <text x="280" y="129" text-anchor="middle" font-size="11" fill="#666">校验 · 权限判断 · 流程编排</text>
+          <rect x="150" y="170" width="260" height="48" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="191" text-anchor="middle" font-size="14" fill="#1a1a2e">Mapper 数据层</text>
+          <text x="280" y="209" text-anchor="middle" font-size="11" fill="#666">SQL 语句 · 数据库访问（sink 集中地）</text>
+          <rect x="150" y="245" width="260" height="40" rx="8" fill="#1a1a2e" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="270" text-anchor="middle" font-size="13" fill="#fff">数据库 / 文件 / 外部系统</text>
+          <line x1="280" y1="58" x2="280" y2="88" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#c32ar)"/>
+          <line x1="280" y1="138" x2="280" y2="168" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#c32ar)"/>
+          <line x1="280" y1="218" x2="280" y2="243" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#c32ar)"/>
+          <text x="455" y="40" font-size="11" fill="#b91c1c">查：权限注解？</text>
+          <text x="455" y="120" font-size="11" fill="#b91c1c">查：校验了什么？</text>
+          <text x="455" y="200" font-size="11" fill="#b91c1c">查：#{} 还是 ${}？</text>
+        </svg>
+        <figcaption>图：Spring 三层结构——审计顺着数据流逐层问：入口有没有权限、业务层校验了什么、数据层怎么拼 SQL</figcaption>
+      </figure>
+
+      <h2>审计点一：SQL 拼接与 MyBatis 的两种占位符</h2>
+      <p>Java 项目访问数据库，常见两种方式。一种是直接用 JDBC 或 JdbcTemplate 写 SQL，审计要点和 PHP 一样：看 SQL 是不是用加号拼出来的。自造例子：<code>String sql = "SELECT * FROM users WHERE name = '" + name + "'";</code> 然后执行——name 来自请求参数的话，这就是<a href="m5c4-sql-injection.html">SQL 注入</a>，和语言无关。正确写法是占位符加参数绑定，让数据库把数据当数据。</p>
+      <p>另一种是 MyBatis 框架，它把 SQL 写在 XML 文件或注解里，用两种占位符传参，这是 Java 审计最经典的一个坑，必须分清：<code>#{name}</code> 是<strong>参数绑定</strong>，MyBatis 会把它变成占位符、把值作为参数传给数据库，安全；<code>${name}</code> 是<strong>字符串直拼</strong>，值会被原样嵌进 SQL 文本再执行，参数可控时就是注入。两种写法只差一个符号，安全性天差地别。审计 MyBatis 项目，第一件事就是全文搜索 <code>${</code>，逐个查它拼的是什么、来源可不可控。</p>
+      <p>当然，${} 不是绝对禁用：有些位置没法用参数绑定，比如表名、列名、排序方向（升序/降序），这些是 SQL 的结构部分，不是数据。正确处理是<strong>白名单</strong>：排序字段只允许从预先列好的几个列名里选，方向只允许两个固定值，其余拒绝。审计时看到 ${} 拼结构部分，要查白名单在不在、严不严；看到 ${} 拼用户输入的数据值，直接按注入疑似处理，追来源、做验证。还要留意动态 SQL 的条件拼接：MyBatis 允许按条件拼装 SQL 片段，审计时要把每个分支拼出的完整语句在脑子里还原一遍，确认没有哪个分支把污染数据拼了进去。</p>
+
+      <h2>审计点二：反序列化</h2>
+      <p><a href="m7c6-xxe-deserialization.html">第 6 章</a>讲过反序列化的原理：把一段数据还原成对象时，框架会根据数据内容构造对象、调用类里的方法，攻击者构造的数据可能触发意料之外的操作链。Java 生态里这个风险尤其出名，因为可被利用的类库多、链条长。审计时重点盯几类入口：Java 原生序列化（ObjectInputStream 读取数据）、以及各种把 JSON、XML 转成对象的库在开启了“自动类型”之类危险选项时的用法。</p>
+      <p>判断标准和 PHP 的 unserialize 一模一样：<strong>反序列化的输入只要来自用户可控数据，就是高危信号</strong>，除非有签名校验能证明数据没被篡改。审计时搜反序列化相关的类和方法名，逐个追输入来源。还要顺带查依赖版本：反序列化利用链往往依赖某个第三方库的特定版本，这和<a href="m7c30-code-audit-method.html">第 30 章</a>说的供应链审计接上了——依赖清单、版本号、已知漏洞，三样一起看。修复方向通常是：不接收外部序列化数据，改用只传数据的格式（如普通 JSON 且关闭自动类型），或对数据做签名。</p>
+
+      <h2>审计点三：SpEL / OGNL 表达式注入</h2>
+      <p>Spring 生态里有一种叫 SpEL 的表达式语言，本意是让开发者在配置和注解里写简短的表达式来取值、判断条件；OGNL 是另一套类似的表达式语言，出现在一些框架里。它们的共同特点是：<strong>表达式字符串会被当作代码求值</strong>，能访问对象、调用方法。危险随之而来：如果表达式的内容来自用户输入，攻击者写的就不是数据，而是能在服务器上执行的表达式——这叫表达式注入，严重时可以直接执行系统命令。</p>
+      <p>自造例子说明结构：某段代码把用户传来的“筛选条件”字符串直接交给表达式解析器求值，开发者的本意是让用户灵活筛选，实际效果是把求值权交给了攻击者。审计时搜表达式解析相关的类和方法（如 ExpressionParser、parseExpression 一类名字），查被求值的字符串从哪来。只要来源可控，就是严重问题。修复方向：表达式只能来自开发者写死的模板，用户输入只能作为参数变量传进去，绝不能拼进表达式文本本身——这和 SQL 参数绑定是同一个思想：<strong>代码与数据分离</strong>。把这一条想通，你会发现注入类漏洞的修复全是这一个原则的不同外衣。</p>
+
+      <h2>审计点四：文件路径与上传</h2>
+      <p>文件类问题在 Java 里同样常见。路径方面：代码用用户传来的文件名拼路径去读、写、删文件时，要查能不能用 ../ 跳出预期目录。自造例子：<code>Path p = Paths.get(baseDir, fileName);</code> 如果 fileName 是 ../../etc/passwd 这类内容，拼出的路径就跑到预期目录外面去了。正确做法是把路径规范化（解析掉 .. 等成分）之后，再校验最终路径是否还在允许目录之内，不在就拒绝。审计时搜文件读写的类和方法，逐个追路径参数的来源和校验。</p>
+      <p>上传方面：Spring 里接收上传文件通常用 MultipartFile 类型。审计要点和 PHP 章节一致：扩展名/类型白名单有没有、保存用的文件名是不是服务器重新生成的（而不是用用户给的原名）、保存目录会不会被当作代码或静态资源直接访问。还有一条 Java 特有的：解压压缩包时，包内文件名如果带 ../，解压就可能把文件写到目标目录之外，这叫路径穿越的一种变体，审计解压代码时要查每个条目的目标路径校验。</p>
+
+      <h2>审计点五：未授权接口与越权</h2>
+      <p>最后这一类没有危险函数，纯靠读逻辑，但它在 Java/Spring 项目里出现频率极高。Spring 项目的权限控制通常靠统一拦截器或方法上的权限注解。审计时把入口清单和权限配置对照着看，查三件事：第一，<strong>有没有接口漏在拦截范围之外</strong>——比如拦截规则按路径前缀配置，新加的接口路径不在前缀内，就成了裸奔的未授权接口；第二，<strong>权限注解有没有加错或漏加</strong>——管理类接口（增删改、导出数据、改配置）如果只有登录校验、没有角色校验，普通用户就能调用；第三，<strong>数据归属校验有没有做</strong>——接口查了登录，但查询时用的是请求传来的用户编号而不是当前登录用户的编号，改个编号就能看别人的数据，这就是越权（IDOR）。</p>
+      <p>越权审计有个简单有效的问法，对每个涉及数据的接口问：<strong>“我”是谁，是代码从登录态里取的，还是从请求参数里信的？</strong>从参数里信的，就要怀疑。同样，金额、数量、状态这类关键字段，如果完全信任请求传来的值、不在服务端重新计算或校验，也是逻辑漏洞的信号。这类问题 SAST 基本查不出来，<a href="m7c30-code-audit-method.html">第 30 章</a>说过，它靠人工读假设：代码假设了什么、攻击者能不能打破。</p>
+      <p>把五个审计点串起来，Java/Spring 审计的搜索清单就有了：搜 ${ 找直拼、搜反序列化入口、搜表达式求值、搜文件读写与解压、对照入口清单查权限。再加上通用的加号拼接 SQL/命令、整对象绑定查敏感字段，基本覆盖了这类项目的常见问题面。追踪方法不变：每个可疑点都画数据流、查净化、做验证、给改法、再复核。</p>
+
+      <div class="teacher-note"><strong>老师经验：</strong>审 Spring 项目，我的开局动作是固定的：先搜全部映射注解，拉出入口清单；再搜 ${ 和加号拼接，拉出 sink 清单；然后把入口清单和权限配置逐行对照。这一套做完，项目的安全轮廓就出来了，后面逐条追数据流只是确认细节。有个坑提醒新人：Java 代码看起来“很正规”，注解齐全、分层漂亮，容易让人放松警惕，觉得框架都处理好了。但我见过的问题里，一大半就出在这种正规项目里——一个 ${} 拼排序、一个管理接口忘了加角色注解、一个查询信了参数里的用户编号。正规不等于安全，审计的眼睛不能被代码风格收买。还有，依赖版本一定要看：框架和库的已知漏洞，是正规项目最常见的“非代码”入口。</div>
+
+      <h2>动手做</h2>
+      <p>以下练习全部在你自己的虚拟机里完成，代码自造、数据自造，只在本地运行和阅读，不连接任何真实系统。没有 Java 环境也没关系，前三项是阅读与纸面练习。</p>
+      <p>1. 纸面练习：自己写三段自造的 MyBatis 风格 SQL 片段，分别用 #{} 绑定、${} 直拼数据、${} 拼排序字段加白名单。逐段写下审计判断：安不安全、为什么、如果不安全怎么改。<br>2. 纸面练习：自造一个接口清单表（路径、方法、权限、参数），故意在里面埋三个问题：一个管理接口只有登录校验、一个查询接口信参数里的用户编号、一个接口不在拦截路径范围内。然后假装自己是审计员，把三个问题找出来并写修复建议。<br>3. 阅读练习：在虚拟机里自己写一个最小的路径拼接小例子（任意语言模拟即可）：用用户输入的文件名拼路径，验证 ../ 能跳出目录；再加上规范化后校验目录的写法，验证跳出被拒绝。文件全部自己造，只读自己造的测试文件。<br>4. 把本章五个审计点整理成一张检查表，贴在实验笔记里：每个点写清“搜什么、查什么、怎么修”。以后审任何 Java 项目，先过一遍这张表。</p>
+
+      <h2>避坑</h2>
+      <p>别把 #{} 和 ${} 看混：前者是参数绑定、后者是字符串直拼，一字之差、安全性天差地别；别以为类型严格就没注入：字符串参数拼进 SQL、${} 直拼，照样注入；别信框架全包了：原样输出、原生拼接、漏加注解，都是绕过框架防护的常见点；别漏查整对象绑定：敏感字段能不能被多传一个字段改掉，要亲眼确认；别只查危险函数不查权限：未授权接口和越权没有 sink 可搜，靠入口清单对照和读假设；别忽略依赖版本：已知漏洞的库是正规项目的常见入口；别在真实系统上验证：复现只在虚拟机和自造数据里。</p>
+      <p>代码审计三章到这里收尾：总论给了方法，PHP 和 Java/Spring 给了两种语言的具体眼光。下一章（<a href="m7c33-file-inclusion.html">第 33 章：文件包含专题</a>）把前面几次提到的文件包含单独拎出来深挖：它是怎么发生的、审计时怎么判断、修复时白名单该怎么写。</p>
+
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>最小阅读能力：类与方法、@ 注解是路标；Controller 路由加参数绑定是 source，Service 校验、Mapper 执行，三层顺数据流追。</li>
+          <li>MyBatis 两种占位符必须分清：#{} 是参数绑定（安全），${} 是字符串直拼（参数可控即注入）；拼结构部分要用白名单。</li>
+          <li>反序列化输入可控即高危；SpEL/OGNL 表达式不能拼用户输入——修复原则都是代码与数据分离。</li>
+          <li>文件路径要规范化后校验是否在允许目录内；上传查白名单、重命名、保存目录；解压防路径穿越。</li>
+          <li>未授权接口与越权靠读逻辑：对照入口清单查拦截与注解，问清“用户身份是从登录态取还是从参数信”。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="m7c31-php-code-audit.html">← 上一章：第 31 章：PHP 代码审计</a>
+        <a href="../course.html">课程目录</a>
+        <a href="m7c33-file-inclusion.html">下一章：第 33 章：文件包含专题 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
