@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理 第 11 课：set /p 与 if：让脚本会问、会判断 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理 第 11 课：set /p 与 if：让脚本会问、会判断</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块四：判断循环与菜单</div>
+
+      <p>前面十课，你的批处理已经能收集系统信息、查网络、出报告、备份文件夹了。但它有个毛病：<strong>不会问，也不会判断</strong>。双击就从头跑到尾，不管你想不想备份、不管目标文件夹在不在、不管客户选的是哪一项。真正的工具不是这样的：工具会先问你「要做哪件事」，会先检查「条件满不满足」，不满足就停下来告诉你，而不是闷头往下冲。这一课学两样东西：<code>set /p</code> 让脚本开口问，<code>if</code> 让脚本会判断。学完这一课，你的脚本就从「一串命令」变成「会跟人商量的工具」了，这是模块四的起点，后面做菜单、循环、日志，全都建立在判断之上。</p>
+      <h2>set /p：让脚本停下来问一句</h2>
+      <p>你已经会 <code>set 名字=值</code> 了，那是脚本自己给变量赋值。<code>set /p</code> 多了个 <code>/p</code>，意思完全变了：它把等号后面的文字显示出来当问题，然后停下来等你打字，你打的内容存进变量，按回车继续。比如 <code>set /p choice=Type a number and press Enter: </code>，屏幕上出现这句提示，你打一个 2，变量 choice 里就是 2。注意提示文字后面留个空格，打字的时候不粘连。还有一个细节：如果用户什么都不打直接按回车，变量会保持原来的值（没设过就是空的），所以问之前先把变量清空或者给个默认值，免得用上一次的旧值——这是新手最常踩的坑之一，脚本看起来「不听话」，其实是变量里还留着上次的答案。</p>
+      <h2>if：比较、存在、成功，三种判断</h2>
+      <p><code>if</code> 最常用的有三种。第一种是<strong>比较文字</strong>：<code>if "%choice%"=="1" goto do_system</code>，意思是如果 choice 等于 1，就跳到 do_system 那一行。两边都要加双引号，这是铁规矩：用户什么都不打时，choice 是空的，不加引号这行就变成 <code>if ==1</code>，语法直接报错；加了引号变成 <code>if ""=="1"</code>，不相等而已，脚本稳稳地继续。比较时想不分大小写，加 <code>/i</code>：<code>if /i "%answer%"=="y"</code>，用户打 Y 还是 y 都认。</p>
+      <p>第二种是<strong>判断文件或文件夹在不在</strong>：<code>if exist "D:\Backup" echo Folder found</code>，反过来 <code>if not exist</code> 就是不在。备份之前先判断源文件夹在不在、报告生成之后判断文件有没有真的写出来，都是这一招。第三种是<strong>判断上一条命令成功没有</strong>，用 errorlevel，第 14 课专门讲，这里先记住有这么回事。</p>
+      <p>写法上给你定一条规矩：<strong>判断之后用 goto 跳走，不要写带括号的 if/else 大块</strong>。括号块在批处理里坑很多：变量在块里改了读不到新值、括号里出现右括号就提前结束、嵌套一深自己都看不懂。用「if 条件 goto 标签」的平铺写法，一行一个判断，从上往下读，像清单一样清楚，出问题也好找。这是你之前的安全加固脚本用的写法，咱们全课统一。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="会问、会判断的脚本——先问清，再分流，输错了也不乱跑">
+          <defs><marker id="b11ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="110" y="24" width="340" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="48" text-anchor="middle" font-size="15" fill="#1a1a2e">set /p 提问</text>
+          <text x="280" y="67" text-anchor="middle" font-size="12" fill="#666">停下来等用户打字，答案存进变量</text>
+          <line x1="280" y1="80" x2="280" y2="98" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b11ar)"/>
+          <rect x="110" y="102" width="340" height="54" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="126" text-anchor="middle" font-size="15" fill="#1a1a2e">if 判断</text>
+          <text x="280" y="145" text-anchor="middle" font-size="12" fill="#666">比较文字、查文件在不在、查成功失败</text>
+          <line x1="280" y1="158" x2="280" y2="176" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b11ar)"/>
+          <rect x="110" y="180" width="340" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="204" text-anchor="middle" font-size="15" fill="#1a1a2e">goto 分流</text>
+          <text x="280" y="223" text-anchor="middle" font-size="12" fill="#666">符合哪条就跳到哪一段去执行</text>
+          <line x1="280" y1="236" x2="280" y2="254" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b11ar)"/>
+          <rect x="110" y="258" width="340" height="54" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="282" text-anchor="middle" font-size="15" fill="#1a1a2e">都不符合</text>
+          <text x="280" y="301" text-anchor="middle" font-size="12" fill="#666">提示输错了，回到提问或安全退出</text>
+        </svg>
+        <figcaption>图：会问、会判断的脚本——先问清，再分流，输错了也不乱跑</figcaption>
+      </figure>
+      <h2>一个完整的例子：备份前先确认</h2>
+      <p>把问和判断拼起来，就是维修里最实用的模式：<strong>危险或耗时的操作，先显示将要做什么，等用户确认，再执行</strong>。下面这个例子先检查练习文件夹在不在，再问要不要备份，回答 y 才动手，回答别的就取消，全程在练习文件夹里试，不碰真实文件：</p>
+      <pre><code>@echo off
+title Lesson 11 - Ask and Decide
+set src=%~dp0practice-files
+set dst=%~dp0backup
+if not exist &quot;%src%&quot; goto no_src
+echo Source folder: %src%
+echo Backup folder: %dst%
+set answer=
+set /p answer=Start backup? Type Y and press Enter:
+if /i &quot;%answer%&quot;==&quot;y&quot; goto do_backup
+echo Cancelled. Nothing was copied.
+goto end
+:do_backup
+robocopy &quot;%src%&quot; &quot;%dst%&quot; /E
+echo Backup finished.
+goto end
+:no_src
+echo Source folder not found. Create practice-files first.
+:end
+pause</code></pre>
+      <p>逐行看：先把源和目标路径存进变量；<code>if not exist</code> 检查源文件夹，不在就跳去报错，不往下跑；在就把两个路径显示出来——<strong>先让用户看清要动哪里</strong>；清空 answer 再提问；回答 y 才跳去备份，别的任何回答都取消。注意取消是默认结果：用户打错、打空、按错键，都不会误操作。工具的安全感就是这么来的：<strong>只有明确说「是」，才动手</strong>。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>远程维修时最怕的不是脚本报错，而是脚本不声不响做了不该做的事。我给自己定的规矩是：凡是删除、覆盖、改设置的脚本，开头必须把「将要动什么」打印出来，必须等一个明确的 Y 才继续，默认答案永远是取消。还有一个经验：判断文字时永远加双引号、永远用 /i 不分大小写，用户在西班牙语键盘上打字、大小写锁定开着，都是常事，脚本要替用户把这些小意外兜住。判断写得宽容，操作执行得严格，这就是好工具的样子。</div>
+      <h2>动手做</h2>
+      <p>1. 在练习文件夹里新建 <code>ask.bat</code>，把上面的例子抄进去（只写英文），双击运行：先故意打 n，看它是不是取消；再运行一次打 y，看备份是不是真的做了；最后运行一次什么都不打直接回车，确认它也是取消而不是报错。<br>2. 把源文件夹改名让它「不存在」，再运行一次，看它是不是跳到报错那段，而不是继续往下跑。改回来。<br>3. 给脚本加一个问题：备份之前再问一句目标文件夹名，用户打什么就备份到什么名字的文件夹。提示：把 dst 改成 <code>%~dp0%foldername%</code>，但先判断 foldername 是不是空的，空就取消。<br>4. 故意把 <code>if /i "%answer%"=="y"</code> 的双引号去掉，什么都不打直接回车，看报什么错；再加回来。亲眼见过这个错，以后就不会犯。</p>
+      <h2>避坑</h2>
+      <p>比较文字不加双引号，用户一打空就语法报错；提问前不清空变量，用户打空会用上上次的旧答案；默认答案设成执行，用户手一抖就误操作，默认永远是取消；写带括号的 if/else 大块，变量读不到新值还难排查，用 if 加 goto 平铺写；.bat 里写中文提示，在西班牙语 Windows 上乱码，提示一律英文，中文说明写在 README 里；判断路径不加引号，路径里有空格就断成两截。</p>
+      <p>脚本会问、会判断了，<a href="batch-12-goto-menu.html">下一课</a>把 goto 和标签用足：做一个按数字选功能的菜单，维修工具箱的骨架就出来了。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>set /p 让脚本提问并把答案存进变量，提问前先清空变量，免得用旧答案。</li>
+          <li>if 三种判断：比较文字（加双引号、/i 不分大小写）、if exist 查文件在不在、errorlevel 查成功失败。</li>
+          <li>判断之后用 goto 跳走，平铺写法，不写带括号的 if/else 大块。</li>
+          <li>危险操作先显示将要动什么、等明确的 Y 才执行，默认永远是取消。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-summary-m3.html">← 上一课：模块三小结</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-12-goto-menu.html">下一课：第 12 课：goto 与标签：做一个数字菜单 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

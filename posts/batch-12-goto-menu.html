@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理 第 12 课：goto 与标签：做一个数字菜单 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理 第 12 课：goto 与标签：做一个数字菜单</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块四：判断循环与菜单</div>
+
+      <p>上一课脚本会问、会判断了。这一课把判断的去向讲透：<code>goto</code> 和<strong>标签</strong>。有了它们，你就能做维修工具最核心的形态——<strong>数字菜单</strong>：双击打开，屏幕上列着 1 查系统、2 查网络、3 出报告、0 退出，你打一个数字，它做完一件事再回到菜单等你选下一件。远程维修时不用再满文件夹找脚本，一个菜单全搞定。这一课学完，你的工具箱骨架就立起来了，第 15 课综合项目就是往这个骨架里填真功能。</p>
+      <h2>标签和 goto：给每一行起个名字</h2>
+      <p>标签就是一行以冒号开头的记号，比如 <code>:menu</code>，它本身不执行任何事，只是给这个位置起了个名字。<code>goto menu</code> 的意思是：跳到 :menu 那一行，从那里继续往下执行。批处理默认从上往下逐行跑，goto 是唯一能改变方向的东西：往下跳是分流（上一课的判断），往上跳是循环（做完回菜单）。理解了这一点，菜单的原理就全通了：菜单段显示选项、提问、判断、跳去对应功能段；功能段做完，goto 回菜单段；选 0 就跳到结尾退出。</p>
+      <p>有两个细节必须从第一天就对。第一，<strong>功能段末尾必须有 goto</strong>，不然执行完会「掉」进下一段，把不该做的也做了——这是菜单脚本最常见的 bug，选了查系统，结果查完网络又自动备份，原因就是少了一句 goto menu。第二，标签名用英文小写加下划线，比如 do_system、do_network，不要用中文、不要带空格，西班牙语 Windows 上一样稳。</p>
+      <h2>call：把一段功能打包成子程序</h2>
+      <p>菜单骨架还有一个更好的写法：<code>call :标签</code>。它和 goto 的区别是：goto 跳过去就不回来了，call 是「去执行那一段，执行完回到这里继续」，子程序末尾写 <code>exit /b</code> 表示返回。好处是主流程读起来像目录：显示菜单、call 对应功能、回到菜单，每段功能独立成块，改一段不影响其他段。以后工具箱功能越来越多，call 的结构才撑得住。这一课菜单先用 goto 写通，结尾给你看 call 的样子，第 15 课正式工具箱就用 call 组织。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数字菜单的骨架——显示、选择、干活、回来，转圈运行">
+          <defs><marker id="b12ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="110" y="24" width="340" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="48" text-anchor="middle" font-size="15" fill="#1a1a2e">:menu 显示菜单</text>
+          <text x="280" y="67" text-anchor="middle" font-size="12" fill="#666">列出 1/2/3/0，set /p 等用户选</text>
+          <line x1="280" y1="80" x2="280" y2="98" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b12ar)"/>
+          <rect x="110" y="102" width="340" height="54" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="126" text-anchor="middle" font-size="15" fill="#1a1a2e">if 判断分流</text>
+          <text x="280" y="145" text-anchor="middle" font-size="12" fill="#666">选几就 goto 哪一段，选 0 退出</text>
+          <line x1="280" y1="158" x2="280" y2="176" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b12ar)"/>
+          <rect x="110" y="180" width="340" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="204" text-anchor="middle" font-size="15" fill="#1a1a2e">功能段干活</text>
+          <text x="280" y="223" text-anchor="middle" font-size="12" fill="#666">查系统 / 查网络 / 出报告</text>
+          <line x1="280" y1="236" x2="280" y2="254" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b12ar)"/>
+          <rect x="110" y="258" width="340" height="54" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="282" text-anchor="middle" font-size="15" fill="#1a1a2e">goto menu 回来</text>
+          <text x="280" y="301" text-anchor="middle" font-size="12" fill="#666">做完回到菜单，等下一次选择</text>
+        </svg>
+        <figcaption>图：数字菜单的骨架——显示、选择、干活、回来，转圈运行</figcaption>
+      </figure>
+      <h2>一个能跑的菜单骨架</h2>
+      <p>下面这个骨架可以直接抄进练习文件夹运行，功能段先用 echo 占位，你先把「转圈」跑通，再往里填真命令：</p>
+      <pre><code>@echo off
+title Repair Toolbox - Menu Practice
+:menu
+cls
+echo ==============================
+echo   REPAIR TOOLBOX
+echo ==============================
+echo   1 - System info
+echo   2 - Network check
+echo   3 - Make report
+echo   0 - Exit
+echo ==============================
+set choice=
+set /p choice=Type a number and press Enter:
+if &quot;%choice%&quot;==&quot;1&quot; goto do_system
+if &quot;%choice%&quot;==&quot;2&quot; goto do_network
+if &quot;%choice%&quot;==&quot;3&quot; goto do_report
+if &quot;%choice%&quot;==&quot;0&quot; goto end
+echo Wrong choice. Try again.
+pause
+goto menu
+:do_system
+echo [System info will run here]
+pause
+goto menu
+:do_network
+echo [Network check will run here]
+pause
+goto menu
+:do_report
+echo [Report will run here]
+pause
+goto menu
+:end
+echo Bye.
+pause</code></pre>
+      <p>逐段看：<code>:menu</code> 开头 <code>cls</code> 清屏，每次回来菜单都干干净净；提问前清空 choice；四个 if 逐个判断，选几跳哪段；四个都不符合，说明打错了，提示一句、pause、goto menu 重选——<strong>输错不退出、不乱跑，回到菜单</strong>，这是菜单必须有的容错；每个功能段末尾 pause 让你看清结果，再 goto menu；选 0 跳到 :end 正常结束。把三段 echo 换成你前面学过的 systeminfo、ping、出报告命令，一个真能用的小工具箱就成形了，这正是第 15 课要做的事。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>菜单脚本我修过最多的 bug 就两个：一是功能段末尾忘了 goto menu，执行完掉进下一段，客户选了查网络，脚本查完又去备份，吓出一身汗；二是输错数字直接退出或报错，远程时客户手忙脚乱打错一位，工具就没了。所以我的规矩是：每段结尾必有 goto，输错必回菜单，退出只能选 0。还有一个小经验：菜单选项不要超过 7 个，超过了就分二级菜单，屏幕上列一长串，远程时你和客户都看花眼。</div>
+      <h2>动手做</h2>
+      <p>1. 把上面的骨架抄成 <code>menu.bat</code> 放练习文件夹，双击运行：依次选 1、2、3，看是不是每段都停住、回车后回菜单；选 9，看是不是提示输错并回菜单；选 0 退出。<br>2. 把 do_system 段的 echo 换成真的 <code>systeminfo</code>，do_network 换成 <code>ping example.org</code>，再跑一遍菜单，确认功能是真的。<br>3. 故意删掉 do_system 末尾的 <code>goto menu</code>，选 1 看会发生什么（会掉进 do_network），亲眼见过这个 bug，再把 goto 加回来。<br>4. 给菜单加第 4 项「Open practice folder」，功能段写 <code>start "" "%~dp0"</code> 打开脚本所在文件夹。</p>
+      <h2>避坑</h2>
+      <p>功能段末尾忘写 goto，执行完掉进下一段乱做一通；输错不回菜单直接退出，远程时最耽误事；标签名写中文或带空格，西班牙语系统上容易出怪问题，一律英文小写加下划线；菜单选项贪多，一屏列十几项谁都看花，超过 7 个就分二级；cls 清屏前不 pause，上一段结果还没看清就被清掉；把 goto 和 call 混着乱用，一段功能要么 goto 进出、要么 call 进出，结构先想清楚。</p>
+      <p>菜单骨架立起来了，<a href="batch-13-for-loop.html">下一课</a>学 for 循环：一堆文件做同一件事，批量改名、批量复制，不再一个一个手动来。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>标签是给一行起名字，goto 是跳到那一行继续；往下跳是分流，往上跳是回菜单转圈。</li>
+          <li>菜单骨架：显示选项、set /p 提问、if 逐个判断分流、功能段做完 goto menu、选 0 退出。</li>
+          <li>每段结尾必有 goto，输错必回菜单，这是菜单脚本的两条命。</li>
+          <li>call :标签 是去执行一段再回来，功能多了用它组织，第 15 课工具箱就这么搭。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-11-input-if.html">← 上一课：第 11 课：set /p 与 if</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-13-for-loop.html">下一课：第 13 课：for 循环 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

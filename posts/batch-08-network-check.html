@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 8 课：ipconfig、ping、nslookup：网络问题先查这三样 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 8 课：ipconfig、ping、nslookup：网络问题先查这三样</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块三：维修常用命令</div>
+
+      <p>客户说「上不了网」「网很慢」「某个网站打不开」，这是远程维修最高频的问题之一。网络问题最忌讳乱试：重启路由器、改 DNS、重装驱动一通操作，问题没解决，现场还被破坏了。正确做法是按顺序查三样，每一步排除一层：<code>ipconfig</code> 看这台电脑有没有拿到正确的地址，<code>ping</code> 看路通不通，<code>nslookup</code> 看名字能不能翻译成地址。三条命令全是只读的，不改任何设置。</p>
+      <h2>第一步 ipconfig：这台电脑的地址对不对</h2>
+      <p>敲 <code>ipconfig</code>，看当前网卡那一段，重点三行：<strong>IPv4 地址</strong>（这台电脑在局域网里的门牌号，家里通常是 192.168 开头）；<strong>默认网关</strong>（路由器地址，通常是 192.168.1.1 之类）；<strong>DNS 服务器</strong>要敲 <code>ipconfig /all</code> 才看得到（负责把网站名字翻译成地址的那台服务器）。如果 IPv4 地址是 <strong>169.254 开头</strong>，说明电脑没从路由器拿到地址，自己编了一个——问题在网线、Wi-Fi 连接或路由器的地址分配，先查物理连接。如果根本没有 IPv4 地址，先确认网线插好、Wi-Fi 连上的是自家网络而不是邻居的。</p>
+      <h2>第二步 ping：路通不通，一层一层试</h2>
+      <p><code>ping</code> 是向一个地址发小包、等回音，有回复并显示 time=几 ms 就是通。查网络要按顺序 ping 三个目标，每一步通了才走下一步：先 ping <strong>默认网关</strong>（通了说明电脑到路由器这段没问题）；再 ping 一个<strong>公网数字地址</strong>，比如 <code>ping 8.8.8.8</code>（通了说明路由器到互联网是通的）；最后 ping <strong>网站名字</strong>，比如 <code>ping example.org</code>（这一步要先把名字翻译成地址）。这个顺序的价值在于定位：如果网关不通，问题在家里这段；网关通、公网不通，问题在宽带或路由器外网；数字通、名字不通，问题在 DNS——下一步正好查它。ping 的时间数值也有信息：家里网关一般 1ms 左右，几十上百 ms 还丢包，说明 Wi-Fi 信号差或线路有问题。</p>
+      <h2>第三步 nslookup：名字能不能翻译成地址</h2>
+      <p>敲 <code>nslookup example.org</code>，它会告诉你：用的哪个 DNS 服务器、查到的地址是什么。如果超时或报错，说明 DNS 这一步坏了——这时浏览器会报「找不到服务器」，但其实网络是通的，只是翻译官罢工了。常见原因：DNS 服务器地址填错、路由器 DNS 抽风、或者被某些软件改过。先记录现状再考虑改，改 DNS 属于改设置，要跟客户说明、改前记下原值。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="网络排查四步——每一步排除一层，卡在哪一步，问题就在哪一层">
+          <defs><marker id="b8ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="110" width="120" height="56" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="80" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">ipconfig</text>
+          <text x="80" y="154" text-anchor="middle" font-size="12" fill="#666">地址对不对</text>
+          <rect x="175" y="110" width="120" height="56" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="235" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">ping 网关</text>
+          <text x="235" y="154" text-anchor="middle" font-size="12" fill="#666">到路由器通吗</text>
+          <rect x="330" y="110" width="120" height="56" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="390" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">ping 公网</text>
+          <text x="390" y="154" text-anchor="middle" font-size="12" fill="#666">到互联网通吗</text>
+          <rect x="455" y="110" width="90" height="56" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="500" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">nslookup</text>
+          <text x="500" y="154" text-anchor="middle" font-size="12" fill="#666">名字能翻译吗</text>
+          <line x1="140" y1="138" x2="173" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b8ar)"/>
+          <line x1="295" y1="138" x2="328" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b8ar)"/>
+          <line x1="450" y1="138" x2="453" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b8ar)"/>
+        </svg>
+        <figcaption>图：网络排查四步——每一步排除一层，卡在哪一步，问题就在哪一层</figcaption>
+      </figure>
+      <h2>写成一键查网络的批处理</h2>
+      <pre><code>@echo off
+title Network Check
+echo ===== STEP 1: IP CONFIG =====
+ipconfig
+echo.
+echo ===== STEP 2: PING GATEWAY =====
+ping 192.168.1.1
+echo.
+echo ===== STEP 3: PING INTERNET =====
+ping 8.8.8.8
+echo.
+echo ===== STEP 4: DNS LOOKUP =====
+nslookup example.org
+echo.
+echo Read from top: the first step that fails is where the problem is.
+pause</code></pre>
+      <p>注意第二步的网关地址要按客户家实际的改——先从第一步 ipconfig 的输出里看默认网关是多少。以后学了判断和变量（模块四），这个批处理还能自动读出网关再 ping，现在先手动改，理解每一步在查什么更重要。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>远程查网络有一条生死线：<strong>永远不要在远程会话里敲 <code>ipconfig /release</code>、<code>/renew</code>，也不要禁用网卡</strong>——这些操作会立刻断开网络，你的远程会话当场就断，客户又不会操作，你只能干瞪眼。同理，重启路由器这种事要先跟客户说清「接下来会断几分钟，好了我再连进来」。还有一个经验：客户说「网慢」时先 ping 网关看时间，Wi-Fi 信号差是头号原因，搬近路由器或插网线比任何软件设置都管用。</div>
+      <h2>动手做</h2>
+      <p>1. 在你电脑上敲 <code>ipconfig /all</code>，找出 IPv4 地址、默认网关、DNS 服务器三项，记下来。<br>2. 按顺序 ping：你的网关、8.8.8.8、example.org，记录每一步的时间数值，理解三步各证明了什么。<br>3. 把本课批处理存成 <code>network-check.bat</code>，把网关改成你家的，双击运行，从头读一遍输出。<br>4. 故意把 nslookup 的域名改成一个不存在的名字（比如 example-xyz-123.org），看报错长什么样，和正常结果对比。</p>
+      <h2>避坑</h2>
+      <p>远程会话里绝不敲 ipconfig /release、/renew，不禁用网卡，一断网你就回不来了；169.254 开头的地址是没拿到地址的标志，先查网线和 Wi-Fi，别急着改设置；数字地址通、名字不通是 DNS 问题，不要重装网卡驱动；改 DNS 之前记下原值，跟客户说明；ping 不通不等于网站坏了，有些服务器不回 ping，要结合 nslookup 和浏览器实际表现判断。</p>
+      <p>查完的结果在黑窗口里一闪而过，客户的问题往往要留底、要发回来分析。<a href="batch-09-report-txt.html">下一课</a>学把结果存成报告文件。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>网络排查顺序：ipconfig 看地址 → ping 网关 → ping 公网数字 → nslookup 查名字，卡在哪步问题在哪层。</li>
+          <li>IPv4 是 169.254 开头 = 没拿到地址，先查网线、Wi-Fi 和路由器。</li>
+          <li>数字通、名字不通 = DNS 问题；ping 时间大、丢包多半是 Wi-Fi 信号差。</li>
+          <li>远程红线：不 release/renew、不禁用网卡，断网等于把自己关在门外。</li>
+          <li>三条命令都是只读的，先收集证据，再决定改什么、改之前记原值。</li>
+        </ul>
+      </div>
+
+      <div class="lesson-nav">
+        <a href="batch-07-system-info.html">← 上一课：第 7 课：systeminfo 与 tasklist</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-09-report-txt.html">下一课：第 9 课：把结果存成报告 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

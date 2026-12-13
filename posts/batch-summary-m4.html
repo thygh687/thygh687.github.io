@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理 模块四小结：脚本开始像个工具了 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理 模块四小结：脚本开始像个工具了</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块四：判断循环与菜单</div>
+
+      <p>模块四学完，回头看你的脚本发生了什么变化。模块三结束时，它是一串从头跑到尾的命令：能查、能备份、能出报告，但不会问、不会选、不会批量、不知道自己成功没有。模块四这四课，一课补一个能力：会问会判断、会做菜单、会批量干活、会查成绩留日志。补完之后，它开始像个<strong>工具</strong>了——有入口、有分流、有容错、有交代。这一页把四课串起来，看看它们是怎么咬合的。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模块四四课——问、选、批量、留痕，脚本开始像个工具">
+          <defs><marker id="bs4ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="110" y="24" width="340" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="48" text-anchor="middle" font-size="15" fill="#1a1a2e">第11课 问与判断</text>
+          <text x="280" y="67" text-anchor="middle" font-size="12" fill="#666">set /p 提问，if 分流，默认取消</text>
+          <line x1="280" y1="80" x2="280" y2="98" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs4ar)"/>
+          <rect x="110" y="102" width="340" height="54" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="126" text-anchor="middle" font-size="15" fill="#1a1a2e">第12课 菜单骨架</text>
+          <text x="280" y="145" text-anchor="middle" font-size="12" fill="#666">goto 转圈，输错回菜单，选 0 退出</text>
+          <line x1="280" y1="158" x2="280" y2="176" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs4ar)"/>
+          <rect x="110" y="180" width="340" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="204" text-anchor="middle" font-size="15" fill="#1a1a2e">第13课 批量干活</text>
+          <text x="280" y="223" text-anchor="middle" font-size="12" fill="#666">for 挨个做，先 echo 预演再执行</text>
+          <line x1="280" y1="236" x2="280" y2="254" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs4ar)"/>
+          <rect x="110" y="258" width="340" height="54" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="282" text-anchor="middle" font-size="15" fill="#1a1a2e">第14课 成绩与日志</text>
+          <text x="280" y="301" text-anchor="middle" font-size="12" fill="#666">errorlevel 判断，过程留痕能查</text>
+        </svg>
+        <figcaption>图：模块四四课——问、选、批量、留痕，脚本开始像个工具</figcaption>
+      </figure>
+      <h2>这四课是怎么连起来的</h2>
+      <p>第 11 课的<strong>问与判断</strong>是地基：set /p 让脚本开口，if 让脚本分流，危险操作先显示、等明确的 Y、默认取消。没有判断，后面的一切都无从谈起——菜单的每个选项靠 if 分流，备份前的安全确认靠 if 把关。</p>
+      <p>第 12 课的<strong>菜单</strong>把判断组织成工具的形态：goto 让脚本转圈运行，显示、选择、干活、回来，输错回菜单、选 0 才退出。菜单是工具箱的门面，远程维修时你和客户都靠它找功能。</p>
+      <p>第 13 课的<strong>循环</strong>让工具能批量干活：一堆文件做同一件事，批量改名、批量复制。但威力越大规矩越严：先 echo 预演、确认范围、先备份，再真执行。循环解决的是效率，预演守住的是安全。</p>
+      <p>第 14 课的<strong>成绩与日志</strong>让工具可信：每一步成功失败脚本自己知道，整个过程写进日志留痕。没有这一课，前三课做得再花哨，出了问题也只能靠猜；有了它，工具跑完有交代，远程维修有证据。</p>
+      <p>四课咬合的方式：<strong>菜单里选的功能，靠判断分流进去；功能里批量干活靠循环；干完查成绩、写日志，再回菜单</strong>。这正是下一模块综合项目要组装的完整工具箱，你已经把零件都学会了。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>写会提问的脚本：set /p 问、if 判断，危险操作先确认、默认取消。</li>
+        <li>做数字菜单：goto 转圈、输错回菜单、选 0 退出，功能段不掉队。</li>
+        <li>批量处理文件：for 循环改名、复制，先 echo 预演确认再真执行。</li>
+        <li>判断每一步成功失败：errorlevel 查成绩，robocopy 的 8 这条线记得清。</li>
+        <li>给脚本加日志：带时间的记录，事后能查、能发给别人看。</li>
+      </ul>
+      <h2>下一步</h2>
+      <p>零件齐了，模块五把它们组装成你的<strong>维修工具箱</strong>：一个主菜单整合查系统、查网络、出报告、备份，带确认、带日志、带容错，就是你远程维修时双击就能用的真工具。最后一课再讲安全规矩的总账，和批处理之后往 PowerShell 走的路。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>模块四补了四个能力：问与判断、菜单、批量循环、成绩与日志。</li>
+          <li>四课咬合：菜单选功能、判断分流、循环批量、查成绩写日志、回菜单。</li>
+          <li>安全规矩贯穿始终：默认取消、先预演、失败说清、过程留痕。</li>
+          <li>下一模块把零件组装成维修工具箱，再讲安全总账和 PowerShell 之路。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-14-errorlevel-log.html">← 上一课：第 14 课：errorlevel 与日志</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-15-repair-toolbox.html">下一课：第 15 课：综合项目：做你的维修工具箱 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 10 课：netstat 与进程排查：谁在占端口、谁在吃资源 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 10 课：netstat 与进程排查：谁在占端口、谁在吃资源</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块三：维修常用命令</div>
+
+      <p>两个常见场景：客户的某个软件打不开，提示「端口已被占用」；或者电脑莫名卡顿、风扇狂转，任务管理器里又看不出所以然。这时候要查两件事：<strong>谁在占端口</strong>和<strong>谁在吃资源</strong>。工具是 <code>netstat</code> 加上第 7 课的 <code>tasklist</code>，中间用 PID 这个编号把两边对上号。还是只读命令，不改设置，先看清再动手。</p>
+      <h2>netstat -ano：谁在监听、谁在连接</h2>
+      <p>敲 <code>netstat -ano</code>，输出很多行，每行一条网络连接，重点看四列：<strong>协议</strong>（TCP 或 UDP）、<strong>本地地址</strong>（冒号后面是端口号）、<strong>状态</strong>、<strong>PID</strong>（哪个进程的）。状态里最常见三种：<code>LISTENING</code> 表示这个程序开着端口等别人连进来（服务器类软件、远程工具都会这样）；<code>ESTABLISHED</code> 表示正在和某个地址通信；<code>TIME_WAIT</code> 是刚断开的连接在收尾，一般不用管。</p>
+      <p>行太多时用 <code>findstr</code> 筛选：只看监听的 <code>netstat -ano | findstr LISTENING</code>；查某个具体端口比如远程桌面 3389：<code>netstat -ano | findstr :3389</code>。竖线 <code>|</code> 叫管道，意思是把前一条命令的输出喂给后一条筛选——这个符号以后天天用。查到占端口那行的 PID，再用第 7 课的招：<code>tasklist /fi "PID eq 编号"</code>，就知道是哪个程序了。</p>
+      <h2>谁在吃资源：内存看 tasklist，CPU 看任务管理器</h2>
+      <p>吃内存的用 <code>tasklist /fi "memusage gt 100000"</code> 筛出来，第 7 课练过。吃 CPU 的，批处理里没有特别顺手的只读命令，老实打开任务管理器按 CPU 排序看，或者让客户截图——承认工具的边界也是专业。排查时把两边合起来看：一个陌生进程既占大量内存、又开着监听端口、还连着不认识的公网地址，这就值得警惕了；但反过来，<strong>开着监听端口不等于中毒</strong>，远程工具、打印机软件、游戏平台都会监听，先认清它是谁再下结论。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="查端口占用三步——netstat 找 PID，tasklist 对上号，认清了再决定">
+          <defs><marker id="b10ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="110" width="120" height="56" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="80" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">netstat -ano</text>
+          <text x="80" y="154" text-anchor="middle" font-size="12" fill="#666">端口与状态</text>
+          <rect x="175" y="110" width="120" height="56" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="235" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">记下 PID</text>
+          <text x="235" y="154" text-anchor="middle" font-size="12" fill="#666">进程编号</text>
+          <rect x="330" y="110" width="120" height="56" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="390" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">tasklist /fi</text>
+          <text x="390" y="154" text-anchor="middle" font-size="12" fill="#666">PID 对上程序</text>
+          <rect x="455" y="110" width="90" height="56" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="500" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">再决定</text>
+          <text x="500" y="154" text-anchor="middle" font-size="12" fill="#666">关还是留</text>
+          <line x1="140" y1="138" x2="173" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b10ar)"/>
+          <line x1="295" y1="138" x2="328" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b10ar)"/>
+          <line x1="450" y1="138" x2="453" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b10ar)"/>
+        </svg>
+        <figcaption>图：查端口占用三步——netstat 找 PID，tasklist 对上号，认清了再决定</figcaption>
+      </figure>
+      <h2>写成查端口的批处理</h2>
+      <pre><code>@echo off
+title Port Check
+echo ===== LISTENING PORTS =====
+netstat -ano | findstr LISTENING
+echo.
+echo ===== BIG MEMORY PROCESSES =====
+tasklist /fi "memusage gt 100000"
+echo.
+echo To find who owns a port, note its PID, then run:
+echo tasklist /fi "PID eq THE_NUMBER"
+pause</code></pre>
+      <p>这个批处理把监听端口和大内存进程一次列完。远程时先跑它，截图或存报告（上一课的方法，把输出重定向到文件），再慢慢分析。注意 <code>findstr LISTENING</code> 在西班牙语系统上状态词可能显示为西班牙语，如果筛出来是空的，就去掉筛选直接跑 <code>netstat -ano</code> 看全量——记住这个语言差异，别以为没输出就是没问题。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>查到占端口的程序后，处理顺序是：先确认它是不是客户正常在用的软件（很多软件更新后会自己占住端口，和另一个软件冲突），能正常退出就正常退出，实在不行再考虑结束进程。结束进程是改状态的操作，远程时尤其要小心：结束错了进程，远程工具本身可能就是那个进程，你当场掉线。还有 PID 为 4 的是系统本身，永远不要动它。我的规矩：<strong>认不清的进程不动手，先记录、后查询、再决定</strong>，慢五分钟，好过断线半小时。</div>
+      <h2>动手做</h2>
+      <p>1. 在你电脑上敲 <code>netstat -ano | findstr LISTENING</code>，数一数有几个监听端口，挑一个记下 PID。<br>2. 用 <code>tasklist /fi "PID eq 编号"</code> 查它是谁，再打开任务管理器「详细信息」页对照，确认对得上。<br>3. 把本课批处理存成 <code>port-check.bat</code> 运行一遍；如果监听那段是空的，去掉 findstr 再跑，确认是不是语言问题。<br>4. 把这个批处理改成出报告版：输出重定向到 port-report.txt，用上一课的 &gt; 和 &gt;&gt; 套路。</p>
+      <h2>避坑</h2>
+      <p>监听端口不等于中毒，先认清程序再下结论；结束进程前确认它不是远程工具本身，杀错当场掉线；PID 4 是系统，永不动；西班牙语系统状态词可能是西班牙语，findstr 筛空了先跑全量确认；吃 CPU 的排查批处理不顺手，该开任务管理器就开，别硬凑；所有排查先记录 PID 和程序名，动手改状态前跟客户说明。</p>
+      <p>模块三到这里收尾，<a href="batch-summary-m3.html">模块小结</a>把四课串起来：维修先收集证据，再下判断。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li><code>netstat -ano</code> 看端口、状态和 PID；<code>| findstr</code> 筛选监听或指定端口。</li>
+          <li>查占用三步：netstat 找 PID → tasklist /fi 对上程序 → 认清了再决定关还是留。</li>
+          <li>吃内存用 tasklist 筛选，吃 CPU 老实开任务管理器，承认工具边界。</li>
+          <li>监听不等于中毒；结束进程前确认不是远程工具本身，PID 4 永不动。</li>
+          <li>西班牙语系统状态词可能不同，筛选为空先跑全量确认。</li>
+        </ul>
+      </div>
+
+      <div class="lesson-nav">
+        <a href="batch-09-report-txt.html">← 上一课：第 9 课：把结果存成报告</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-summary-m3.html">下一课：模块三小结 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理 第 14 课：errorlevel 与日志：成功失败要知道，过程要留痕 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理 第 14 课：errorlevel 与日志：成功失败要知道，过程要留痕</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块四：判断循环与菜单</div>
+
+      <p>脚本跑完了，但你怎么知道它每一步都成功了？备份到底复制成功没有？ping 到底通没通？报告文件写出来没有？靠眼睛盯屏幕，远程维修时根本盯不过来。这一课学两样东西把这个问题解决掉：<code>errorlevel</code> 让脚本自己判断上一步成功还是失败，<strong>日志</strong>让整个过程留痕，事后能查、能发给别人看。学完这一课，你的脚本从「跑完拉倒」变成「跑完有交代」，这正是工具和玩具的区别。</p>
+      <h2>errorlevel：上一条命令的成绩单</h2>
+      <p>每条命令执行完，Windows 都给它一个数字成绩，存在 errorlevel 里：<strong>0 表示成功，大于 0 表示出了问题</strong>，数字越大问题越严重（具体含义每个命令自己定）。判断写法：<code>if errorlevel 1 goto failed</code>，意思是「如果成绩大于等于 1」，也就是失败了，就跳去处理。注意这个判断是「大于等于」，所以顺序要从大到小或者只判断 1 这条线，新手最容易在这里写反。</p>
+      <p>两个最常用的例子。一是 ping：<code>ping -n 1 example.org</code> 只 ping 一次，通了 errorlevel 是 0，不通是 1，脚本据此报告「网络通」还是「网络不通」，不用人看那一屏输出。二是 robocopy 备份：它的成绩单特殊，0 到 7 都算成功（1 是「复制了文件」这种正常情况），<strong>8 以上才是真失败</strong>。不知道这个规矩，就会把成功的备份误报成失败，或者反过来。所以用每个命令前，先知道它的成绩单怎么算，拿不准就查它的帮助 <code>命令 /?</code>。</p>
+      <h2>日志：过程留痕，事后能查</h2>
+      <p>日志就是把脚本做了什么、结果如何，一行一行写进一个 txt 文件。写法你已经会了：<code>echo 文字 >> "%log%"</code> 追加一行。每行带上日期时间 <code>%date% %time%</code>，事后一看就知道哪一步几点做的、成没成。日志放脚本旁边，名字带上用途，比如 repair-log.txt。远程维修时这份日志就是证据：客户说「你那个工具没用」，你打开日志，哪一步成功、哪一步失败、失败时什么情况，一清二楚，不用吵架。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="errorlevel 与日志——每一步有成绩，整个过程有记录">
+          <defs><marker id="b14ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="110" y="24" width="340" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="48" text-anchor="middle" font-size="15" fill="#1a1a2e">执行一步</text>
+          <text x="280" y="67" text-anchor="middle" font-size="12" fill="#666">ping / 备份 / 出报告</text>
+          <line x1="280" y1="80" x2="280" y2="98" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b14ar)"/>
+          <rect x="110" y="102" width="340" height="54" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="126" text-anchor="middle" font-size="15" fill="#1a1a2e">查 errorlevel</text>
+          <text x="280" y="145" text-anchor="middle" font-size="12" fill="#666">0 成功，大于 0 失败（robocopy 8 以上才失败）</text>
+          <line x1="280" y1="158" x2="280" y2="176" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b14ar)"/>
+          <rect x="110" y="180" width="340" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="204" text-anchor="middle" font-size="15" fill="#1a1a2e">写日志一行</text>
+          <text x="280" y="223" text-anchor="middle" font-size="12" fill="#666">时间 + 做了什么 + 结果，追加进 txt</text>
+          <line x1="280" y1="236" x2="280" y2="254" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b14ar)"/>
+          <rect x="110" y="258" width="340" height="54" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="282" text-anchor="middle" font-size="15" fill="#1a1a2e">失败就停或报告</text>
+          <text x="280" y="301" text-anchor="middle" font-size="12" fill="#666">不闷头往下冲，把问题说清楚</text>
+        </svg>
+        <figcaption>图：errorlevel 与日志——每一步有成绩，整个过程有记录</figcaption>
+      </figure>
+      <h2>一个完整的例子：网络检查带日志</h2>
+      <pre><code>@echo off
+title Lesson 14 - Network Check With Log
+set log=%~dp0repair-log.txt
+echo [%date% %time%] Network check started &gt;&gt; &quot;%log%&quot;
+ping -n 1 example.org &gt;nul
+if errorlevel 1 goto net_fail
+echo Network OK. DNS and internet work.
+echo [%date% %time%] Ping example.org OK &gt;&gt; &quot;%log%&quot;
+goto end
+:net_fail
+echo Network FAILED. Check cable, Wi-Fi and DNS.
+echo [%date% %time%] Ping example.org FAILED &gt;&gt; &quot;%log%&quot;
+:end
+echo Log saved: %log%
+pause</code></pre>
+      <p>逐行看：先定日志路径；开头先记一行「开始」；ping 时把输出丢进 <code>&gt;nul</code> 不刷屏，只看成绩单；<code>if errorlevel 1</code> 失败就跳去失败段，成功就往下走；两条路都往日志里写结果；最后告诉用户日志在哪。这个模式套到任何功能上都成立：<strong>做一步、查成绩、记日志、失败说清</strong>。备份、出报告、清理，全按这个套路写，工具箱就专业了。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>没有日志的脚本，出了问题只能靠猜；有日志的脚本，打开文件就知道死在哪一步。我修电脑有个习惯：工具跑完先看日志再下结论，客户描述的症状经常和日志对不上，以日志为准。还有 robocopy 的成绩单我吃过亏：早期脚本把 errorlevel 1 当失败，备份明明成功却报失败，虚惊一场。记住两个数：普通命令 0 成功、非 0 失败；robocopy 8 以上才失败。日志里也别记敏感信息，密码、客户资料不要往日志里写，日志是要发出来看的。</div>
+      <h2>动手做</h2>
+      <p>1. 把上面的例子抄成 <code>net-log.bat</code> 运行，打开 repair-log.txt 看记录；再把 example.org 改成一个不存在的域名运行一次，看失败分支和日志怎么写。改回来。<br>2. 给第 11 课的备份脚本加上成绩判断和日志：robocopy 之后 <code>if errorlevel 8 goto backup_fail</code>，成功失败各写一行日志。<br>3. 故意让备份失败一次（比如把源文件夹改名），确认脚本报告失败、日志里有记录，而不是假装成功。<br>4. 打开日志文件，数一数：开始、每一步结果、结束，是不是都齐了。缺哪行，就补哪行 echo。</p>
+      <h2>避坑</h2>
+      <p>if errorlevel 是「大于等于」不是「等于」，判断顺序写反会误判；robocopy 0–7 都算成功，按普通命令判断会把成功报成失败；只看屏幕不写日志，窗口一关什么证据都没了；日志不带时间，事后分不清哪次运行是哪次；失败了还闷头往下跑，后面的步骤全建立在错误之上，失败就停或明确报告；日志里写密码和客户隐私，日志是要发出来看的，只记过程和结果。</p>
+      <p>判断、菜单、循环、日志都齐了，<a href="batch-summary-m4.html">模块四小结</a>把这四课串起来，看你的脚本是怎么一步步像个工具的。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>errorlevel 是上一条命令的成绩单：0 成功、大于 0 失败；robocopy 特殊，8 以上才失败。</li>
+          <li>if errorlevel 1 是「大于等于 1」，失败就跳去处理，不闷头往下冲。</li>
+          <li>日志用 echo 追加进 txt，每行带日期时间，记录开始、每步结果、结束。</li>
+          <li>专业套路：做一步、查成绩、记日志、失败说清；日志不记密码和隐私。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-13-for-loop.html">← 上一课：第 13 课：for 循环</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-summary-m4.html">下一课：模块四小结 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 7 课：systeminfo 与 tasklist：一眼看清这台电脑 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 7 课：systeminfo 与 tasklist：一眼看清这台电脑</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块三：维修常用命令</div>
+
+      <p>远程维修最怕的不是问题难，而是<strong>不知道这台电脑是什么情况</strong>：客户说「卡」，是内存太小、开机太久没重启、还是某个程序在后台吃资源？在远程会话里一页一页点设置去看，慢不说，客户还等着。这一课学两条只读命令——<code>systeminfo</code> 和 <code>tasklist</code>，一条看这台电脑的「档案」，一条看现在谁在运行。它们不改任何设置、不用管理员权限，跑完你心里就有底了。记住模块三的总原则：<strong>维修先收集证据，再下判断。</strong></p>
+      <h2>systeminfo：一眼看清这台电脑的档案</h2>
+      <p>在黑窗口里敲 <code>systeminfo</code> 回车，等几秒，它会列出一大串信息。你不用全看，维修时重点看这几项：<strong>操作系统名称和版本</strong>（是 Windows 10 还是 11、版本号多少，判断软件兼容和更新状态）；<strong>系统制造商和型号</strong>（客户说不清自己什么电脑，这一行替他说）；<strong>处理器</strong>（CPU 是什么档次）；<strong>物理内存总量和可用量</strong>（总共 8GB 还是 16GB，现在还剩多少——卡顿的第一嫌疑）；<strong>系统启动时间</strong>（这台电脑多久没真正重启了，很多人关机其实是睡眠，几周没重启很常见）；<strong>原始安装日期</strong>（系统装了多久，老系统问题多）；还有网卡信息，下一课查网络时会用到。</p>
+      <p>你的 Windows 是西班牙语版，客户的也可能是，所以提醒一句：<code>systeminfo</code> 左边的标签是系统语言，西班牙语系统显示的就是西班牙语标签。不要靠背英文标签找行，要靠<strong>数值和位置</strong>认：内存那几行带 MB 数字，启动时间那行是日期。更稳妥的办法是下一课学的——把全部结果存成报告文件，慢慢看，不用在黑窗口里瞪眼找。</p>
+      <h2>tasklist：现在谁在运行、谁最吃内存</h2>
+      <p><code>tasklist</code> 列出当前所有进程，每行一个：<strong>映像名称</strong>（程序叫什么）、<strong>PID</strong>（进程编号，每次开机都会变，它是进程的临时身份证）、<strong>会话名</strong>、<strong>内存使用</strong>。客户说卡，先扫一眼内存使用那一列：有没有哪个程序占了几个 GB？浏览器开几十个标签页、某个软件更新卡住、杀毒软件正在全盘扫描，这些一眼就能看出来。</p>
+      <p>进程太多看不过来，可以加筛选。比如只看内存占用超过 100MB 的：<code>tasklist /fi "memusage gt 100000"</code>，单位是 KB，100000 KB 约等于 100MB。想知道某个 PID 到底是哪个程序：<code>tasklist /fi "PID eq 1234"</code>，把 1234 换成你要查的编号——第 10 课查端口时这招天天用。还有 <code>tasklist /svc</code> 能看每个进程里跑着哪些服务，进阶排查时有用。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="卡顿排查的顺序——先看档案、再看进程，有证据再下判断">
+          <defs><marker id="b7ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="110" width="120" height="56" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="80" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">客户说：卡</text>
+          <text x="80" y="154" text-anchor="middle" font-size="12" fill="#666">先别猜</text>
+          <rect x="175" y="110" width="120" height="56" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="235" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">systeminfo</text>
+          <text x="235" y="154" text-anchor="middle" font-size="12" fill="#666">配置与开机时长</text>
+          <rect x="330" y="110" width="120" height="56" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="390" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">tasklist</text>
+          <text x="390" y="154" text-anchor="middle" font-size="12" fill="#666">谁在吃内存</text>
+          <rect x="455" y="110" width="90" height="56" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="500" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">定方向</text>
+          <text x="500" y="154" text-anchor="middle" font-size="12" fill="#666">再动手</text>
+          <line x1="140" y1="138" x2="173" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b7ar)"/>
+          <line x1="295" y1="138" x2="328" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b7ar)"/>
+          <line x1="450" y1="138" x2="453" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b7ar)"/>
+        </svg>
+        <figcaption>图：卡顿排查的顺序——先看档案、再看进程，有证据再下判断</figcaption>
+      </figure>
+      <h2>把两条命令装进一个批处理</h2>
+      <p>在远程会话里，每次手敲命令都慢。把它们写成一个批处理，双击就出结果，这就是批处理提高效率的真实样子：</p>
+      <pre><code>@echo off
+title System Info Check
+echo ===== SYSTEM INFO =====
+systeminfo
+echo.
+echo ===== TOP PROCESSES =====
+tasklist /fi "memusage gt 100000"
+echo.
+echo Done. Read the lines above before changing anything.
+pause</code></pre>
+      <p>逐行看：<code>@echo off</code> 让窗口只显示结果不显示命令本身；<code>title</code> 给窗口起个名字，远程时一眼认出这是你的工具；两段 <code>echo</code> 是分隔标题，不然两堆输出糊在一起分不清；<code>echo.</code> 是空一行；最后 <code>pause</code> 停住等你按键，不然窗口一闪就关，什么都没看清。注意整个文件只有英文和数字——<code>.bat</code> 里写中文，在西班牙语 Windows 上会乱码，这条铁规矩每课都要守。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我远程排查卡顿，第一件事永远是看启动时间和可用内存，这两项能解释一大半的「卡」。启动时间是三周前、可用内存只剩几百 MB，什么优化软件都不用装，先让客户真正重启一次（注意：是「重启」，不是关机再开机，快速启动会让关机变成半睡眠）。还有一个经验：看到不认识的进程别急着结束它，先记下名字和 PID，查清它是什么再动手——有些是驱动和安全软件的关键进程，乱杀会让远程会话直接断线，你连补救的机会都没有。</div>
+      <h2>动手做</h2>
+      <p>1. 在你自己的电脑上打开黑窗口（Win+R 输入 cmd 回车），敲 <code>systeminfo</code>，找到这五项并记下来：系统版本、型号、处理器、内存总量与可用量、启动时间。标签是西班牙语也没关系，靠数值认。<br>2. 敲 <code>tasklist</code>，扫一遍内存列，找出占用最大的三个程序；再敲 <code>tasklist /fi "memusage gt 100000"</code>，对比两次输出，理解筛选的作用。<br>3. 把本课的批处理代码存成 <code>system-check.bat</code>（记事本保存时选所有文件、文件名带 .bat），双击运行，确认窗口停在 pause 那里等你按键。<br>4. 故意把代码里一行英文改错一个字母再运行，看报错长什么样，学会认「不是内部或外部命令」这类错误，再改回来。</p>
+      <h2>避坑</h2>
+      <p>这两条命令是只读的，不用管理员身份运行，谁让你右键管理员跑只读命令，先想想为什么；<code>systeminfo</code> 要跑几秒到十几秒，窗口没动静不是死机，等它；不要看到陌生进程就结束它，先记名字和 PID 查清楚，杀错关键进程远程会断线；不要靠英文标签在西班牙语系统里找行，靠数值和位置，或者存成报告慢慢看；批处理里只写 ASCII 英文数字，中文说明写在单独的说明文件里。</p>
+      <p>电脑的档案和进程看清了，<a href="batch-08-network-check.html">下一课</a>查网络：客户说上不了网，先查哪三样、按什么顺序查。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li><code>systeminfo</code> 看档案：系统版本、型号、CPU、内存总量与可用量、启动时间，卡顿先看后两项。</li>
+          <li><code>tasklist</code> 看进程：名字、PID、内存占用；<code>/fi</code> 可以按内存或 PID 筛选。</li>
+          <li>两条都是只读命令，不改设置、不用管理员，远程排查先跑它们收集证据。</li>
+          <li>西班牙语系统的标签是西班牙语，靠数值认行；陌生进程先查清再动手，别乱杀。</li>
+          <li>批处理骨架：@echo off、title、echo 分隔、pause 收尾，文件里只写 ASCII。</li>
+        </ul>
+      </div>
+
+      <div class="lesson-nav">
+        <a href="batch-summary-m2.html">← 上一课：模块二小结</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-08-network-check.html">下一课：第 8 课：网络问题先查这三样 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

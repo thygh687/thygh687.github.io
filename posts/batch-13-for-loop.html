@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理 第 13 课：for 循环：一堆文件做同一件事 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理 第 13 课：for 循环：一堆文件做同一件事</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块四：判断循环与菜单</div>
+
+      <p>维修里有一类活特别磨人：几十张照片要统一改名、一堆日志要复制到一起、一个文件夹里的文件要逐个检查。手动做，慢还容易错。这一课的 <code>for</code> 循环就是为这种活准备的：<strong>把一件事写一遍，让脚本对一堆文件挨个做</strong>。学完这一课，你会批量改名、批量复制、批量列清单，而且知道怎么先「预演」一遍确认无误再真动手——循环的威力大，闯祸的威力也大，规矩要先立好。</p>
+      <h2>for 的基本形状</h2>
+      <p>最基本的写法：<code>for %%F in (*.txt) do echo %%F</code>，意思是：在当前文件夹里，把每一个 .txt 文件依次放进变量 %%F，对每个执行 do 后面的命令，这里是显示文件名。注意批处理文件里变量要写两个百分号 <code>%%F</code>，直接在黑窗口里敲则是一个 <code>%F</code>——这是新手最常问的「为什么我抄的命令报错」，记住：在 .bat 文件里永远双百分号。</p>
+      <p>%%F 拿到的是完整文件名，还能拆出零件：<code>%%~nF</code> 是不带扩展名的名字，<code>%%~xF</code> 是扩展名（带点），<code>%%~dpF</code> 是所在文件夹路径。批量改名就靠拆零件：新名字 = 前缀 + 原名 + 原扩展名。还有两个常用变体：<code>for /d %%D in (*)</code> 是对每个子文件夹循环；<code>for /r %%F in (*.log)</code> 是连子文件夹一起递归找，威力大，要小心范围，别对着整个 C 盘递归。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="for 循环——一件事写一遍，一堆文件挨个做">
+          <defs><marker id="b13ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="110" y="24" width="340" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="48" text-anchor="middle" font-size="15" fill="#1a1a2e">for 圈定一堆文件</text>
+          <text x="280" y="67" text-anchor="middle" font-size="12" fill="#666">*.txt / 子文件夹 / 递归，先圈对范围</text>
+          <line x1="280" y1="80" x2="280" y2="98" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b13ar)"/>
+          <rect x="110" y="102" width="340" height="54" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="126" text-anchor="middle" font-size="15" fill="#1a1a2e">%%F 挨个拿</text>
+          <text x="280" y="145" text-anchor="middle" font-size="12" fill="#666">每个文件轮流放进变量</text>
+          <line x1="280" y1="158" x2="280" y2="176" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b13ar)"/>
+          <rect x="110" y="180" width="340" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="204" text-anchor="middle" font-size="15" fill="#1a1a2e">拆零件再加工</text>
+          <text x="280" y="223" text-anchor="middle" font-size="12" fill="#666">%%~nF 名字、%%~xF 扩展名</text>
+          <line x1="280" y1="236" x2="280" y2="254" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b13ar)"/>
+          <rect x="110" y="258" width="340" height="54" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="282" text-anchor="middle" font-size="15" fill="#1a1a2e">先 echo 预演</text>
+          <text x="280" y="301" text-anchor="middle" font-size="12" fill="#666">看清将要做什么，确认后再真执行</text>
+        </svg>
+        <figcaption>图：for 循环——一件事写一遍，一堆文件挨个做</figcaption>
+      </figure>
+      <h2>批量改名：先预演，再动手</h2>
+      <p>批量操作的第一规矩：<strong>先把命令写成 echo，只显示不执行</strong>，看清它打算对每个文件做什么，确认无误再去掉 echo。下面这个例子给练习文件夹里所有 .txt 文件名加前缀 <code>done-</code>，第一版只预演：</p>
+      <pre><code>@echo off
+title Lesson 13 - Batch Rename Preview
+cd /d &quot;%~dp0practice-files&quot;
+echo Preview only. Nothing will change.
+for %%F in (*.txt) do echo ren &quot;%%F&quot; &quot;done-%%F&quot;
+echo.
+echo If the list above looks right, remove echo and run again.
+pause</code></pre>
+      <p>确认清单没错，把 <code>do echo ren</code> 改成 <code>do ren</code> 再运行，就真改了。两个细节：一是 <code>cd /d "%~dp0practice-files"</code> 先进入练习文件夹，循环只在里面转，绝不误伤别处；二是文件名加双引号，名字里有空格也不怕。批量复制同理：<code>for %%F in (*.log) do copy "%%F" "%~dp0backup\"</code>，同样先 echo 预演。还有个坑要知道：改名时如果新名字已经存在，ren 会报错跳过，不会覆盖，这一点还算安全；copy 则会覆盖同名文件，所以复制前更要预演看清目标。</p>
+      <p>再说一个进阶概念，知道有它就行：循环里想用一个边数边变的计数器，需要「延迟展开」<code>setlocal enabledelayedexpansion</code> 和 <code>!变量!</code> 写法，因为批处理默认在读整行时就把 %变量% 替换好了。这一课不要求掌握，遇到「计数器永远不变」时想起有这么回事，回来查就行。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我见过最惨的批量事故，是有人对着客户的照片文件夹直接跑改名脚本，没预演，通配符写错了范围，几百张照片名字全乱了，还没备份。从那以后我的规矩雷打不动：批量操作永远三步——先 echo 预演看清单，再确认范围只在练习或目标文件夹里，最后才去掉 echo 真执行；动手前整个文件夹先复制一份备份。循环不难，难的是克制：脚本跑得越快，你越要慢下来确认它跑对了地方。</div>
+      <h2>动手做</h2>
+      <p>1. 在 practice-files 里手动建 5 个 .txt 文件（a.txt、b.txt……），把上面的预演脚本抄成 <code>rename-preview.bat</code> 运行，看清单对不对，确认文件还没被改。<br>2. 去掉 echo 再运行，检查 5 个文件是不是都加了 done- 前缀。再运行一次，看已经加过前缀的文件会不会被重复加——想一想怎么用 if 判断跳过它们。<br>3. 写一个批量复制：把 practice-files 里所有 .txt 复制到 backup 文件夹，先 echo 预演，再真复制。<br>4. 用 <code>for /d</code> 列出脚本所在文件夹下的所有子文件夹名字，只 echo 显示，不做任何改动。</p>
+      <h2>避坑</h2>
+      <p>.bat 里 for 变量写单百分号，抄来的命令直接报错，文件里永远 %%F；不预演直接真改名，范围写错一祸害就是一堆文件，先 echo 看清单；循环前不 cd 进目标文件夹，在错误的地方批量操作；文件名不加双引号，带空格的名字全断；for /r 递归范围过大，对着大目录跑半天还可能动到系统文件；copy 覆盖同名不吭声，复制前先看目标里有什么。</p>
+      <p>脚本能批量干活了，<a href="batch-14-errorlevel-log.html">下一课</a>补上最后一块：每一步成功还是失败要知道，整个过程要留日志，出了问题能查。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>for %%F in (*.txt) do 命令：把一堆文件挨个放进变量做同一件事，.bat 里永远双百分号。</li>
+          <li>%%~nF 是名字、%%~xF 是扩展名，批量改名靠拆零件再拼新名字。</li>
+          <li>批量操作三步：先 echo 预演看清单，确认范围，再去掉 echo 真执行；动手前先备份整个文件夹。</li>
+          <li>循环前 cd 进目标文件夹，文件名加双引号，递归 /r 先想清范围。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-12-goto-menu.html">← 上一课：第 12 课：goto 与标签</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-14-errorlevel-log.html">下一课：第 14 课：errorlevel 与日志 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

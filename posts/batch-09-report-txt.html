@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 9 课：把结果存成报告：&gt; 与 &gt;&gt; 重定向 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 9 课：把结果存成报告：&gt; 与 &gt;&gt; 重定向</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块三：维修常用命令</div>
+
+      <p>前两课查到的信息都在黑窗口里，窗口一关就没了。远程维修需要留底：这次客户电脑什么配置、网络查到哪一步、改了什么之前是什么样——存成一个报告文件，发回来慢慢分析，下次同一个客户再出问题还能对照。这一课学重定向：把命令的输出<strong>存进文件</strong>，而不是显示在屏幕上。就两个符号：<code>&gt;</code> 和 <code>&gt;&gt;</code>，但用错一个，报告就被覆盖没了。</p>
+      <h2>&gt; 是写入，&gt;&gt; 是追加</h2>
+      <p><code>systeminfo &gt; report.txt</code> 的意思是：把 systeminfo 的输出写进 report.txt，<strong>文件原来有内容会被全部覆盖</strong>。而 <code>ipconfig &gt;&gt; report.txt</code> 是<strong>追加</strong>：新内容接在文件末尾，原来的保留。做报告的固定套路就是：第一条命令用 <code>&gt;</code> 开个新文件（或者先 echo 一个标题进去），后面每条都用 <code>&gt;&gt;</code> 往后接。最常见的事故是中间一条写成了 <code>&gt;</code>，前面收集的全被冲掉，只剩最后一条——所以写完批处理要自己先跑一遍，打开报告确认每一段都在。</p>
+      <p>还有一个符号值得认识：<code>2&gt;&amp;1</code>，意思是把错误信息也一起存进文件。默认情况下重定向只存正常输出，报错还是显示在屏幕上、不会进报告。加上 <code>2&gt;&amp;1</code>，比如 <code>ping example.org &gt;&gt; report.txt 2&gt;&amp;1</code>，成功失败都留底，分析时不会缺关键证据。</p>
+      <h2>报告存哪：用 %~dp0 定位到批处理旁边</h2>
+      <p>报告路径不要写死成某个盘符，因为客户电脑的桌面、文档位置各不相同，你的批处理放在哪也不一定。模块二学过 <code>%~dp0</code> 表示批处理自己所在的文件夹，把报告存到它旁边最稳妥：先 <code>set report=%~dp0report.txt</code> 把完整路径存进变量，后面每条命令都用 <code>"%report%"</code>，路径带引号，文件夹名字里有空格也不怕。这样批处理拷到哪台电脑、哪个文件夹，报告就生成在它旁边，找起来一目了然。</p>
+      <p>报告里还要有<strong>分段标题和时间</strong>，不然几百行糊在一起没法读。用 <code>echo ===== SYSTEM INFO ===== &gt;&gt; "%report%"</code> 这样的行在每段前面加标题，开头再 echo 一行日期时间 <code>%date% %time%</code>。注意标题也只能写英文——报告文件本身是文本，写中文在西班牙语系统上打开可能乱码，标题用英文最保险。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="报告的生成方式——第一条覆盖写入，后面全部追加，分段加标题">
+          <defs><marker id="b9ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="110" width="120" height="56" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="80" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">systeminfo</text>
+          <text x="80" y="154" text-anchor="middle" font-size="12" fill="#666">&gt; 开新报告</text>
+          <rect x="175" y="110" width="120" height="56" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="235" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">ipconfig</text>
+          <text x="235" y="154" text-anchor="middle" font-size="12" fill="#666">&gt;&gt; 追加</text>
+          <rect x="330" y="110" width="120" height="56" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="390" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">ping / nslookup</text>
+          <text x="390" y="154" text-anchor="middle" font-size="12" fill="#666">&gt;&gt; 追加</text>
+          <rect x="455" y="110" width="90" height="56" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="500" y="134" text-anchor="middle" font-size="14" fill="#1a1a2e">report.txt</text>
+          <text x="500" y="154" text-anchor="middle" font-size="12" fill="#666">发回分析</text>
+          <line x1="140" y1="138" x2="173" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b9ar)"/>
+          <line x1="295" y1="138" x2="328" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b9ar)"/>
+          <line x1="450" y1="138" x2="453" y2="138" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b9ar)"/>
+        </svg>
+        <figcaption>图：报告的生成方式——第一条覆盖写入，后面全部追加，分段加标题</figcaption>
+      </figure>
+      <h2>完整的一键报告批处理</h2>
+      <p>把第 7、8 课的命令合起来，就是一个远程维修能直接用的收集工具：</p>
+      <pre><code>@echo off
+title Collect Report
+set report=%~dp0report.txt
+echo Report date: %date% %time% &gt; "%report%"
+echo. &gt;&gt; "%report%"
+echo ===== SYSTEM INFO ===== &gt;&gt; "%report%"
+systeminfo &gt;&gt; "%report%" 2&gt;&amp;1
+echo. &gt;&gt; "%report%"
+echo ===== PROCESSES ===== &gt;&gt; "%report%"
+tasklist &gt;&gt; "%report%" 2&gt;&amp;1
+echo. &gt;&gt; "%report%"
+echo ===== IP CONFIG ===== &gt;&gt; "%report%"
+ipconfig /all &gt;&gt; "%report%" 2&gt;&amp;1
+echo. &gt;&gt; "%report%"
+echo ===== PING TEST ===== &gt;&gt; "%report%"
+ping example.org &gt;&gt; "%report%" 2&gt;&amp;1
+echo.
+echo Done. Report saved here:
+echo %report%
+pause</code></pre>
+      <p>看结构：第一行 echo 用 <code>&gt;</code> 开文件并写日期，后面全是 <code>&gt;&gt;</code>。每段先 echo 标题、再跑命令。最后把报告路径显示出来，远程时你立刻知道去哪拿文件。想跑完自动打开报告看，可以在 pause 前加一行 <code>start notepad "%report%"</code>。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>报告是维修的病历，我的规矩是：<strong>动手改任何设置之前，先跑一遍收集报告</strong>。改之前什么样、改之后什么样，两份报告一对比，改对了没有一目了然；万一改坏了，照着原报告能恢复原样。还有隐私这条线：报告里有电脑名、IP 地址、网卡 MAC 地址这些信息，只能发给你自己看，不要让客户发到公开群里或论坛求助时整份贴出去——帮客户省麻烦，也是在保护他。</div>
+      <h2>动手做</h2>
+      <p>1. 把上面的代码存成 <code>collect-report.bat</code> 放在一个练习文件夹里，双击运行，打开生成的 report.txt，确认四段都在、顺序对。<br>2. 再运行一次，打开报告看：内容是被覆盖了还是变成了双份？想一想是哪一行决定的。<br>3. 故意把中间一条 <code>&gt;&gt;</code> 改成 <code>&gt;</code> 再运行，看报告少了什么，理解覆盖事故的样子，然后改回来。<br>4. 给报告加一段你自己的：比如 <code>netstat -ano</code>（下一课的主角），标题自己起英文名。</p>
+      <h2>避坑</h2>
+      <p><code>&gt;</code> 会覆盖整个文件，报告中间误用一次，前面的收集全没了，写完必须自己跑一遍检查；路径永远加引号，文件夹名有空格不加引号就报错；报告存批处理旁边用 %~dp0，不要写死盘符和用户名路径；标题和内容只写英文，中文在西班牙语系统可能乱码；报告含电脑名、IP、MAC，只发给自己，不要公开贴出去；改设置前先收集报告，这是你的病历和后悔药。</p>
+      <p>报告会存了，<a href="batch-10-ports-processes.html">下一课</a>学查端口和进程：软件打不开说端口被占、电脑莫名卡顿，到底是谁在占、谁在吃资源。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li><code>&gt;</code> 覆盖写入，<code>&gt;&gt;</code> 追加；做报告第一条用 &gt;，后面全用 &gt;&gt;。</li>
+          <li><code>2&gt;&amp;1</code> 把错误信息也存进报告，证据不缺失。</li>
+          <li>报告路径用 <code>%~dp0</code> 定位到批处理旁边，变量存路径、引用加引号。</li>
+          <li>报告要有日期和分段英文标题，不然几百行没法读。</li>
+          <li>改设置前先跑收集报告；报告含隐私信息，只发给自己。</li>
+        </ul>
+      </div>
+
+      <div class="lesson-nav">
+        <a href="batch-08-network-check.html">← 上一课：第 8 课：网络问题先查这三样</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-10-ports-processes.html">下一课：第 10 课：netstat 与进程排查 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
