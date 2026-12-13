@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 模块五小结：从自己电脑到全世界能打开 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 模块五小结：从自己电脑到全世界能打开</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块五：部署上线</div>
+      <p>模块五的三课，解决的是同一个问题：<strong>网站写好了，怎么让全世界的人都能打开它、而且安全地打开</strong>。在自己电脑上能跑，和别人能访问，中间隔着一整套部署的学问。这一页把第 14 到 16 课串起来，你会看到一条完整的路：从一台 Linux 服务器，到门口接待 Nginx，再到域名和 HTTPS。</p>
+      <h2>这三课是怎么连起来的</h2>
+      <p>先有家。<a href="web-14-linux-server.html">第 14 课</a>讲 Linux 服务器：网站要住在一台 24 小时开着的电脑里，用 Linux 是因为免费、省资源、天生适合远程命令行管理。你现在买不了云服务器，就用虚拟机当练手的服务器，部署的每一步都和真服务器一模一样。服务器上装五样东西：Python 运行环境、PostgreSQL 数据库、Nginx、systemd 进程守护、防火墙；你通过 SSH 进去管理，正式上线要用密钥登录。</p>
+      <p>再有门口接待。<a href="web-15-nginx.html">第 15 课</a>讲 Nginx：访客不直接找 Python，先过 Nginx。页面文件它直接发，接口请求它反向代理转给本机 8000 端口的后端，后端只听 127.0.0.1 不暴露公网。配置文件就那么几行，改之前先检查语法、再平滑重载；看到 502 先查后端，刷新 404 先查 try_files。</p>
+      <p>最后有名字和信封。<a href="web-16-domain-https.html">第 16 课</a>讲域名、DNS 与 HTTPS：域名让别人记得住，DNS 这本电话簿把域名翻译成 IP，A 记录把域名指向你的服务器；HTTPS 给传输加密、给网站验明正身，证书用免费的 Let’s Encrypt 自动签发续期。只要有登录，HTTPS 就是必需品——沟通桥的麦克风也要 https 才能用，这是你已经亲身验证过的。</p>
+      <p>三课连起来的方式是：<strong>服务器是房子，Nginx 是前台，域名是门牌号，HTTPS 是防盗门加密封信封</strong>。少了房子，网站没地方住；少了前台，访客直接冲进后厨；少了门牌号，别人找不到你；少了防盗门，密码在路上裸奔。部署不是一堆零散命令，是一套各就各位的安排。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 374" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模块五全景：房子、前台、门牌号、防盗门，缺一不可">
+      <defs><marker id="wsm5ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="90" y="24" width="380" height="58" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="49" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">Linux 服务器</text>
+      <text x="280" y="70" text-anchor="middle" font-size="12.5" fill="#555">网站的家，先在虚拟机里练</text>
+      <line x1="280" y1="82" x2="280" y2="106" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm5ar)"/>
+      <rect x="90" y="110" width="380" height="58" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="135" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">Nginx 门口接待</text>
+      <text x="280" y="156" text-anchor="middle" font-size="12.5" fill="#555">发页面、转接口、管证书</text>
+      <line x1="280" y1="168" x2="280" y2="192" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm5ar)"/>
+      <rect x="90" y="196" width="380" height="58" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="221" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">域名 + DNS</text>
+      <text x="280" y="242" text-anchor="middle" font-size="12.5" fill="#555">门牌号和电话簿</text>
+      <line x1="280" y1="254" x2="280" y2="278" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm5ar)"/>
+      <rect x="90" y="282" width="380" height="58" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="307" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">HTTPS</text>
+      <text x="280" y="328" text-anchor="middle" font-size="12.5" fill="#555">加密信封，验明正身</text>
+      </svg>
+      <figcaption>图：模块五全景：房子、前台、门牌号、防盗门，缺一不可</figcaption></figure>
+      <h2>现在你能做什么</h2>
+      <p><ul><li>讲清楚网站为什么需要一台 Linux 服务器，以及买不了云服务器时为什么虚拟机练的每一步都算数。</li><li>用 SSH 登录一台 Linux，查看磁盘、内存、服务状态，更新系统，知道代码、数据、日志、配置各放哪里。</li><li>写一份 Nginx 站点配置：发 Vue 静态文件、把 /api/ 转发给 Python、刷新子页面不 404。</li><li>看到 502 知道先查后端，看到 404 知道先查 try_files，改配置先检查再 reload。</li><li>讲清楚域名、DNS、A 记录、HTTPS、证书各自管什么，为什么有登录就必须 HTTPS。</li><li>背出正式上线的五步顺序，知道自己现在卡在支付方式这一步，其余都已练熟。</li></ul></p>
+      <h2>下一步</h2>
+      <p>部署的路通了，剩下的就是把前面所有模块的东西组装成一个真项目。模块六是综合项目：<a href="web-17-capstone-project.html">第 17 课</a>拿你的西语沟通桥开刀，给它做「我的常用句」多设备同步——需求怎么拆、表怎么设计、接口怎么列、Vue 页面怎么连后端，一步一步走完；<a href="web-18-launch-maintain.html">第 18 课</a>讲上线验收和长期维护：备份、日志、更新回退、安全巡检。学完模块六，你就完整走过了一遍“从想法到一个全世界能打开的网站”的全程。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>部署这件事，我见过两种极端：一种是代码还没写两行就先买服务器域名，钱花了，网站半年没做出来；另一种是网站在本机跑得好好的，死活不敢部署，怕弄坏。正确节奏就是你现在走的这条：<strong>先在本机和虚拟机里把全流程练到闭眼能走，再花钱买真家伙</strong>。花钱那天，你买的只是把练熟的流程换个地址执行，没有任何新东西要学，心里不慌。</div>
+      <h2>动手做</h2>
+      <p>1. 在虚拟机里把三课的练习连起来走一遍：SSH 登录、确认 Nginx 在跑、用假域名打开练习网站、看一眼 error.log。<br>2. 对着本页的图，口头讲一遍访客打开你网站时，请求依次经过谁、每一步谁干什么，讲不顺的地方回对应课重看。<br>3. 把正式上线五步和每步的预计花费写进笔记，标好“等支付方式”——这是你唯一的外部门槛，其余都已就绪。</p>
+      <h2>避坑</h2>
+      <p>别在代码没成型时先买服务器域名，钱花了网站没出来最打击信心；别把部署想得太神秘，它就是一套固定步骤，虚拟机里练熟了真机照搬；别跳过日志和备份的习惯养成，上线之后再补往往是在事故之后。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>模块五一句话：让网站从自己电脑搬到全世界能打开、且安全打开。</li>
+          <li>Linux 服务器是家，虚拟机练的每一步都和真服务器一样。</li>
+          <li>Nginx 是前台：发静态文件、反向代理接口、管 HTTPS 证书。</li>
+          <li>域名加 DNS 让人找得到你，HTTPS 让传输偷看不了、冒充不了。</li>
+          <li>你现在只差支付方式这一步，其余流程已经全部练通。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-16-domain-https.html">← 上一课：第 16 课：域名、DNS 与 HTTPS</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-17-capstone-project.html">下一课：第 17 课：综合项目 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

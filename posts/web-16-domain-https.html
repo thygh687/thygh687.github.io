@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 16 课：域名、DNS 与 HTTPS：让别人能找到你 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 16 课：域名、DNS 与 HTTPS：让别人能找到你</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块五：部署上线</div>
+      <p><a href="web-15-nginx.html">上一课</a>你的网站已经能在虚拟机里用 IP 地址打开了。但你不能让别人记一串数字 IP，也不能让登录密码在网络上明文裸奔。这一课讲最后两件东西：<strong>域名</strong>让别人能找到你、记得住你；<strong>HTTPS</strong>让传输的内容别人偷看不了、篡改不了。还是那句现实话：域名和云服务器你现在还买不了（没有可用的支付方式），所以这一课先把原理和流程学透，在虚拟机里用假域名练解析和证书的概念，等有了支付方式，买域名、绑服务器、签证书，一下午就能走完。</p>
+      <h2>域名是什么，DNS 又是什么</h2>
+      <p>域名就是网站的名字，比如 example.com。电脑之间互相找靠的是 IP 地址这种数字，人记不住，所以中间需要一本电话簿：你输入域名，浏览器先去问 <strong>DNS</strong>——“这个名字对应的 IP 是多少？”DNS 回答一个 IP，浏览器再拿着 IP 去连服务器。整个过程在一秒内完成，你平时根本感觉不到。</p>
+      <p>你买了域名之后，要在域名服务商那里填几条<strong>解析记录</strong>，最重要的是 A 记录：把域名指向你服务器的 IP 地址。比如 <code>@ A 203.0.113.10</code> 是说主域名指向这台服务器，<code>www A 203.0.113.10</code> 是说带 www 的也指向它。填完之后全球 DNS 要花几分钟到几小时同步，这段时间有人打开还是旧地址，叫解析生效中，不是你配错了，耐心等。还有一条你将来用得上的：MX 记录管邮件，TXT 记录常用来验证域名所有权，签证书时可能要加。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 374" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="域名让别人找到你，DNS 负责翻译，HTTPS 负责加密和验明正身">
+      <defs><marker id="w16ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="90" y="24" width="380" height="58" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="49" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">访客输入域名</text>
+      <text x="280" y="70" text-anchor="middle" font-size="12.5" fill="#555">人记名字，不记数字 IP</text>
+      <line x1="280" y1="82" x2="280" y2="106" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w16ar)"/>
+      <rect x="90" y="110" width="380" height="58" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="135" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">DNS 电话簿</text>
+      <text x="280" y="156" text-anchor="middle" font-size="12.5" fill="#555">把域名翻译成服务器 IP（A 记录）</text>
+      <line x1="280" y1="168" x2="280" y2="192" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w16ar)"/>
+      <rect x="90" y="196" width="380" height="58" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="221" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">你的服务器 Nginx 443 端口</text>
+      <text x="280" y="242" text-anchor="middle" font-size="12.5" fill="#555">出示证书，证明我就是这个域名</text>
+      <line x1="280" y1="254" x2="280" y2="278" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w16ar)"/>
+      <rect x="90" y="282" width="380" height="58" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="307" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">加密通道 HTTPS</text>
+      <text x="280" y="328" text-anchor="middle" font-size="12.5" fill="#555">密码和数据在路上是乱码，偷看不了</text>
+      </svg>
+      <figcaption>图：域名让别人找到你，DNS 负责翻译，HTTPS 负责加密和验明正身</figcaption></figure>
+      <h2>为什么必须 HTTPS，http 不行吗</h2>
+      <p>http 是明文传输：你在网页上输入的密码、登录后浏览器带的那串身份凭证（Cookie），在网络上就是一封没封口的信，路上任何一台设备——公共 Wi-Fi 的运营者、被入侵的路由器——都能看、能改。HTTPS 就是给这封信加上加密信封：内容只有你的浏览器和服务器能看懂，中间人看到的是一堆乱码；同时它还能证明“你连的确实是这个域名的主人”，防止有人冒充你的网站骗密码。</p>
+      <p>对你的项目来说，HTTPS 不是可选装饰，是必需品，三个理由：第一，你的网站有登录，密码和凭证必须加密；第二，浏览器对 http 网站会直接标“不安全”，用户一看就跑；第三，很多现代浏览器功能只在 HTTPS 下才允许用——你最熟悉的例子就是沟通桥的麦克风，网页必须在 https 下才能申请麦克风权限，http 下按钮点了也没反应。所以记住：<strong>只要网站有登录、有输入、要用麦克风摄像头，就必须 HTTPS</strong>，实际上现在所有正经网站都该是 HTTPS。</p>
+      <h2>证书从哪来：免费的 Let’s Encrypt</h2>
+      <p>HTTPS 需要一张<strong>证书</strong>，由受信任的机构签发，证明这个域名确实归你。过去证书要花钱买，现在有免费的：<strong>Let’s Encrypt</strong>，全球过半网站都在用它。签发流程是自动化的：你在服务器上跑一个叫 Certbot 的工具，它向 Let’s Encrypt 证明“这台服务器确实控制着这个域名”（通常是在网站上放一个验证文件，或加一条 DNS 记录），验证通过，证书就签下来，Certbot 还会自动帮你把 Nginx 配置改好、把 http 跳转到 https。证书有效期 90 天，Certbot 会定时自动续期，你基本不用管。</p>
+      <p>在虚拟机里练的时候要注意：Let’s Encrypt 只给真实域名、真实公网服务器签证书，虚拟机的假域名签不了。所以虚拟机阶段练的是<strong>流程认知</strong>：知道证书放哪、Nginx 配置里哪几行是管证书的（listen 443 ssl、ssl_certificate、ssl_certificate_key）、http 怎么跳转 https。想真动手，可以在虚拟机里生成一张自签名证书练配置，浏览器会警告“不受信任”——这正好让你理解：加密本身不难，难的是让浏览器信任你，而信任来自正规机构签发的证书。</p>
+      <h2>正式上线那天，顺序是什么</h2>
+      <p>等你有了支付方式，正式上线的顺序是这样的，别乱：第一，买云服务器，拿到公网 IP；第二，买域名，在解析里把 A 记录指向这个 IP，等解析生效；第三，在服务器上把虚拟机里练熟的那套原样装一遍——环境、代码、数据库、Nginx 配置（server_name 换成你的真域名）；第四，用 Certbot 签证书、开 HTTPS；第五，自己从手机流量（不用家里 Wi-Fi）打开域名，完整走一遍注册、登录、核心功能，确认全世界视角下它真的能用。</p>
+      <p>域名和服务器的选购原则也提前说清：选国际大服务商，价格透明、能自动续费的；域名一年十几欧元，服务器一个月几欧元起步，你的项目用最低配就够。不要贪便宜买来路不明的，域名被人家扣住、服务器说关就关，数据全在里面，哭都来不及。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我处理过一个小网站的事故：站长觉得“我这站没什么重要数据，http 就够了”，结果用户在咖啡馆 Wi-Fi 登录，凭证被人截走，账号被拿去发垃圾内容，站长花了一周才收拾干净。记住：<strong>只要有登录，就没有“不重要”这回事</strong>，密码是用户在别处也可能用的，责任在你。另一个经验是关于解析生效的：改完 DNS 记录别急着到处问“怎么还打不开”，先等、再用手机流量测，很多“配错了”其实只是还没同步完，乱改一通反而真配错了。</div>
+      <h2>动手做</h2>
+      <p>1. 在 Windows 上打开终端，敲 <code>nslookup example.com</code>，看 DNS 把域名翻译成了什么 IP；再敲一个你常用网站的域名，对照理解。<br>2. 在虚拟机的 hosts 文件里加一行假域名指向虚拟机 IP（Windows 的 hosts 在 <code>C:\Windows\System32\drivers\etc\hosts</code>），然后用假域名在浏览器打开你的练习网站——这就是本地版的 DNS 解析，原理和真的一样。<br>3. 在虚拟机里生成一张自签名证书，配到 Nginx 的 443 端口上，浏览器打开 https 地址，亲眼看一次“不受信任”的警告长什么样，并理解它和正规证书的区别。<br>4. 把正式上线五步顺序抄到你的笔记里，并标注每一步现在卡在哪（支付方式），将来条件一到，照单执行。</p>
+      <h2>避坑</h2>
+      <p>别觉得小网站可以不用 HTTPS，有登录就必须加密；别在解析还没生效时乱改记录，先等几小时再判断；别买来路不明的便宜域名和服务器，数据在里面，跑路了全没；别把证书私钥文件到处复制，它丢了别人就能冒充你的网站；别忘了证书要自动续期，手动续迟早会忘，过期那天网站直接被浏览器拦下；别在虚拟机阶段纠结签不了真证书，练流程和配置，原理懂了，上线那天就是照单操作。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>域名是网站的名字，DNS 是电话簿，把域名翻译成服务器 IP；A 记录是最核心的解析。</li>
+          <li>HTTPS 做两件事：加密传输防偷看，证书验明正身防冒充；有登录就必须用。</li>
+          <li>证书用免费的 Let’s Encrypt 加 Certbot 自动签发、自动续期，Nginx 负责在 443 端口出示。</li>
+          <li>虚拟机阶段用假域名和自签名证书练流程，真证书要等真域名和公网服务器。</li>
+          <li>上线顺序：买服务器 → 买域名绑解析 → 装环境部署 → 签证书开 HTTPS → 手机流量实测。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-15-nginx.html">← 上一课：第 15 课：Nginx：网站的门口接待</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-summary-m5.html">下一课：模块五小结 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

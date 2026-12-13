@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 14 课：Linux 服务器基础：网站的家 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 14 课：Linux 服务器基础：网站的家</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块五：部署上线</div>
+      <p>前面四个模块，你的网站一直住在自己的电脑里：前端页面、Python 后端、数据库，都在本机跑，地址是 127.0.0.1，关掉电脑网站就没了。这一课开始进入部署上线，第一个问题是：<strong>网站的家应该长什么样？</strong>答案是一台 Linux 服务器。先说清你的现实情况：你现在没有信用卡、PayPal 或欧盟银行卡，云服务器和域名暂时买不了——这完全不耽误学习。正确做法是<strong>先在自己电脑的虚拟机里把完整部署流程练熟</strong>，虚拟机就是一台练手的服务器；将来有了支付方式，买一台真服务器，把同样的步骤原样搬过去就行。所以这一课讲的每一步，你都能在虚拟机里真做。</p>
+      <h2>为什么服务器用 Linux，不用 Windows</h2>
+      <p>你的日常电脑用 Windows 没问题，但全世界绝大多数网站服务器跑的是 Linux，原因很实际：第一，它免费，不用买系统授权；第二，它省资源，一台很便宜的小服务器（比如 2 核 CPU、4GB 内存）跑 Linux 绰绰有余，跑 Windows 光系统就吃掉一大半；第三，它天生适合远程管理——服务器放在机房里，没有显示器，你通过网络用命令行管它，Linux 的命令行就是为这个设计的；第四，你要用的工具——Python、Nginx、PostgreSQL——在 Linux 上都是第一公民，装起来最顺，网上查到的部署教程也几乎全是 Linux 版的。</p>
+      <p>还有一个重要观念：<strong>服务器上不装桌面、不点鼠标</strong>。你和服务器之间只有一条 SSH 连接，敲命令、看文字输出。刚开始会不习惯，但这恰恰是好事：每一步操作都是文字命令，可以记录、可以复制、可以写成脚本重来一遍。图形界面点来点去，出了问题你连自己点过什么都说不清；命令行的每一步都清清楚楚。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 374" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="网站的家：一台 Linux 服务器，先在虚拟机里练，将来原样搬到云服务器">
+      <defs><marker id="w14ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="90" y="24" width="380" height="58" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="49" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">你的 Windows 电脑</text>
+      <text x="280" y="70" text-anchor="middle" font-size="12.5" fill="#555">写代码、敲 SSH 命令</text>
+      <line x1="280" y1="82" x2="280" y2="106" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w14ar)"/>
+      <rect x="90" y="110" width="380" height="58" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="135" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">虚拟机里的 Linux（现在练）/ 云服务器（以后买）</text>
+      <text x="280" y="156" text-anchor="middle" font-size="12.5" fill="#555">网站的家，24 小时开着</text>
+      <line x1="280" y1="168" x2="280" y2="192" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w14ar)"/>
+      <rect x="90" y="196" width="380" height="58" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="221" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">Nginx + Python 后端 + PostgreSQL</text>
+      <text x="280" y="242" text-anchor="middle" font-size="12.5" fill="#555">接待访客、处理逻辑、存数据</text>
+      <line x1="280" y1="254" x2="280" y2="278" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w14ar)"/>
+      <rect x="90" y="282" width="380" height="58" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="307" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">访客的浏览器</text>
+      <text x="280" y="328" text-anchor="middle" font-size="12.5" fill="#555">通过域名打开你的网站</text>
+      </svg>
+      <figcaption>图：网站的家：一台 Linux 服务器，先在虚拟机里练，将来原样搬到云服务器</figcaption></figure>
+      <h2>服务器上要装什么：一张清单</h2>
+      <p>一台干净的 Linux 服务器，装上这几样东西就成了网站的家。第一是<strong>运行环境</strong>：Python 和你的后端依赖，负责跑 FastAPI 程序。第二是<strong>数据库</strong>：PostgreSQL，存用户和数据。第三是<strong>Nginx</strong>：站在门口接待访客，下一课细讲。第四是<strong>进程守护</strong>：用 systemd 把你的后端程序登记成系统服务，这样服务器重启后网站自己就起来了，不用你半夜爬起来手动启动。第五是<strong>防火墙</strong>：只开必要的门——22 端口给你自己 SSH 登录，80 和 443 端口给访客打开网站，其他端口一律关上。</p>
+      <p>文件放哪也有规矩。网站代码通常放在 <code>/var/www/你的网站名</code> 或你自己用户目录下的一个文件夹里；数据库的数据由 PostgreSQL 自己管，你不要去动它的文件；日志放在 <code>/var/log</code> 一带；配置文件放在 <code>/etc</code> 一带。刚开始不用背，记住一条原则就行：<strong>代码、数据、日志、配置分开放</strong>，更新代码的时候不会误伤数据，查问题的时候知道去哪看日志。这和你私人存储网站把数据放在加密硬盘、程序放在别处，是同一个道理。</p>
+      <h2>SSH：你进服务器的门</h2>
+      <p>SSH 是你远程登录服务器的方式：在自己电脑上敲一条命令，就像坐到了服务器跟前。命令长这样：<code>ssh 用户名@服务器地址</code>。登录有两种方式：输密码，或者用<strong>密钥</strong>——一对文件，私钥留在你电脑上，公钥放到服务器上，登录时自动核对，不用输密码，也比密码安全得多，服务器上每天都有人拿字典猜密码，密钥是猜不出来的。正式上线后，第一件事就是改成密钥登录、关掉密码登录。</p>
+      <p>在虚拟机里练习时，流程是一样的：虚拟机装好 Linux，记下它的 IP 地址（比如 192.168.1.50 这种局域网地址），在 Windows 上打开终端，用 ssh 连过去。连上之后你看到的那个命令行提示符，就是服务器在跟你说话了。你在里面敲的每条命令，都是在服务器上执行的，不是在你自己电脑上——这一点刚开始最容易搞混，敲命令之前先看一眼提示符前面的机器名。</p>
+      <h2>日常管理就这几件事</h2>
+      <p>服务器装好之后，日常管理其实就四件事。第一是<strong>更新系统</strong>：定期把系统和软件的安全更新装上，命令是 <code>sudo apt update && sudo apt upgrade</code>（Debian/Ubuntu 系）。第二是<strong>看状态</strong>：磁盘还剩多少（<code>df -h</code>）、内存够不够（<code>free -h</code>）、你的网站服务活着没有（<code>systemctl status 你的服务名</code>）。第三是<strong>看日志</strong>：网站出问题，第一反应不是重启，而是看日志，日志会告诉你错在哪一行、什么时间开始错的。第四是<strong>备份</strong>：数据库定期导出一份，存到服务器以外的地方——服务器本身坏了，备份还在服务器上等于没备份。</p>
+      <p>还有一条纪律：<strong>不要用 root 账号日常干活</strong>。root 是超级管理员，敲错一条命令就能把系统删个精光。日常用普通用户，需要管理员权限时在命令前面加 <code>sudo</code>，它会让你确认一下——这个确认就是给你留的后悔机会。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我带过的新人，十个有八个卡在“等我买了服务器再学部署”。等着等着半年过去了，部署还是不会。真相是：部署的每一步——装环境、配 Nginx、登记服务、开防火墙——在虚拟机里和在真服务器上<strong>一模一样</strong>，区别只是最后把 IP 地址换成真服务器的。所以别等，虚拟机就是你的第一台服务器。另外提醒一句：服务器不是装好就完事的，它像一台要长期住人的房子，水电（更新）、门锁（防火墙和密钥）、保险（备份）都要管。把这些习惯在虚拟机阶段就养成，上线之后不会手忙脚乱。</div>
+      <h2>动手做</h2>
+      <p>1. 在你电脑上用虚拟机装一个 Linux（比如 Ubuntu Server），内存给 2GB、硬盘给 20GB 就够练了，记下它的局域网 IP 地址。<br>2. 在 Windows 终端里用 <code>ssh 用户名@虚拟机IP</code> 连过去，确认提示符变了，你已经在服务器里了。<br>3. 依次敲这几条命令看状态：<code>df -h</code>（磁盘）、<code>free -h</code>（内存）、<code>python3 --version</code>（Python 版本），把输出和你自己电脑上的对照一下。<br>4. 跑一遍 <code>sudo apt update</code> 更新软件清单，观察它在干什么；这一步只刷新清单，不装东西，安全。<br>5. 在服务器上建一个网站目录 <code>mkdir -p ~/mysite</code>，进去建一个 <code>index.html</code> 写一句话，再用 Python 起一个临时服务器 <code>python3 -m http.server 8000</code>，回 Windows 浏览器打开 <code>http://虚拟机IP:8000</code>，看到那句话就说明：你的网站已经住进服务器了。</p>
+      <h2>避坑</h2>
+      <p>别等买了服务器才学部署——虚拟机里练的每一步都和真服务器一样，先练熟再说；别在服务器上装桌面点鼠标，命令行每一步都可记录、可重来；别用 root 日常干活，普通用户加 sudo，敲错命令还有后悔机会；别把代码、数据、日志混在一个文件夹里，更新时误伤数据最冤枉；别把备份只存在服务器本身上，服务器坏了备份跟着一起没；别忘了防火墙只开 22、80、443，其他端口关上，门开得越多，被人摸进来的机会越大。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>服务器就是一台 24 小时开着的电脑，网站的家；用 Linux 是因为免费、省资源、适合远程命令行管理。</li>
+          <li>现在买不了云服务器没关系：虚拟机就是练手的服务器，部署步骤和真服务器一模一样。</li>
+          <li>服务器上装五样：Python 运行环境、PostgreSQL、Nginx、systemd 进程守护、防火墙。</li>
+          <li>SSH 是你进服务器的门，正式上线要用密钥登录、关掉密码登录。</li>
+          <li>日常管理四件事：更新系统、看状态、看日志、做备份；备份要存到服务器以外。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-summary-m4.html">← 上一课：模块四小结</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-15-nginx.html">下一课：第 15 课：Nginx：网站的门口接待 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

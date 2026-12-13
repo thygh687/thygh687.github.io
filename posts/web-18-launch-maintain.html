@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 18 课：上线、验收与维护：网站活下去靠什么 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 18 课：上线、验收与维护：网站活下去靠什么</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块六：综合项目</div>
+      <p><a href="web-17-capstone-project.html">上一课</a>把同步网站做出来了。这一课讲它怎么活下去。很多初学者以为上线是终点，其实上线只是网站人生的开始：数据会丢、程序会崩、证书会过期、坏人会来敲门。这一课讲四件保命的事：<strong>备份、日志、更新回退、安全巡检</strong>。先说清阶段：你的网站现在先在虚拟机和局域网里跑，这些习惯现在就养成；将来搬到云服务器、绑上域名，同一套习惯原样带过去，只是把“自己能打开”升级成“全世界能打开”。</p>
+      <h2>验收：上线前最后一遍检查</h2>
+      <p>正式对外之前，按验收标准从头到尾走一遍，不要凭感觉。清单至少包括：注册、登录、退出全流程；加一句、改一句、删一句，两端同步正确；没登录访问接口被拒绝；拿另一个账号登录，看不到第一个账号的句子（越权测试，这一条最重要）；手机和电脑各打开一次，页面不乱、按钮点得动；断网或停掉后端时，页面给出人话提示而不是白屏。每一项打勾或记录问题，问题修完重新走一遍相关项。</p>
+      <p>验收还有一层是“换个视角”：你自己测的时候用的是家里 Wi-Fi、自己的浏览器、自己的账号。将来正式上线，要用手机流量、没登录过的浏览器再测一遍，模拟一个第一次来的陌生人。你在自己环境里顺，不代表别人顺，缓存和登录状态会骗你。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="网站活下去靠四件事：验收、备份、日志、巡检，外加回退的底气">
+      <defs><marker id="w18ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="90" y="24" width="380" height="58" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="49" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">上线验收</text>
+      <text x="280" y="70" text-anchor="middle" font-size="12.5" fill="#555">按清单走，含越权测试</text>
+      <line x1="280" y1="82" x2="280" y2="106" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w18ar)"/>
+      <rect x="90" y="110" width="380" height="58" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="135" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">自动备份 + 异地存 + 演练恢复</text>
+      <text x="280" y="156" text-anchor="middle" font-size="12.5" fill="#555">数据是命，备份没恢复过等于没有</text>
+      <line x1="280" y1="168" x2="280" y2="192" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w18ar)"/>
+      <rect x="90" y="196" width="380" height="58" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="221" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">日志三处</text>
+      <text x="280" y="242" text-anchor="middle" font-size="12.5" fill="#555">Nginx、后端、系统，出事先看它</text>
+      <line x1="280" y1="254" x2="280" y2="278" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w18ar)"/>
+      <rect x="90" y="282" width="380" height="58" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="307" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">更新先测后发，出事先回退</text>
+      <text x="280" y="328" text-anchor="middle" font-size="12.5" fill="#555">正式环境不边查边改</text>
+      <line x1="280" y1="340" x2="280" y2="364" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w18ar)"/>
+      <rect x="90" y="368" width="380" height="58" rx="8" fill="#fff7ed" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="393" text-anchor="middle" font-size="15" font-weight="bold" fill="#1a1a2e">每月安全巡检</text>
+      <text x="280" y="414" text-anchor="middle" font-size="12.5" fill="#555">更新、防火墙、密钥、证书、备份</text>
+      </svg>
+      <figcaption>图：网站活下去靠四件事：验收、备份、日志、巡检，外加回退的底气</figcaption></figure>
+      <h2>备份：数据丢了怎么办</h2>
+      <p>网站最值钱的不是代码，是数据。代码丢了可以重写，用户的常用句丢了就是丢了。备份规矩三条。第一，<strong>定期自动备份数据库</strong>：PostgreSQL 用 pg_dump 导出成一个文件，每天一次，保留最近七天，写成定时任务自动跑，不靠人记性。第二，<strong>备份存到服务器以外</strong>：下载到你自己电脑、或另一块硬盘，服务器整机坏了备份还在。第三，<strong>备份要演练恢复</strong>：没恢复过的备份等于没有备份——定期拿一份备份在虚拟机里恢复一遍，确认数据真的能回来，流程真的走得通。</p>
+      <p>代码也要有备份，那就是版本管理：每次改动提交一次，写清改了什么。这样任何时候都能回到上一个能用的版本，这和学习开发第 19 课讲的发布回退是同一件事。数据备份加代码版本，两样齐了，你才敢放心改东西。</p>
+      <h2>日志：出问题先看它</h2>
+      <p>网站半夜崩了，你早上起来怎么知道发生了什么？靠日志。三个地方要看：Nginx 的 access.log 和 error.log，记谁访问过、转发时出过什么错；后端程序自己的日志，记每个接口的调用和报错堆栈；系统日志，记服务启停和系统事件。看日志的顺序是：先确认问题从什么时间开始，再找那个时间点前后的报错行，最后顺着报错定位到代码。</p>
+      <p>日志也要管：它会一直长大，不清理能把磁盘塞满，磁盘满了网站就瘫了。系统有 logrotate 工具自动切分和清理旧日志，确认它开着就行。还有一条：日志里不要记密码和完整凭证，日志文件本身也要当敏感数据看，别随便发给别人。</p>
+      <h2>更新、回退与安全巡检</h2>
+      <p>更新网站的规矩：先在虚拟机或测试环境把新版跑通，再往正式环境发；发之前备份数据库；发的时候记版本号和改动说明；发完立刻按验收清单走核心流程。新版出问题，不要在正式环境上边查边改，先<strong>回退</strong>到上一个能用的版本让用户恢复正常，再慢慢修，修好发修订版。这条和桌面软件的回退完全一样，网站只是回退速度更快。</p>
+      <p>安全巡检每月至少一次，就查这几样：系统和软件更新装了没有；防火墙是不是只开 22、80、443；SSH 是不是密钥登录、密码登录关了没有；有没有陌生账号、陌生登录记录；证书还有多少天过期、自动续期还正常吗；备份最近一次成功是什么时候、恢复演练做过没有。把这张清单写下来贴在手边，巡检时逐项打勾。网站的安全不是一次设置好的，是每月巡出来的。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我见过最痛的一次事故：一个小网站数据库被误删，站长说“我有备份”，打开一看，备份任务三个月前就失败了，一直没人发现，备份文件全是空的。从那以后我立规矩：<strong>备份不但要自动跑，还要有人定期确认它成功、并且亲手恢复过一次</strong>。另一个经验关于更新：永远不要在正式环境直接改代码调试，压力之下越改越乱。先回退、再排查，是专业和业余的分界线。</div>
+      <h2>动手做</h2>
+      <p>1. 给你的同步网站写一张验收清单，至少八项，包含越权测试，逐项走一遍打勾。<br>2. 在虚拟机里给数据库做一次手动备份，删掉测试数据，再恢复回来，亲手验证备份真的有用。<br>3. 找到 Nginx 和后端的日志文件，各看最后二十行，认出哪一行是正常访问、哪一行是报错。<br>4. 演练一次回退：把网站退到上一个版本，确认数据还在、功能正常，再升回来。<br>5. 把每月安全巡检清单写进你的笔记，定一个固定日期，比如每月 1 号。</p>
+      <h2>避坑</h2>
+      <p>别只备份不演练恢复，没恢复过的备份等于没有；别把备份只存在服务器本身；别在正式环境边查边改，出事先回退；别让日志无限长大塞满磁盘，确认自动清理开着；别在日志里记密码和凭证；别上线后就不管了，系统更新、证书续期、备份确认，每月巡检一次都不能省。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>上线不是终点，维护才是网站的日常。</li>
+          <li>验收按清单走，越权测试最重要，还要用陌生人视角再测一遍。</li>
+          <li>备份三规矩：自动定期、存到服务器以外、演练过恢复。</li>
+          <li>出问题先看日志：Nginx、后端、系统三处，按时间定位。</li>
+          <li>更新先测后发、出事先回退；安全每月巡检一次，逐项打勾。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-17-capstone-project.html">← 上一课：第 17 课：综合项目</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-summary-m6.html">下一课：模块六小结与全课收尾 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
