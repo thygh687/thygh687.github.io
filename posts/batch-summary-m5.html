@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理 模块五小结与全课收尾：重复的活，交给批处理 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理 模块五小结与全课收尾：重复的活，交给批处理</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块五：综合项目</div>
+
+      <p>全课收尾。回头看你出发时的状态：听说过批处理，觉得能提高工作效率，但「朦胧无知」，不知道从哪学起。现在你手里有一个自己组装的维修工具箱，菜单、确认、日志、容错齐全。这一页把五个模块串起来，看这条路是怎么走的，也把下一步指清楚。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="批处理全课五模块——从看懂一行命令，到组装自己的工具箱">
+          <defs><marker id="bs5ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="110" y="24" width="340" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="48" text-anchor="middle" font-size="15" fill="#1a1a2e">模块一 看懂改动</text>
+          <text x="280" y="67" text-anchor="middle" font-size="12" fill="#666">echo、pause、变量，先会改别人的脚本</text>
+          <line x1="280" y1="80" x2="280" y2="98" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs5ar)"/>
+          <rect x="110" y="102" width="340" height="54" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="126" text-anchor="middle" font-size="15" fill="#1a1a2e">模块二 文件文件夹</text>
+          <text x="280" y="145" text-anchor="middle" font-size="12" fill="#666">复制、备份、路径，动文件有分寸</text>
+          <line x1="280" y1="158" x2="280" y2="176" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs5ar)"/>
+          <rect x="110" y="180" width="340" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="204" text-anchor="middle" font-size="15" fill="#1a1a2e">模块三 维修命令</text>
+          <text x="280" y="223" text-anchor="middle" font-size="12" fill="#666">查系统、查网络、出报告</text>
+          <line x1="280" y1="236" x2="280" y2="254" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs5ar)"/>
+          <rect x="110" y="258" width="340" height="54" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="282" text-anchor="middle" font-size="15" fill="#1a1a2e">模块四 判断循环菜单</text>
+          <text x="280" y="301" text-anchor="middle" font-size="12" fill="#666">会问、会选、批量、留日志</text>
+          <line x1="280" y1="314" x2="280" y2="332" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs5ar)"/>
+          <rect x="110" y="336" width="340" height="54" rx="8" fill="#eef2ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="360" text-anchor="middle" font-size="15" fill="#1a1a2e">模块五 综合项目</text>
+          <text x="280" y="379" text-anchor="middle" font-size="12" fill="#666">组装工具箱，安全总账，PowerShell 之路</text>
+        </svg>
+        <figcaption>图：批处理全课五模块——从看懂一行命令，到组装自己的工具箱</figcaption>
+      </figure>
+      <h2>五个模块是怎么连起来的</h2>
+      <p><strong>模块一</strong>解决「看懂」：批处理就是一行一条命令的文本文件，echo 显示、pause 停住、set 存变量。先学会改别人的脚本，恐惧感就没了——它不是什么高深的东西，就是把你手动敲的命令写下来自动敲。</p>
+      <p><strong>模块二</strong>解决「动文件」：复制、备份、改名、路径锚定。维修里一半的活是搬文件，这一模块让你搬得快、搬得准、不误伤。</p>
+      <p><strong>模块三</strong>解决「查情况」：systeminfo、ipconfig、ping、nslookup，把结果存成报告。远程维修先摸清客户电脑的底，这几条命令就是你的眼睛。</p>
+      <p><strong>模块四</strong>解决「像工具」：set /p 提问、if 判断、goto 菜单、for 批量、errorlevel 查成绩、日志留痕。脚本从一串命令变成会商量、会分流、会交代的工具。</p>
+      <p><strong>模块五</strong>解决「成体系」：把零件组装成维修工具箱，安全规矩收成总清单，并看清天花板和 PowerShell 的下一步。学到这里，批处理对你不再是听说过的概念，而是每天能用的生产力。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>看懂并改动别人的批处理，知道每一行在干什么、改哪里安全。</li>
+        <li>写一键工具：查系统、查网络、出报告、备份文件夹，双击就跑。</li>
+        <li>做数字菜单工具箱，输错回菜单，写操作先确认、默认取消。</li>
+        <li>批量处理文件：改名、复制，先预演确认再执行，不误伤。</li>
+        <li>每一步查成功失败、全程写日志，远程维修有证据、能复盘。</li>
+        <li>守安全规矩：ASCII、管理员分清、下载脚本先看再跑、留旧版。</li>
+      </ul>
+      <h2>下一步</h2>
+      <p>先用工具箱真修一个月的电脑，把「别扭清单」记下来：缺什么功能、哪一步还得手动、哪个判断做不出来。清单攒够了，就带着这些具体问题上 PowerShell，学得最快。工具箱本身也可以继续长：加清理临时文件、加一键打开常用工具、加客户信息记录——但每次只加一件，先单独写通再并入，并完把菜单点一遍。重复的活交给批处理，你的时间留给判断和沟通，那才是维修里真正值钱的部分。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>五模块一条路：看懂改动 → 动文件 → 查情况 → 判断循环菜单 → 组装工具箱。</li>
+          <li>你已经能独立写带菜单、确认、日志的维修工具，重复的活交给批处理。</li>
+          <li>安全规矩是底线：预演、确认、ASCII、先看再跑、留日志留旧版。</li>
+          <li>下一步先用熟工具箱，攒别扭清单，再带着问题学 PowerShell。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-16-safety-powershell.html">← 上一课：第 16 课：安全规矩与下一步</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="../batch-course.html">回到批处理课程主页 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理 第 16 课：安全规矩与下一步：从批处理到 PowerShell · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理 第 16 课：安全规矩与下一步：从批处理到 PowerShell</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块五：综合项目</div>
+
+      <p>最后一课讲两件事：一是把全课的安全规矩收成一张总清单，贴在你写每个脚本之前先过一遍；二是批处理之后往哪走——<strong>PowerShell</strong>。批处理能解决你八成的效率问题，但它有天花板：处理复杂数据、调用系统深层功能、写大一点的逻辑，它就力不从心了。知道天花板在哪、下一层是什么，你的学习路线才完整。这一课不学新批处理命令，学的是判断力。</p>
+      <h2>安全规矩总清单</h2>
+      <p><strong>第一，先预演再执行。</strong>批量和删除操作，先把命令写成 echo 看清单，确认范围和对象，再真动手。脚本跑得越快，你确认得越要慢。</p>
+      <p><strong>第二，写操作先确认，默认取消。</strong>删除、覆盖、改设置，开头显示将要动什么，等明确的 Y 才继续。用户打错、打空、手抖，结果都应该是「什么都没发生」。</p>
+      <p><strong>第三，只在该动的地方动。</strong>路径用 %~dp0 锚定脚本自己的位置，循环前 cd 进目标文件夹，递归先想清范围。绝不在没确认过的目录里批量操作。</p>
+      <p><strong>第四，.bat 只写 ASCII。</strong>中文提示在西班牙语 Windows 上乱码甚至报错，提示一律英文，中文说明写 README。账户名、文件夹名不要假设英文，Guest 在你的系统里叫 Invitado，能用编号和路径认的就别用名字认。</p>
+      <p><strong>第五，管理员权限分清。</strong>查信息不用管理员；改系统设置才右键以管理员身份运行。脚本需要管理员时，开头先检查、没权限就明确告诉用户，而不是跑一半报错。</p>
+      <p><strong>第六，网上下载的脚本先看再跑。</strong>右键编辑，看懂每一行再双击；看不懂的、带删除和改设置的、要求关杀毒的，一律不跑。批处理能做的事和你亲手敲命令一样多，恶意脚本也是这个道理。</p>
+      <p><strong>第七，过程留日志，改版留旧版。</strong>日志不记密码隐私；工具箱改之前复制一份旧版，改坏了能退回去。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="从批处理到 PowerShell——先把这一层用熟，天花板到了再上楼">
+          <defs><marker id="b16ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="110" y="24" width="340" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="48" text-anchor="middle" font-size="15" fill="#1a1a2e">批处理：重复固定步骤</text>
+          <text x="280" y="67" text-anchor="middle" font-size="12" fill="#666">菜单、备份、查信息、出报告，够用又稳</text>
+          <line x1="280" y1="80" x2="280" y2="98" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b16ar)"/>
+          <rect x="110" y="102" width="340" height="54" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="126" text-anchor="middle" font-size="15" fill="#1a1a2e">天花板出现</text>
+          <text x="280" y="145" text-anchor="middle" font-size="12" fill="#666">复杂数据、深层系统功能、大逻辑开始吃力</text>
+          <line x1="280" y1="158" x2="280" y2="176" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b16ar)"/>
+          <rect x="110" y="180" width="340" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="204" text-anchor="middle" font-size="15" fill="#1a1a2e">PowerShell：下一层</text>
+          <text x="280" y="223" text-anchor="middle" font-size="12" fill="#666">命令更强，能处理对象和数据</text>
+          <line x1="280" y1="236" x2="280" y2="254" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b16ar)"/>
+          <rect x="110" y="258" width="340" height="54" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="282" text-anchor="middle" font-size="15" fill="#1a1a2e">概念全通用</text>
+          <text x="280" y="301" text-anchor="middle" font-size="12" fill="#666">变量、判断、循环、日志，换个写法继续用</text>
+        </svg>
+        <figcaption>图：从批处理到 PowerShell——先把这一层用熟，天花板到了再上楼</figcaption>
+      </figure>
+      <h2>什么时候该上 PowerShell</h2>
+      <p>判断标准很简单：<strong>批处理写起来开始别扭，就是时候了</strong>。比如你想按文件大小排序列出最大的十个、想把系统信息挑字段存成表格、想批量改一堆注册表或服务设置——批处理不是做不到，是写出来又长又脆。PowerShell 是 Windows 自带的更强脚本工具：命令叫 cmdlet，长得像 Get-ChildItem、Get-Process 这种动词加名词；它处理的是<strong>对象</strong>而不是纯文字，查出来的进程能直接按内存排序、筛选，不用像批处理那样对着文字切来切去。</p>
+      <p>好消息是：你在批处理里学的概念——变量、判断、循环、函数、日志、安全规矩——到了 PowerShell 里全部通用，只是写法换了。变量从 %name% 变成 $name，判断从 if goto 变成 if 加大括号，循环从 for %%F 变成 foreach。先把批处理用熟、用出真工具，再上 PowerShell，你会发现它一点都不陌生。</p>
+      <p>一个提醒：PowerShell 默认不让运行脚本文件（执行策略），这是防恶意脚本的。网上教程常让你一上来就把策略改成无限制，<strong>不要照做</strong>。正确做法是只对自己写的脚本、只在当前窗口临时放行，细节等你正式学 PowerShell 时我们细讲。安全规矩不因为换了工具就放松。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我见过两种极端：一种人批处理还没用熟就跳去学 PowerShell，两个都半生不熟；另一种人批处理用到天荒地老，明明一小时的活硬用批处理绕三天。正确的节奏是：批处理先做出真工具、用出真效率，工作中真切感到「这件事批处理写着别扭」了，再带着具体问题去学 PowerShell，那时候学得最快。你现在的工具箱就是最好的起点，先用它修一个月的电脑，缺什么功能、哪里别扭，记下来，那就是你的下一课表。</div>
+      <h2>动手做</h2>
+      <p>1. 把安全规矩七条抄到你的 README 或记事本里，写每个新脚本之前先过一遍，养成习惯。<br>2. 打开 PowerShell（开始菜单搜 PowerShell），只敲三条只读命令感受一下：<code>Get-ChildItem</code> 列文件、<code>Get-Process</code> 列进程、<code>Get-Date</code> 看时间。不改任何设置，看完关掉。<br>3. 回顾你的工具箱，列一张「别扭清单」：哪个功能批处理写着费劲、哪个想加的功能做不出来。清单就是以后学 PowerShell 的理由和顺序。<br>4. 把工具箱和练习脚本整理进一个固定文件夹，旧版留底、README 写清每个脚本干什么，这就是你的工具库第一版。</p>
+      <h2>避坑</h2>
+      <p>下载的脚本不看就双击，批处理能删文件改设置，恶意脚本同理；为跑脚本把 PowerShell 执行策略改成无限制，等于拆掉防盗门；批处理没用熟就跳级，两个工具都半生不熟；安全规矩只记不用，写脚本前不过清单，迟早在客户电脑上闯祸；日志和脚本里写密码客户隐私，工具是要拿出去用的；工具箱不留旧版，改坏了没退路。</p>
+      <p>全课到这里就讲完了，<a href="batch-summary-m5.html">模块五小结</a>把五个模块串起来收尾，看看你从「朦胧无知」走到了哪一步。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>安全七规矩：先预演、写操作确认默认取消、只动该动的地方、.bat 只写 ASCII、管理员分清、下载脚本先看再跑、留日志留旧版。</li>
+          <li>批处理的天花板是复杂数据和深层系统功能，写着别扭了就是上 PowerShell 的时候。</li>
+          <li>PowerShell 处理对象不只是文字，命令是动词加名词；批处理学的概念全部通用。</li>
+          <li>不要为跑脚本拆掉执行策略；先把工具箱用出真效率，别扭清单就是下一课表。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-15-repair-toolbox.html">← 上一课：第 15 课：综合项目</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-summary-m5.html">下一课：模块五小结 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理 第 15 课：综合项目：做你的维修工具箱 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理 第 15 课：综合项目：做你的维修工具箱</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块五：综合项目</div>
+
+      <p>这一课是全课的综合项目：把前面十四课学的东西组装成一个真工具——<strong>你的维修工具箱</strong>。一个 bat 文件，双击打开是菜单：1 查系统、2 查网络、3 出完整报告、4 备份文件夹、0 退出。每项功能带确认或容错，每一步写日志，输错回菜单。远程维修时，你不用再满文件夹找脚本、不用一条一条敲命令，打开工具箱按数字就行。这一课不学新命令，学的是<strong>组装</strong>：零件你都认识，看它们怎么拼成一个整体，以及拼的时候顺序为什么这样排。</p>
+      <h2>先想清楚结构，再写代码</h2>
+      <p>组装之前先在纸上列三件事。第一，<strong>功能清单</strong>：只放维修最高频的四件——查系统（电脑什么配置、什么系统）、查网络（通不通、DNS 对不对）、出报告（系统加网络存成一个 txt，能发回来）、备份（把指定文件夹复制一份）。功能贪多是工具箱的大忌，先四件用熟，以后往里加。</p>
+      <p>第二，<strong>每件功能的安全等级</strong>：查系统、查网络、出报告都是只读的，看一眼不改变任何东西，可以直接跑；备份要写文件，跑之前必须显示源和目标、等确认，默认取消——第 11 课的规矩在这里落地。第三，<strong>日志</strong>：工具箱一打开就记一行开始，每件功能做完记结果，退出记一行结束，一次维修的完整过程都在一个 repair-log.txt 里。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 342" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="维修工具箱结构——菜单分流，只读直跑，写操作先确认，全程留痕">
+          <defs><marker id="b15ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="110" y="24" width="340" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="48" text-anchor="middle" font-size="15" fill="#1a1a2e">主菜单</text>
+          <text x="280" y="67" text-anchor="middle" font-size="12" fill="#666">1 查系统 2 查网络 3 出报告 4 备份 0 退出</text>
+          <line x1="280" y1="80" x2="280" y2="98" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b15ar)"/>
+          <rect x="110" y="102" width="340" height="54" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="126" text-anchor="middle" font-size="15" fill="#1a1a2e">只读功能直接跑</text>
+          <text x="280" y="145" text-anchor="middle" font-size="12" fill="#666">查系统 / 查网络 / 出报告，不改变电脑</text>
+          <line x1="280" y1="158" x2="280" y2="176" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b15ar)"/>
+          <rect x="110" y="180" width="340" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="204" text-anchor="middle" font-size="15" fill="#1a1a2e">备份先确认</text>
+          <text x="280" y="223" text-anchor="middle" font-size="12" fill="#666">显示源和目标，等 Y 才复制，默认取消</text>
+          <line x1="280" y1="236" x2="280" y2="254" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b15ar)"/>
+          <rect x="110" y="258" width="340" height="54" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="282" text-anchor="middle" font-size="15" fill="#1a1a2e">全程写日志</text>
+          <text x="280" y="301" text-anchor="middle" font-size="12" fill="#666">每步结果带时间记进 repair-log.txt</text>
+        </svg>
+        <figcaption>图：维修工具箱结构——菜单分流，只读直跑，写操作先确认，全程留痕</figcaption>
+      </figure>
+      <h2>完整代码：逐段看它怎么拼</h2>
+      <p>下面是完整工具箱，抄进练习文件夹就能跑。注意组织方式：主菜单用 goto 转圈，每件功能是一个标签段，段末 goto menu；备份段里嵌了确认和成绩判断。代码长，但每一段你都学过：</p>
+      <pre><code>@echo off
+title Repair Toolbox
+set log=%~dp0repair-log.txt
+echo [%date% %time%] Toolbox opened &gt;&gt; &quot;%log%&quot;
+:menu
+cls
+echo ==============================
+echo   REPAIR TOOLBOX
+echo ==============================
+echo   1 - System info
+echo   2 - Network check
+echo   3 - Full report to file
+echo   4 - Backup practice folder
+echo   0 - Exit
+echo ==============================
+set choice=
+set /p choice=Type a number and press Enter:
+if &quot;%choice%&quot;==&quot;1&quot; goto do_system
+if &quot;%choice%&quot;==&quot;2&quot; goto do_network
+if &quot;%choice%&quot;==&quot;3&quot; goto do_report
+if &quot;%choice%&quot;==&quot;4&quot; goto do_backup
+if &quot;%choice%&quot;==&quot;0&quot; goto end
+echo Wrong choice. Try again.
+pause
+goto menu
+:do_system
+systeminfo | findstr /C:&quot;OS Name&quot; /C:&quot;OS Version&quot; /C:&quot;System Model&quot; /C:&quot;Total Physical Memory&quot;
+echo [%date% %time%] System info shown &gt;&gt; &quot;%log%&quot;
+pause
+goto menu
+:do_network
+ping -n 1 example.org &gt;nul
+if errorlevel 1 goto net_fail
+echo Network OK.
+echo [%date% %time%] Network OK &gt;&gt; &quot;%log%&quot;
+goto net_done
+:net_fail
+echo Network FAILED. Check cable, Wi-Fi and DNS.
+echo [%date% %time%] Network FAILED &gt;&gt; &quot;%log%&quot;
+:net_done
+pause
+goto menu
+:do_report
+set report=%~dp0system-report.txt
+echo ==== SYSTEM INFO ==== &gt; &quot;%report%&quot;
+systeminfo &gt;&gt; &quot;%report%&quot;
+echo. &gt;&gt; &quot;%report%&quot;
+echo ==== NETWORK CONFIG ==== &gt;&gt; &quot;%report%&quot;
+ipconfig /all &gt;&gt; &quot;%report%&quot;
+echo Report saved: %report%
+echo [%date% %time%] Report saved &gt;&gt; &quot;%log%&quot;
+pause
+goto menu
+:do_backup
+set src=%~dp0practice-files
+set dst=%~dp0backup
+if not exist &quot;%src%&quot; goto no_src
+echo Source: %src%
+echo Backup: %dst%
+set answer=
+set /p answer=Start backup? Type Y and press Enter:
+if /i &quot;%answer%&quot;==&quot;y&quot; goto backup_run
+echo Cancelled.
+echo [%date% %time%] Backup cancelled by user &gt;&gt; &quot;%log%&quot;
+pause
+goto menu
+:backup_run
+robocopy &quot;%src%&quot; &quot;%dst%&quot; /E &gt;nul
+if errorlevel 8 goto backup_fail
+echo Backup finished.
+echo [%date% %time%] Backup OK &gt;&gt; &quot;%log%&quot;
+pause
+goto menu
+:backup_fail
+echo Backup FAILED. Check the folders and disk space.
+echo [%date% %time%] Backup FAILED &gt;&gt; &quot;%log%&quot;
+pause
+goto menu
+:no_src
+echo Source folder not found: %src%
+pause
+goto menu
+:end
+echo [%date% %time%] Toolbox closed &gt;&gt; &quot;%log%&quot;
+echo Bye.
+pause</code></pre>
+      <p>几个组装要点。一是<strong>查系统用了 findstr 过滤</strong>：systeminfo 输出几十行，维修时真正要看的就操作系统、型号、内存几行，过滤后一屏看清；注意西班牙语 Windows 上这些行的文字是西班牙语的，findstr 的关键词可能对不上——对不上就把过滤去掉看全文，或者按客户系统语言改关键词，这正是「不要假设英文名」那条规矩的实战。二是<strong>每段都写日志</strong>，包括用户取消备份这种「没做」的事也记，事后才完整。三是<strong>备份段最长</strong>，因为它要确认、要查源在不在、要查成绩——写操作永远比只读操作多几道手续，这是应该的。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>工具箱的价值不在功能多，在于你远程时手忙脚乱也能用对。所以菜单文字要短、数字要好按、每段做完都 pause 让你看清再回菜单。我的工具箱演进规矩是：新功能先在练习文件夹单独写通、测过，再并进工具箱，绝不直接在工具箱里边写边试；每次并完把整个菜单从头到尾点一遍，确认老功能没被新代码影响。工具箱是你吃饭的家伙，它的稳定性比多一个功能重要得多。</div>
+      <h2>动手做</h2>
+      <p>1. 把完整代码抄成 <code>toolbox.bat</code> 放练习文件夹（先确保 practice-files 文件夹存在），双击运行，把 1、2、3、4 依次跑一遍，4 先故意答 n 取消，再答 y 真备份，最后选 0 退出。<br>2. 打开 repair-log.txt，检查一次完整使用过程是不是都记下来了：打开、每件功能、取消、退出。<br>3. 看查系统那段在你的西班牙语 Windows 上 findstr 过滤出东西没有；如果一片空白，把关键词换成你系统里实际的西班牙语文字，或者去掉过滤看全文，把结论记在 README 里。<br>4. 给工具箱加第 5 项「Open log folder」打开日志所在文件夹，先单独写通再并进菜单，并完把整个菜单点一遍。</p>
+      <h2>避坑</h2>
+      <p>功能贪多，菜单列十几项远程时看花眼，先四件高频用熟再加；新功能直接写进工具箱边写边试，把好用的老功能改坏，先单独写通再并入；写操作不确认直接跑，备份覆盖了什么都不知道；findstr 关键词假设英文，西班牙语系统上过滤出一片空白还以为命令坏了；日志只记成功不记取消和失败，事后拼不出完整过程；工具箱只放一份在桌面，改坏了没退路，改之前先复制一份旧版留底。</p>
+      <p>工具箱做出来了，<a href="batch-16-safety-powershell.html">下一课</a>收总账：安全规矩全清单，和批处理之后往 PowerShell 走的路。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>维修工具箱 = 菜单骨架 + 四件高频功能：查系统、查网络、出报告、备份。</li>
+          <li>只读功能直接跑，写操作先显示、等确认、默认取消，安全等级分开对待。</li>
+          <li>全程写日志，包括取消和失败，一次维修过程完整留痕。</li>
+          <li>新功能先单独写通再并入，并完把整个菜单点一遍；改之前留一份旧版。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-summary-m4.html">← 上一课：模块四小结</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-16-safety-powershell.html">下一课：第 16 课：安全规矩与下一步 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
