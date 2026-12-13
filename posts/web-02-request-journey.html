@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 2 课：一次点击的一生：从浏览器到数据库再回来 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 2 课：一次点击的一生：从浏览器到数据库再回来</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块一：网站全景</div>
+      <p><a href="web-01-what-is-a-website.html">上一课</a>我们把网站的六层摆开看了一遍。这一课换一个视角：跟着一次真实的点击走完全程。场景就用你以后要做的功能——在沟通桥里点「保存常用句」，把「这个多少钱」存下来，手机和电脑都能看到。这一下点击，在不到一秒里要旅行很远：从你的手指，到浏览器，到网络，到服务器门口的 Nginx，到后端程序，到数据库，再原路返回，最后页面上多出一行字。把这一趟走明白，你就理解了全栈开发最核心的一件事：<strong>请求和响应</strong>。后面学前端、后端、数据库，学的都是这一趟旅行的某一段。</p>
+      <h2>第一步：点击先被前端接住</h2>
+      <p>你在页面上点「保存」按钮，最先干活的是前端的 JavaScript。它做三件事：收集数据（输入框里你打的中文和西语）、做初步检查（是不是空的、是不是太长）、把数据打包成一个<strong>请求</strong>发出去。打包的格式叫 JSON，长得像这样：<code>{"zh": "这个多少钱", "es": "¿Cuánto cuesta esto?"}</code>——就是学习开发第 5 课讲过的字典，写成文字的样子。请求里还带着三样东西：去哪（一个地址，比如 <code>/api/phrases</code>）、干什么（一个动作词，保存用 POST，查询用 GET，删除用 DELETE）、你是谁（登录后浏览器保管的一张「通行证」，每次请求自动带上）。这三样——地址、动作、数据——就是前后端之间说话的全部规矩，模块三写后端时你会亲手定这些规矩。</p>
+      <h2>第二步：请求上路，先找路再敲门</h2>
+      <p>请求离开浏览器之前，浏览器要先知道服务器在哪。如果这是你第一次访问这个网站，浏览器会先问 DNS：「这个域名对应的数字地址是什么？」拿到地址之后，它和服务器建立一条加密连接（https），之后所有对话都在这条加密通道里走，路上的人看不懂内容。连接建好，请求正式出发，穿过你家的路由器、运营商的网络，到达服务器。这一段在学习开发和网络安全课里都讲过，你只要记住结论：<strong>请求在路上是加密的，但它最终要敲开服务器的门，而第一个接待它的不是后端，是 Nginx。</strong></p>
+      <h2>第三步：Nginx 分流，后端干活</h2>
+      <p>Nginx 收到请求，先看地址：如果是 <code>/api/</code> 开头的，说明这是要数据、要干活的，转交给后端程序；如果是页面文件、图片、样式表，它自己从硬盘里拿出来直接发，根本不打扰后端。这次保存常用句的请求地址是 <code>/api/phrases</code>，所以被转交给了 Python 后端。后端收到后按顺序做四件事：<strong>认人</strong>——看通行证，确认你是登录用户；<strong>验数据</strong>——中文和西语是不是都填了、长度合不合理、有没有夹带不该有的东西；<strong>守规矩</strong>——这个用户最多能存多少条、这条是不是重复了；<strong>存数据</strong>——把这一行写进数据库，标上是谁存的、什么时候存的。任何一步不通过，后端就回一个明确的错误，比如「还没登录」或「内容太长」，前端收到后把提示显示给你看。注意：前端在第一步也做过检查，但那只是为了体验好、反应快；<strong>真正算数的是后端的检查</strong>，因为前端的检查用户可以绕过，后端的绕不过。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一次点击的请求响应流程图">
+          <defs>
+            <marker id="w2ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="30" y="60" width="110" height="52" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="85" y="83" text-anchor="middle" font-size="14" fill="#1a1a2e">① 你点击保存</text>
+          <text x="85" y="101" text-anchor="middle" font-size="12" fill="#666">前端打包 JSON</text>
+          <rect x="225" y="60" width="110" height="52" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="83" text-anchor="middle" font-size="14" fill="#1a1a2e">② Nginx 接待</text>
+          <text x="280" y="101" text-anchor="middle" font-size="12" fill="#666">/api/ 转交后端</text>
+          <rect x="420" y="60" width="110" height="52" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="475" y="83" text-anchor="middle" font-size="14" fill="#1a1a2e">③ 后端检查</text>
+          <text x="475" y="101" text-anchor="middle" font-size="12" fill="#666">认人 · 验数据</text>
+          <rect x="420" y="190" width="110" height="52" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="475" y="213" text-anchor="middle" font-size="14" fill="#1a1a2e">④ 数据库</text>
+          <text x="475" y="231" text-anchor="middle" font-size="12" fill="#666">存下一行记录</text>
+          <rect x="225" y="190" width="110" height="52" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="213" text-anchor="middle" font-size="14" fill="#1a1a2e">⑤ 返回结果</text>
+          <text x="280" y="231" text-anchor="middle" font-size="12" fill="#666">成功或错误原因</text>
+          <rect x="30" y="190" width="110" height="52" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="85" y="213" text-anchor="middle" font-size="14" fill="#1a1a2e">⑥ 页面更新</text>
+          <text x="85" y="231" text-anchor="middle" font-size="12" fill="#666">列表多出一行</text>
+          <line x1="140" y1="86" x2="223" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w2ar)"/>
+          <line x1="335" y1="86" x2="418" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w2ar)"/>
+          <line x1="475" y1="112" x2="475" y2="188" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w2ar)"/>
+          <line x1="420" y1="216" x2="337" y2="216" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w2ar)"/>
+          <line x1="225" y1="216" x2="142" y2="216" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w2ar)"/>
+          <text x="280" y="295" text-anchor="middle" font-size="13" fill="#666">请求去、响应回，中间任何一步失败，都要回一个说得清的错误</text>
+        </svg>
+        <figcaption>图：一次点击的一生——前端打包、Nginx 分流、后端检查、数据库落存、结果原路返回</figcaption>
+      </figure>
+      <h2>第四步：响应原路返回，页面自己更新</h2>
+      <p>数据库存好之后，后端把结果打包成<strong>响应</strong>发回去：成功就带上刚存好的那条记录（包括数据库给它编的号），失败就带上错误原因。响应穿过 Nginx、穿过加密通道，回到浏览器。前端的 JavaScript 一直在等这个回音，收到后把新记录加进页面列表里，你就看到「保存成功，列表多了一行」。注意整个过程<strong>页面没有刷新</strong>：老式网站点一下整个页面重载，现在的做法是只换数据、不换页面，这就是 JavaScript 里 fetch 干的事，第 5 课会亲手写。还有一个细节值得记住：从点击到看到结果，中间任何一步都可能出问题——断网、服务器忙、登录过期、数据不合法。好的网站不是不出问题，而是<strong>每一步出问题都回一个说得清的错误</strong>，让用户知道发生了什么、该怎么办，而不是转圈转到天荒地老，或者只弹一句「出错了」。</p>
+      <h2>这一趟旅行里，时间都花在哪</h2>
+      <p>你可能会问：这一趟听起来很长，为什么感觉是一瞬间？因为每一步都很快：前端打包是毫秒级，网络往返在同城几十毫秒，后端检查和数据库写入也是毫秒级，加起来通常不到半秒。真正慢的往往是两种情况：一是服务器离用户太远（你在西班牙，服务器在地球另一边，每次往返都要多花时间）；二是后端或数据库写得不好，一次请求查了几十次数据库。以后你做网站觉得「慢」，排查顺序就是沿着这条路走一遍：是网络慢、是 Nginx 配置问题、是后端算得慢、还是数据库查得慢。把这条路记在脑子里，排错就有了地图，这和学习开发第 18 课讲的「顺着证据缩小范围」是同一套方法。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我带新人做网站，第一件事不是教框架，而是让他打开浏览器的开发者工具，盯着「网络」那一栏点一次按钮，看请求是怎么发出去、响应是怎么回来的。看过十次真实的请求响应，前后端是怎么对话的就刻进脑子里了，后面学什么都快。还有一个经验：写后端接口之前，先把「请求长什么样、响应长什么样、出错回什么」写成一页纸的约定，再动手写代码。约定先行，前端和后端可以同时开工，也不会出现「前端等的是这个字段、后端给的是那个字段」的扯皮。这页约定，就是你以后给 AI 提需求时最值钱的那部分。</div>
+      <h2>动手做</h2>
+      <p>1. 打开你的博客任意一页，按 F12 打开开发者工具，切到「网络」一栏，刷新页面：数一数浏览器发了几个请求，每个请求要的是什么文件。再想一想：为什么博客的请求里没有 /api/ 开头的？<br>2. 打开西语沟通桥，同样开着「网络」一栏，用打字翻译一句中文：找到翻译时发出的那个请求，点开看它带了什么数据、返回了什么。这就是一次真实的请求响应。<br>3. 在纸上把「保存常用句」这一趟画成六步，不看课文，画完对照本课的图：哪一步是前端的活、哪一步是后端的活、哪一步必须在后端检查不能只靠前端。<br>4. 故意断开网络（关 WiFi 或开飞行模式），在沟通桥里翻译一句，看它给了什么提示。再想：如果这个网站是你写的，断网时你希望它说什么、做什么？</p>
+      <h2>避坑</h2>
+      <p>别只在前端做检查就以为安全：前端检查是为了体验，后端检查才是规矩，绕过前端直接发请求的人大有人在；别让请求失败时页面干转圈：每一步失败都要有明确提示，告诉用户发生了什么；别把地址、动作、数据搅在一起乱定：接口约定先写成一页纸，前后端都照着来；别在真实网站上乱发请求练手：观察自己的博客和沟通桥可以，动手实验只在自己的电脑和测试数据上做。</p>
+      <p>模块一到这里结束。<a href="web-summary-m1.html">模块一小结</a>会把全景和这一趟旅行串起来，然后模块二开始逐层深入，第一层就是前端。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>一次点击 = 一次请求响应：前端打包 JSON，带上地址、动作和通行证，服务器处理完把结果原路送回。</li>
+          <li>Nginx 按地址分流：文件自己发，/api/ 的动态请求转交后端。</li>
+          <li>后端按顺序认人、验数据、守规矩、存数据库；前端检查管体验，后端检查才算数。</li>
+          <li>响应回来后前端只更新数据不刷新页面，这就是 fetch 的作用。</li>
+          <li>好的网站不是不出问题，而是每一步出问题都回一个说得清的错误。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-01-what-is-a-website.html">← 上一课：第 1 课：一个网站到底由什么组成</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-summary-m1.html">下一课：模块一小结 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

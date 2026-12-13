@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发（全栈）· 课程目录 · 网络安全手记</title>
+<meta name="description" content="网站开发（全栈）：从前端 HTML/CSS/JavaScript 与 Vue，到 Python + FastAPI 后端、数据库、Nginx、域名与服务器部署，6 个模块 18 课，做出一个真正能用的网站。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap-wide">
+    <header class="site">
+      <div class="name"><a href="index.html">网络安全手记</a></div>
+      <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+      <nav>
+        <a href="index.html">首页</a>
+        <a href="course.html">课程</a>
+        <a href="about.html">关于</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <div class="wrap-wide course-layout">
+      <aside class="sidebar">
+        <h3>分类</h3>
+        <a class="side-cat " href="course.html">网络安全</a>
+        <a class="side-cat " href="dev-course.html">学习开发</a>
+        <a class="side-cat active" href="web-course.html">网站开发</a>
+        <a class="side-cat " href="sheets-course.html">表格函数</a>
+        <a class="side-cat " href="language-course.html">语言学习</a>
+        <h3>学习开发</h3>
+        <ul>
+        <li><a href="dev-course.html#dev-m1">模块一：软件是怎么运行的</a></li>
+        <li><a href="dev-course.html#dev-m2">模块二：数据和逻辑</a></li>
+        <li><a href="dev-course.html#dev-m3">模块三：界面和交互</a></li>
+        <li><a href="dev-course.html#dev-m4">模块四：数据存储和网络</a></li>
+        <li><a href="dev-course.html#dev-m5">模块五：开发流程和 AI 协作</a></li>
+        </ul>
+        <h3>网站开发（全栈）</h3>
+        <ul>
+        <li><a href="#web-m1">模块一：网站全景</a></li>
+        <li><a href="#web-m2">模块二：前端</a></li>
+        <li><a href="#web-m3">模块三：后端</a></li>
+        <li><a href="#web-m4">模块四：数据库</a></li>
+        <li><a href="#web-m5">模块五：部署上线</a></li>
+        <li><a href="#web-m6">模块六：综合项目</a></li>
+        </ul>
+      </aside>
+      <section class="section">
+        <div class="course-tabs"><a href="course.html">网络安全</a> <a href="dev-course.html">学习开发</a> <a href="web-course.html" class="active">网站开发</a> <a href="sheets-course.html">表格函数</a> <a href="language-course.html">语言学习</a></div>
+        <h1 style="font-size: 28px; margin-bottom: 8px;">网站开发（全栈）：做出一个真正能用的网站</h1>
+        <p style="color: #666; margin-bottom: 8px;">这门课接在<a href="dev-course.html">学习开发</a>后面：学习开发打的是通用基础，这门课选定一个方向——网站——从头到尾走一遍。前端用 HTML、CSS、JavaScript 加 Vue，后端用 Python 加 FastAPI，数据库从 SQLite 学到 PostgreSQL，最后学 Linux 服务器、Nginx、域名和 HTTPS，把网站部署上线。</p>
+        <p style="color: #666;">全套 6 个模块、18 课。顺序是按一个网站真实的组成排的：先看清全景，再逐层深入——前端、后端、数据库、部署，最后用一个综合项目把所有层拼起来。每课都有文字讲解、一个图、一段老师经验、动手做的步骤和避坑提示。动手都在自己的电脑和虚拟机里做，用自己造的测试数据；服务器和域名要花钱的那一步，先在虚拟机里把流程练完整，有支付方式了再正式买。</p>
+        <p style="color: #666; margin-top: 8px;">没学过<a href="dev-course.html">学习开发（5 个模块 19 课）</a>的，建议先把那门课学完再来，变量、函数、接口、数据库这些概念那边都讲过，这门课直接用。</p>
+      </section>
+
+      <section class="section" id="teacher">
+        <h2 class="section-title">老师的话 <span>先本机跑通，再谈上线</span></h2>
+        <p style="color: #666; margin-bottom: 8px;">学网站开发最容易走的弯路，是一上来就买服务器、买域名、装 Nginx，折腾三天，网站本身一行代码还没写。正确的顺序反过来：先在自己电脑上把前端、后端、数据库全跑通，确认功能是对的；部署是最后一层皮，功能对了，部署只是把同一套东西搬到服务器上。搬家之前，先确认家具是好的。</p>
+        <p style="color: #666;">技术选型也给你定死了，不用纠结：前端先原生三件套打底，再学 Vue（比 React 上手快，原理相通，以后想学 React 是换写法）；后端 Python + FastAPI（写接口快，自带文档页）；数据库 SQLite 入门、PostgreSQL 上线。这一套是现在做中小型网站的主流组合，学完能直接用在自己的项目上，也能看懂别人的项目。</p>
+      </section>
+
+      <section class="section" id="levels">
+        <h2 class="section-title">学习目标与等级 <span>学到哪一步，算哪一级</span></h2>
+        <p style="color: #666; margin-bottom: 16px;">每学完一部分，就升一级。每一级都写清楚了学完什么、会什么、怎么自测。</p>
+        <h3>第 1 级 · 看得清网站的全貌</h3>
+        <p><strong>学完：</strong>模块一（第 1–2 课）。<br><strong>会什么：</strong>讲清楚前端、后端、数据库、Nginx、域名、服务器各管什么；一次点击从浏览器到数据库再回来，中间经过了谁。<br><strong>自测：</strong>不看笔记，画出沟通桥和一个带登录的网站分别由哪几层组成，少了哪层。</p>
+        <h3>第 2 级 · 能自己搭前端页面</h3>
+        <p><strong>学完：</strong>模块二（第 3–6 课）。<br><strong>会什么：</strong>用 HTML 写结构、CSS 做布局、JavaScript 处理点击和向后端要数据；用 Vue 把页面拆成组件。<br><strong>自测：</strong>做一个能输入、能点、能把后端返回的列表显示出来的页面。</p>
+        <h3>第 3 级 · 能自己写后端接口</h3>
+        <p><strong>学完：</strong>模块三（第 7–10 课）。<br><strong>会什么：</strong>用 Python + FastAPI 写增删改查接口；设计 REST 接口和状态码；做登录和权限，守住后端安全底线。<br><strong>自测：</strong>写一个「我的常用句」接口，浏览器打开 /docs 能试，输错数据会得到正确的错误码。</p>
+        <h3>第 4 级 · 数据存得住、查得对</h3>
+        <p><strong>学完：</strong>模块四（第 11–13 课）。<br><strong>会什么：</strong>建表、写 SQL 增删改查、用参数化查询防注入；分清 SQLite 和 PostgreSQL 什么时候用哪个；设计表与表的关系。<br><strong>自测：</strong>给常用句设计用户表和句子表，写出「查某个用户全部句子」的 SQL。</p>
+        <h3>第 5 级 · 能把网站部署上线</h3>
+        <p><strong>学完：</strong>模块五（第 14–16 课）。<br><strong>会什么：</strong>在 Linux 上跑后端、用 Nginx 发前端并反向代理接口、把域名解析到服务器、配 HTTPS 证书。<br><strong>自测：</strong>在虚拟机里完整走一遍部署，用浏览器打开虚拟机里的网站并登录成功。</p>
+        <h3>第 6 级 · 能独立做一个完整网站</h3>
+        <p><strong>学完：</strong>模块六（第 17–18 课）。<br><strong>会什么：</strong>从需求拆解、表设计、接口清单、前端页面到联调上线，独立走完一个项目；上线后会备份、看日志、更新和回退。<br><strong>自测：</strong>不看模板，独立规划并做出一个带登录、能增删改查的小网站。</p>
+      </section>
+
+      <section class="section" id="pitfalls">
+        <h2 class="section-title">新手最容易走的弯路 <span>先知道，别踩</span></h2>
+        <ol>
+          <li>一上来先买服务器和域名 —— 功能还没做出来，钱先花了；先本机跑通，部署最后学。</li>
+          <li>前端后端一起学、一起改 —— 出问题不知道是哪一层；一次只动一层，接口先用 /docs 测通再连前端。</li>
+          <li>密码明文存数据库 —— 密码只能存哈希，这是底线，没有例外。</li>
+          <li>把 SQL 拼字符串 —— 这是注入漏洞的来源，永远用参数化查询。</li>
+          <li>没有备份就上线 —— 数据库和代码都要有备份，备份还要试过能恢复。</li>
+          <li>贪多 —— Vue 和 React 先选一个，FastAPI 和 Django 先选一个，学透一个再看另一个。</li>
+        </ol>
+      </section>
+
+      <section class="course-stage" id="web-m1">
+        <h2>模块一：网站全景 <span>2 课</span></h2>
+        <p>先看清一个网站由哪几层组成、一次点击经过了谁，再逐层深入。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/web-01-what-is-a-website.html">第 1 课：一个网站到底由什么组成</a><span>前端、后端、数据库、Nginx、域名、服务器各管什么</span></li>
+          <li><a href="posts/web-02-request-journey.html">第 2 课：一次点击的一生</a><span>从浏览器到数据库再回来，请求和响应是怎么走的</span></li>
+        </ol>
+        <p>模块一学完，先停一下：<a href="posts/web-summary-m1.html">模块一小结：先看清全景，再逐层深入 →</a></p>
+      </section>
+
+      <section class="course-stage" id="web-m2">
+        <h2>模块二：前端 <span>4 课</span></h2>
+        <p>用户看得见、点得到的那一层：结构、样子、动作，再用 Vue 把页面拆成组件。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/web-03-html-structure.html">第 3 课：HTML：网页的骨架</a><span>标签、表单、语义化，页面先有结构</span></li>
+          <li><a href="posts/web-04-css-layout.html">第 4 课：CSS：让页面好看又好用</a><span>盒模型、Flex 布局、手机上也要能看</span></li>
+          <li><a href="posts/web-05-javascript-fetch.html">第 5 课：JavaScript：让页面动起来，并向后端要数据</a><span>事件、fetch、JSON，前端和后端第一次说话</span></li>
+          <li><a href="posts/web-06-vue-components.html">第 6 课：Vue：把页面拆成组件</a><span>组件、响应式数据，为什么先学 Vue 不先学 React</span></li>
+        </ol>
+        <p>模块二学完，先停一下：<a href="posts/web-summary-m2.html">模块二小结：前端这一层，你已经能自己搭了 →</a></p>
+      </section>
+
+      <section class="course-stage" id="web-m3">
+        <h2>模块三：后端 <span>4 课</span></h2>
+        <p>管逻辑和规矩的那一层：Python 写接口，登录和权限守底线。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/web-07-python-for-web.html">第 7 课：Python 速成：写后端够用的那一部分</a><span>变量、函数、字典、类，只学后端用得上的</span></li>
+          <li><a href="posts/web-08-fastapi-api.html">第 8 课：FastAPI：写出你的第一个后端接口</a><span>最小可运行代码，/docs 文档页直接试接口</span></li>
+          <li><a href="posts/web-09-rest-api-design.html">第 9 课：接口怎么设计：REST、JSON 和状态码</a><span>网址怎么起名，成功失败怎么回答</span></li>
+          <li><a href="posts/web-10-login-security.html">第 10 课：登录、权限与后端安全底线</a><span>密码哈希、会话与令牌、越权、输入校验</span></li>
+        </ol>
+        <p>模块三学完，先停一下：<a href="posts/web-summary-m3.html">模块三小结：后端这一层，管的是逻辑和规矩 →</a></p>
+      </section>
+
+      <section class="course-stage" id="web-m4">
+        <h2>模块四：数据库 <span>3 课</span></h2>
+        <p>数据存得住、查得快、丢不了：从一个文件的 SQLite，到正式上线的 PostgreSQL。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/web-11-sqlite-sql.html">第 11 课：SQLite 与 SQL：数据先这样存</a><span>建表、增删改查、参数化查询防注入</span></li>
+          <li><a href="posts/web-12-postgresql.html">第 12 课：PostgreSQL：正式上线用的数据库</a><span>和 SQLite 的区别，备份与恢复</span></li>
+          <li><a href="posts/web-13-orm-relations.html">第 13 课：表与表的关系和 ORM</a><span>一对多、多对多、外键，ORM 是什么</span></li>
+        </ol>
+        <p>模块四学完，先停一下：<a href="posts/web-summary-m4.html">模块四小结：数据这一层，存得住、查得快、丢不了 →</a></p>
+      </section>
+
+      <section class="course-stage" id="web-m5">
+        <h2>模块五：部署上线 <span>3 课</span></h2>
+        <p>从自己电脑到全世界能打开：Linux 服务器、Nginx、域名和 HTTPS。先在虚拟机里练完整流程。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/web-14-linux-server.html">第 14 课：Linux 服务器基础：网站的家</a><span>文件、进程、端口、开机自启</span></li>
+          <li><a href="posts/web-15-nginx.html">第 15 课：Nginx：网站的门口接待</a><span>发静态文件、反向代理接口、配置怎么写</span></li>
+          <li><a href="posts/web-16-domain-https.html">第 16 课：域名、DNS 与 HTTPS：让别人能找到你</a><span>域名解析到服务器，证书怎么配</span></li>
+        </ol>
+        <p>模块五学完，先停一下：<a href="posts/web-summary-m5.html">模块五小结：从自己电脑到全世界能打开 →</a></p>
+      </section>
+
+      <section class="course-stage" id="web-m6">
+        <h2>模块六：综合项目 <span>2 课</span></h2>
+        <p>把六层拼成一个真能用的网站，再学会让它长期活下去。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/web-17-capstone-project.html">第 17 课：综合项目：给沟通桥做「我的常用句」同步网站</a><span>需求拆解、表设计、接口清单、Vue 页面、联调顺序</span></li>
+          <li><a href="posts/web-18-launch-maintain.html">第 18 课：上线、验收与维护：网站活下去靠什么</a><span>备份、日志、更新回退、安全巡检</span></li>
+        </ol>
+        <p>模块六学完，先停一下：<a href="posts/web-summary-m6.html">模块六小结与全课收尾：你已经能独立做一个网站了 →</a></p>
+      </section>
+    </div>
+  </main>
+
+  <div class="wrap-wide">
+    <footer class="site">
+      <a href="index.html">首页</a> · <a href="course.html">课程</a> · <a href="about.html">关于</a><br>
+      网络安全手记 · 2026 · 本站由 GitHub Pages 托管
+    </footer>
+  </div>
+</body>
+</html>

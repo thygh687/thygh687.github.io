@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 3 课：HTML：网页的骨架 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 3 课：HTML：网页的骨架</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块二：前端</div>
+      <p><a href="web-summary-m1.html">模块一小结</a>里我们说好逐层深入，第一层是前端。前端三件套在学习开发第 10 课已经见过面：HTML 管结构、CSS 管样子、JavaScript 管动作。这一课把 HTML 单独拿出来讲透，因为它是骨架——骨架搭得对，后面 CSS 和 JavaScript 都好办；骨架乱搭，后面每一步都在还债。学完这一课，你应该能亲手写出一个结构清楚的页面：标题、段落、列表、链接、图片、输入框、按钮，该用什么标签就用什么标签，并且理解为什么「用对标签」不只是好看的问题。</p>
+      <h2>HTML 在说什么：这个页面上有什么</h2>
+      <p>HTML 只回答一个问题：<strong>这个页面上有什么东西，它们之间是什么关系。</strong>它不负责颜色、不负责位置、不负责点击之后发生什么。每样东西是一个<strong>标签</strong>，写在尖括号里，大多成对出现，开头一个、结尾一个，内容夹在中间：</p>
+      <pre><code>&lt;h1&gt;我的常用句&lt;/h1&gt;
+&lt;p&gt;点一句就能读给对方听。&lt;/p&gt;
+&lt;button&gt;保存&lt;/button&gt;</code></pre>
+      <p>h1 是大标题，p 是段落，button 是按钮。标签还可以带<strong>属性</strong>，就是写在开头标签里的补充信息，比如链接要写去哪：<code>&lt;a href="https://example.org"&gt;点我&lt;/a&gt;</code>，图片要写图片在哪、看不见图片时显示什么字：<code>&lt;img src="cat.jpg" alt="一只猫"&gt;</code>。标签可以套标签：一个列表 ul 里面套几个列表项 li，一个区块 div 里面套标题、段落和按钮。套的时候要像俄罗斯套娃一样整齐，开了的标签必须关上，顺序不能交叉。浏览器对写错的 HTML 很宽容，会自己猜着修，但猜的结果经常不是你想要的，所以从第一天就养成写整齐的习惯。</p>
+      <h2>常用标签就这么几类</h2>
+      <p>HTML 标签有一百多个，但日常真正用到的就几类，记类别比记全表有用。<strong>标题类</strong> h1 到 h6，数字越小标题越大，一个页面通常只有一个 h1，h2 是大节标题，h3 是小节，顺序不要跳——这不只是排版规矩，搜索引擎和读屏软件都靠它理解页面结构，你的博客每课都是这个结构。<strong>文字类</strong>：p 段落、strong 强调、a 链接。<strong>列表类</strong>：ul 无序列表（圆点）、ol 有序列表（编号）、li 每一项，沟通桥的常用句列表、博客的课程目录都是列表。<strong>图片类</strong> img，记得写 alt，这是图片加载失败时和读屏软件读出来的字。<strong>表单类</strong>：input 输入框、button 按钮、select 下拉框、textarea 多行输入，这是用户把数据交给你的入口，后面保存常用句就靠它们。<strong>容器类</strong>：div 是万能盒子，什么都能装；header、main、footer、article、section 是有名字的盒子，分别表示页眉、主体、页脚、文章、章节。用有名字的盒子，别人（和搜索引擎）一眼就知道哪块是哪块。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="HTML 页面骨架结构图">
+          <rect x="130" y="25" width="300" height="290" rx="10" fill="none" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="48" text-anchor="middle" font-size="13" fill="#666">body：整个页面</text>
+          <rect x="155" y="60" width="250" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="86" text-anchor="middle" font-size="14" fill="#1a1a2e">header：页眉 · 导航</text>
+          <rect x="155" y="115" width="250" height="130" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="138" text-anchor="middle" font-size="14" fill="#1a1a2e">main：主体</text>
+          <rect x="180" y="150" width="200" height="34" rx="8" fill="#ffffff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="172" text-anchor="middle" font-size="13" fill="#1a1a2e">h1 大标题 · p 段落</text>
+          <rect x="180" y="195" width="200" height="34" rx="8" fill="#ffffff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="217" text-anchor="middle" font-size="13" fill="#1a1a2e">ul 列表 · input · button</text>
+          <rect x="155" y="258" width="250" height="42" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="284" text-anchor="middle" font-size="14" fill="#1a1a2e">footer：页脚</text>
+        </svg>
+        <figcaption>图：一个页面的骨架——header、main、footer 三大块，里面再套标题、段落、列表和表单</figcaption>
+      </figure>
+      <h2>一个完整页面的骨架长什么样</h2>
+      <p>每个 HTML 文件开头都是一样的骨架，你博客的每一课都是这个样子：</p>
+      <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;页面标题&lt;/title&gt;
+  &lt;link rel="stylesheet" href="../style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;页眉和导航&lt;/header&gt;
+  &lt;main&gt;
+    &lt;h1&gt;大标题&lt;/h1&gt;
+    &lt;p&gt;正文段落。&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;页脚&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      <p>逐行说：第一行告诉浏览器「这是现代 HTML」；html 是最外层盒子，lang 说明页面语言；head 里放的是给浏览器看的信息，不显示在页面上——charset 是字符编码，不写它中文可能变乱码，viewport 是告诉手机「按屏幕宽度排版」，不写它手机上页面会缩得极小，title 是浏览器标签页上的字，link 是把下一课的 CSS 文件引进来；body 里才是用户看得见的一切。这副骨架不用背，写两遍就熟了，以后每个新页面都从它开始。</p>
+      <h2>为什么要用对标签，而不是全用 div</h2>
+      <p>新手最容易犯的毛病是全用 div：标题是 div、按钮是 div、列表也是 div，反正 CSS 一调看起来都一样。为什么不行？三个理由。第一，<strong>语义</strong>：搜索引擎靠标签理解页面，h1 是主题、p 是正文，用对标签，别人搜到你的可能性才大。第二，<strong>无障碍</strong>：读屏软件靠标签给看不见的人读页面，button 标签它会读成「按钮」，div 它只会读文字，用户不知道能点。第三，<strong>自带行为</strong>：button 天生能用键盘操作、a 标签天生能右键复制链接、input 天生能输入，这些免费的好处用 div 就全没了，还得自己用 JavaScript 一点点补回来。规矩很简单：<strong>有专用标签就用专用标签，实在没有才用 div。</strong></p>
+      <div class="teacher-note"><strong>老师经验：</strong>判断一个新手的 HTML 功底，我只看两件事：标题层级跳不跳级，表单有没有 label。label 是输入框的说明文字，用 for 属性和输入框的 id 绑在一起，点说明文字光标就跳进输入框，读屏软件也靠它读出「这是填什么的」。这两个细节做对的人，后面的 CSS 和 JavaScript 一般都不会差，因为他理解了「结构先行」。还有一个习惯：写页面之前先在纸上画骨架——页眉、主体、页脚，主体里几块、每块是什么标签，画完再写代码。骨架想清楚，代码就是填空；骨架没想清楚，写到一半推倒重来是常事。</div>
+      <h2>动手做</h2>
+      <p>1. 在你电脑上建一个文件夹，新建 index.html，把本课的骨架抄进去，h1 写「我的常用句」，下面加一个 ul 列表，先放三句你最常用的中文和西语。用浏览器打开它——现在它很丑，没关系，骨架对了就行。<br>2. 在列表下面加一个表单区：两个 input（中文、西语），每个配一个 label，再加一个 button「保存」。刷新页面，点 label 看光标是不是跳进输入框。<br>3. 打开你的博客任意一课，右键「查看网页源代码」，找到 h1、h2、p、a 标签各一个，再找到 head 里的 charset 和 viewport，和本课对照。<br>4. 故意把一个标签的结尾删掉（比如删掉 &lt;/ul&gt;），刷新看页面变成什么样，再改回来。亲眼见一次浏览器「猜着修」的结果，你就知道为什么要写整齐。</p>
+      <h2>避坑</h2>
+      <p>别全用 div：有专用标签就用专用标签，语义、无障碍、自带行为都是免费的；别跳标题层级：h1 之后是 h2，不要直接跳到 h4，一个页面通常只有一个 h1；别忘写 charset 和 viewport：前者防中文乱码，后者防手机上页面缩成一团；别忘给图片写 alt、给输入框配 label；别把样式写进 HTML 里（比如在标签里写颜色），样子是下一课 CSS 的事，骨架只管结构。</p>
+      <p>骨架搭好了，但现在页面还很丑。<a href="web-04-css-layout.html">下一课</a>学 CSS，给骨架穿上衣服，并且学会让它在手机和电脑上都排得好看。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>HTML 只回答「页面上有什么、关系是什么」，不负责颜色、位置和动作。</li>
+          <li>常用标签分六类：标题、文字、列表、图片、表单、容器，日常够用了。</li>
+          <li>每个页面同一副骨架：DOCTYPE、html、head（charset、viewport、title、CSS 链接）、body（header、main、footer）。</li>
+          <li>有专用标签就用专用标签，全用 div 会丢掉语义、无障碍和自带行为。</li>
+          <li>写之前先画骨架，标签整齐嵌套、开了必须关。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-summary-m1.html">← 上一课：模块一小结</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-04-css-layout.html">下一课：第 4 课：CSS：让页面好看又好用 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

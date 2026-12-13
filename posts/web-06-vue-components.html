@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 6 课：Vue：把页面拆成组件 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 6 课：Vue：把页面拆成组件</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块二：前端</div>
+      <p><a href="web-05-javascript-fetch.html">上一课</a>我们用原生 JavaScript 把保存常用句走通了：找按钮、登记事件、收集输入、fetch 发请求、手动把新一行加进列表。功能少的时候这样写没问题，但你想想沟通桥那样的页面：两个面板、常用句列表、记录列表、弹窗、大字显示……如果全部手动找东西、改东西，代码很快就会变成一团乱麻，改一个地方怕碰坏另一个地方。这一课学 Vue，它是前端框架，解决的正是这个问题：<strong>把页面拆成一个个组件，数据变了页面自己跟着变，你不用再手动改页面。</strong>学完这一课，模块二就结束了，你的前端工具箱就齐了：HTML 骨架、CSS 样子、JavaScript 动作、Vue 组织。</p>
+      <h2>原生写法痛在哪：数据和页面要手动同步</h2>
+      <p>上一课的写法有个隐藏的负担：<strong>数据在 JavaScript 里一份，页面上显示一份，两份要靠你手动保持一致。</strong>列表加一条，你要手动造一个 li 挂上去；删一条，你要手动找到那一行删掉；改一条，你要手动找到那一行改文字。功能一多，这种手动同步到处都是，漏一处页面就和数据对不上，用户看到的是旧的、错的。Vue 的想法是把这件事反过来：你只管维护数据，并提前告诉 Vue「数据长这样时页面该长什么样」，之后数据一变，Vue 自动把页面改对。这叫<strong>响应式</strong>：数据是源头，页面是影子，影子自己跟着动。你从「操作页面」变成「操作数据」，脑子一下子清净了。</p>
+      <h2>组件：把页面拆成能复用的零件</h2>
+      <p>Vue 的第二个想法是<strong>组件</strong>：把页面拆成一个个独立零件，每个零件把自己的结构、样式、逻辑装在一起。比如常用句列表里的每一行，可以是一个「常用句卡片」组件：它接收一句中文和一句西语，负责显示，点它就朗读。列表里有七十七句，就是七十七个这样的卡片，代码只写一遍。页面顶部的导航是一个组件，保存表单是一个组件，整个页面就是组件套组件，像搭积木。拆组件的好处是：每个零件小而清楚，改卡片的样子只改卡片那一处，七十七行一起变；零件还能搬到别的页面复用。学习开发第 9 课讲过界面由控件组成，组件就是把这个想法贯彻到底：你自己造控件。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vue 组件与响应式数据示意图">
+          <defs>
+            <marker id="w6ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="40" y="45" width="220" height="240" rx="10" fill="none" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="150" y="70" text-anchor="middle" font-size="14" fill="#1a1a2e">页面 = 组件套组件</text>
+          <rect x="65" y="85" width="170" height="40" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="150" y="110" text-anchor="middle" font-size="13" fill="#1a1a2e">导航组件</text>
+          <rect x="65" y="140" width="170" height="40" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="150" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">保存表单组件</text>
+          <rect x="65" y="195" width="80" height="55" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="105" y="220" text-anchor="middle" font-size="12" fill="#1a1a2e">卡片</text>
+          <text x="105" y="238" text-anchor="middle" font-size="12" fill="#666">第 1 句</text>
+          <rect x="155" y="195" width="80" height="55" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="195" y="220" text-anchor="middle" font-size="12" fill="#1a1a2e">卡片</text>
+          <text x="195" y="238" text-anchor="middle" font-size="12" fill="#666">第 2 句 …</text>
+          <rect x="350" y="85" width="170" height="60" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="435" y="110" text-anchor="middle" font-size="14" fill="#1a1a2e">数据（源头）</text>
+          <text x="435" y="130" text-anchor="middle" font-size="12" fill="#666">常用句列表数组</text>
+          <rect x="350" y="195" width="170" height="60" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="435" y="220" text-anchor="middle" font-size="14" fill="#1a1a2e">页面（影子）</text>
+          <text x="435" y="240" text-anchor="middle" font-size="12" fill="#666">自动跟着数据变</text>
+          <line x1="435" y1="145" x2="435" y2="193" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w6ar)"/>
+          <text x="447" y="175" font-size="12" fill="#666">响应式</text>
+          <text x="280" y="312" text-anchor="middle" font-size="13" fill="#666">你只管改数据，Vue 负责把页面改对</text>
+        </svg>
+        <figcaption>图：左边页面拆成组件，右边数据驱动页面——Vue 的两个核心想法</figcaption>
+      </figure>
+      <h2>Vue 写起来长什么样</h2>
+      <p>一个 Vue 组件通常是一个 .vue 文件，分三段：template 是结构（HTML），script 是逻辑（JavaScript），style 是样子（CSS），正好是三件套装在一个文件里。常用句列表的例子：</p>
+      <pre><code>&lt;template&gt;
+  &lt;ul&gt;
+    &lt;li v-for="p in phrases" :key="p.id"&gt;
+      {{ p.zh }} — {{ p.es }}
+    &lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;input v-model="newZh" placeholder="中文"&gt;
+  &lt;button @click="save"&gt;保存&lt;/button&gt;
+&lt;/template&gt;
+
+&lt;script setup&gt;
+import { ref } from "vue";
+const phrases = ref([]);
+const newZh = ref("");
+async function save() {
+  const resp = await fetch("/api/phrases", { method: "POST", /* … */ });
+  const saved = await resp.json();
+  phrases.value.push(saved);  // 只改数据，页面自己多一行
+}
+&lt;/script&gt;</code></pre>
+      <p>几个新符号：<code>v-for</code> 是「列表里每一项画一行」，<code>{{ }}</code> 是「把数据填到这里」，<code>v-model</code> 是「输入框和变量绑在一起，输入框变变量就变」，<code>@click</code> 是「点击时执行 save」。和上一课对照着看：上一课保存成功后要手动造 li、挂到列表上；这里只往数组里 push 一条，页面自己多一行。数据就是源头，页面是影子，这就是响应式落到代码里的样子。fetch 那部分和上一课一模一样——框架不替代三件套，它是帮你组织三件套的工具，这句话在学习开发里就说过，现在你亲眼看到了。</p>
+      <h2>为什么先学 Vue，不先学 React</h2>
+      <p>前端框架里最有名的是 React，工作机会也最多，你可能会问为什么这门课选 Vue。三个理由。第一，<strong>上手快</strong>：Vue 的写法最接近原生 HTML 和 JavaScript，template 就是 HTML 加几个符号，你前面三课学的直接能用；React 把 HTML 写进 JavaScript 里，概念绕一层，新手容易晕。第二，<strong>规矩清楚</strong>：Vue 对「东西放哪、怎么写」给了明确约定，新手照着做就行；React 更自由，自由对新手意味着每次都要自己做决定。第三，<strong>原理相通</strong>：组件、响应式、数据驱动页面，这些概念 Vue 和 React 是一样的，学会 Vue 以后再学 React，是换一种写法，不是重新学。顺序就是这样：先用 Vue 把全栈走通、做出真东西，之后想找工作或想拓宽，再补 React 不迟。工具是为做事服务的，先选顺手的把事做成。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>新手学框架最容易犯的错是跳过三件套直接学框架，然后被报错劝退：模板为什么不显示、样式为什么不生效、点击为什么没反应——这些问题的根源全在 HTML、CSS、JavaScript 基础里，框架只是把它们组织起来。你按这门课的顺序走，前三课打底、这一课上框架，就不会有这个问题。还有一个经验是关于拆组件的粒度：拆太粗，一个组件几百行，和不拆没区别；拆太细，一个按钮一个组件，文件多到找不到。合适的粒度是「一个能独立说清职责的零件」：导航、表单、卡片、弹窗，这一档最顺手。拆的时候问自己：这个零件能不能一句话说清它管什么？说得清，粒度就对。</div>
+      <h2>动手做</h2>
+      <p>1. 不用装任何工具，先在纸上拆沟通桥的页面：它由哪几个组件组成？每个组件管什么、需要什么数据？画出组件树，和本课的图对照。<br>2. 把上一课的常用句页面在脑子里改写成 Vue 版：列表用 v-for、输入框用 v-model、按钮用 @click，保存成功后只往数组 push。写在纸上或记事本里，重点是体会「只改数据」。<br>3. 对照上一课的代码数一数：原生写法保存一条要手动改页面几处？Vue 写法要改几处？把差别写下来，这就是框架帮你省掉的活。<br>4. 想一想你的随手笔记或书签管理器：如果用组件拆，悬浮球、快速记录弹窗、列表、每一行记录，分别是什么组件？每个组件需要什么数据？</p>
+      <h2>避坑</h2>
+      <p>别跳过三件套直接学框架：框架的报错根源都在基础里，基础不牢寸步难行；别把组件拆得太粗或太细：一个组件一句话说清职责最合适；别在 Vue 里又手动改页面：数据是源头，改数据不改页面，两套一起用必乱；别一开始就纠结 Vue 还是 React：先选顺手的把全栈走通，原理相通，以后补另一个不难；别在真实网站上练手：练习只在自己的电脑和测试数据上做。</p>
+      <p>模块二到这里结束。<a href="web-summary-m2.html">模块二小结</a>会把前端四课串起来，然后模块三开始写后端——Python + FastAPI，把第 5 课 fetch 发出去的请求真正接住。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>原生写法的痛点是数据和页面要手动同步，Vue 用响应式解决：只改数据，页面自己跟着变。</li>
+          <li>组件是把页面拆成能复用的零件，每个零件把结构、样式、逻辑装在一起。</li>
+          <li>Vue 组件一个文件三段：template、script、style，正好是三件套装在一起。</li>
+          <li>v-for 画列表、{{ }} 填数据、v-model 绑输入框、@click 接点击，是最常用的四个符号。</li>
+          <li>先学 Vue 因为上手快、规矩清、原理和 React 相通，先把全栈走通再补 React。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-05-javascript-fetch.html">← 上一课：第 5 课：JavaScript：让页面动起来</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-summary-m2.html">下一课：模块二小结 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

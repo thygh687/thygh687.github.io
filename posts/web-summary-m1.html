@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 模块一小结：先看清全景，再逐层深入 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 模块一小结：先看清全景，再逐层深入</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块一小结</div>
+      <p>模块一只有两课，但这两课是整门课的地图。<a href="web-01-what-is-a-website.html">第 1 课</a>把网站拆成六层摆开看，<a href="web-02-request-journey.html">第 2 课</a>跟着一次点击把六层串起来走了一遍。地图看清了，后面模块二到模块五逐层深入时，你每次都知道自己在学哪一层、这一层和上下层怎么配合，不会学成一堆散装知识。这一页小结把两课串起来，再说清学完模块一你应该能做什么。</p>
+      <h2>这两课是怎么连起来的</h2>
+      <p>第 1 课先划了一条分界线：只展示内容的是静态网站（你的博客、西语沟通桥），要认人、存数据、守规矩的才需要后端（私人存储网站）。然后把完整网站拆成六层：<strong>域名</strong>负责把名字翻译成数字地址，<strong>服务器</strong>是一台常开的电脑，<strong>Nginx</strong>在门口接待和分流，<strong>前端</strong>在浏览器里管展示和交互，<strong>后端</strong>在服务器上管认人、规矩和计算，<strong>数据库</strong>整整齐齐地存数据。六层里最重要的一条常识是：前端代码用户能看能改，所以秘密和权限判断必须放在后端。</p>
+      <p>第 2 课让这六层动起来：你点一下「保存常用句」，前端把数据打包成 JSON 请求，带上地址、动作和登录通行证；浏览器先问 DNS 找路，再走 https 加密通道把请求送到服务器；Nginx 看地址是 <code>/api/</code> 开头，转交后端；后端认人、验数据、守规矩、写进数据库；结果原路返回，前端只更新列表、不刷新页面。这一趟就是<strong>请求和响应</strong>，是全栈开发最核心的对话方式。两课合起来就是一句话：<strong>第 1 课告诉你网站由什么组成，第 2 课告诉你这些组成部分怎么配合干活。</strong>以后网站出问题，排查就是沿着第 2 课这条路走一遍，看卡在哪一层。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模块一全景与请求流程对照图">
+          <defs>
+            <marker id="ws1ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <text x="140" y="35" text-anchor="middle" font-size="15" fill="#1a1a2e">第 1 课：六层全景</text>
+          <rect x="40" y="55" width="200" height="36" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="140" y="78" text-anchor="middle" font-size="13" fill="#1a1a2e">域名 · 服务器 · Nginx</text>
+          <rect x="40" y="105" width="200" height="36" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="140" y="128" text-anchor="middle" font-size="13" fill="#1a1a2e">前端：展示和交互</text>
+          <rect x="40" y="155" width="200" height="36" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="140" y="178" text-anchor="middle" font-size="13" fill="#1a1a2e">后端：认人 · 守规矩</text>
+          <rect x="40" y="205" width="200" height="36" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="140" y="228" text-anchor="middle" font-size="13" fill="#1a1a2e">数据库：存数据</text>
+          <text x="420" y="35" text-anchor="middle" font-size="15" fill="#1a1a2e">第 2 课：一次点击</text>
+          <rect x="320" y="55" width="200" height="36" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="420" y="78" text-anchor="middle" font-size="13" fill="#1a1a2e">前端打包请求 JSON</text>
+          <rect x="320" y="105" width="200" height="36" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="420" y="128" text-anchor="middle" font-size="13" fill="#1a1a2e">Nginx 分流 · 后端检查</text>
+          <rect x="320" y="155" width="200" height="36" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="420" y="178" text-anchor="middle" font-size="13" fill="#1a1a2e">数据库落存</text>
+          <rect x="320" y="205" width="200" height="36" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="420" y="228" text-anchor="middle" font-size="13" fill="#1a1a2e">响应回来 · 页面更新</text>
+          <line x1="240" y1="148" x2="318" y2="148" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ws1ar)"/>
+          <text x="280" y="275" text-anchor="middle" font-size="13" fill="#666">左边是地图，右边是走法；后面每一模块深入左边的一层</text>
+        </svg>
+        <figcaption>图：模块一的两课——先看清六层全景，再跟着一次点击走完全程</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>学全栈最怕的不是难，是乱：今天学一点前端框架，明天刷到一个后端教程，后天又去研究服务器配置，每样都懂一点，拼不到一起。治乱的办法就是先有地图。以后不管学什么新东西，先问一句「这属于六层里的哪一层、和上下层怎么说话」，答得上来，就不会乱。还有一个习惯现在就养成：看到任何网站，先在脑子里判断它是哪种——静态的还是带后端的、数据大概存在哪、登录是怎么回事。判断上十个网站，全景就从课文变成了你的本能。</div>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>判断一个网站是静态的还是带后端的，并说清理由：它要不要认人、存数据、守规矩。</li>
+        <li>不看课文画出六层图，每层一句话说清管什么：域名、服务器、Nginx、前端、后端、数据库。</li>
+        <li>讲清一次点击的完整旅程：前端打包请求、DNS 找路、Nginx 分流、后端检查、数据库落存、响应返回、页面更新。</li>
+        <li>说清为什么检查必须在后端做、前端检查只能管体验。</li>
+        <li>网站出问题时，知道沿着请求这条路逐层排查，而不是乱猜。</li>
+      </ul>
+      <h2>下一步</h2>
+      <p>地图有了，开始逐层深入。模块二先学<strong>前端</strong>：第 3 课 HTML 搭骨架，第 4 课 CSS 定样子和布局，第 5 课 JavaScript 让页面动起来并用 fetch 向后端要数据，第 6 课 Vue 把页面拆成组件。选前端打头，是因为它反馈最快——写几行，浏览器里立刻能看到。前端学完，模块三写 Python 后端，模块四接数据库，模块五部署上线，最后综合项目把六层全部串起来，做一个真正能用的网站。一步一步来，每一层学完，你手里都多一样能用的东西。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>第 1 课是地图：静态与带后端的分界线，域名、服务器、Nginx、前端、后端、数据库六层各管什么。</li>
+          <li>第 2 课是走法：一次点击的请求响应全程，前端打包、Nginx 分流、后端检查、数据库落存、页面更新。</li>
+          <li>最重要的一条常识：前端能被用户改，秘密和规矩必须放在后端。</li>
+          <li>后面每一模块深入一层，学的时候始终知道自己在地图的哪个位置。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-02-request-journey.html">← 上一课：第 2 课：一次点击的一生</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-03-html-structure.html">下一课：第 3 课：HTML：网页的骨架 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

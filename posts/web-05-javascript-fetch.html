@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 5 课：JavaScript：让页面动起来，并向后端要数据 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 5 课：JavaScript：让页面动起来，并向后端要数据</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块二：前端</div>
+      <p><a href="web-04-css-layout.html">上一课</a>把页面做得好看了，但它还是死的：按钮点了没反应，输入框填了没人管。这一课学 JavaScript，它是前端的大脑，管三件事：<strong>听事件</strong>（用户点了什么、输入了什么）、<strong>改页面</strong>（把新内容显示出来、把旧的藏起来）、<strong>跟后端说话</strong>（用 fetch 发请求、收响应）。学习开发模块二讲的变量、判断、循环、函数，在这里全部用得上——JavaScript 就是那门课的例子语言。这一课的目标是把「保存常用句」这个动作在前端走通：点按钮 → 收集输入 → 发给后端 → 收到结果 → 更新列表。虽然后端还没学，但先把前端这一半写好，模块三后端一接上，整条链就通了。</p>
+      <h2>听事件：用户做了什么，我就做什么</h2>
+      <p>JavaScript 的基本工作方式是<strong>等事件</strong>：先告诉浏览器「这个按钮被点的时候，执行这段代码」，然后就等着，用户什么时候点，它什么时候执行。写法是：</p>
+      <pre><code>const btn = document.querySelector("#save-btn");
+btn.addEventListener("click", () => {
+  const zh = document.querySelector("#input-zh").value;
+  const es = document.querySelector("#input-es").value;
+  console.log("要保存：", zh, es);
+});</code></pre>
+      <p>逐行看：querySelector 是按选择器找东西，和 CSS 的选择器是同一套写法，# 开头找 id，. 开头找类名；addEventListener 是登记「click 事件发生时执行这个函数」；.value 是输入框里用户打的字。除了 click，常用事件还有 input（输入框内容变了）、submit（表单提交）、keydown（按键）。沟通桥点麦克风开始听、点常用句朗读、点大字全屏，背后全是事件。记住这个模式：<strong>找到东西 → 登记事件 → 事件里干活</strong>，前端代码八成都是这个形状。</p>
+      <h2>改页面：找到东西，换掉它的内容</h2>
+      <p>事件里干的活，一大半是改页面。改法也是先找到东西，再改它的属性：</p>
+      <pre><code>const list = document.querySelector("#phrase-list");
+const li = document.createElement("li");
+li.textContent = zh + " — " + es;
+list.appendChild(li);</code></pre>
+      <p>createElement 是造一个新标签，textContent 是给它填文字，appendChild 是把新标签挂到列表最后。还有一个细节必须从第一天就做对：填用户输入的文字时用 <strong>textContent</strong>，不要用 innerHTML。innerHTML 会把文字当 HTML 代码解析，用户如果输入一段带标签的内容，页面就会被他改掉，严重时能偷走别人的登录通行证——这就是网络安全课里讲的 XSS 攻击。textContent 只把文字当文字，再危险的输入也只是显示出来。用对这一个词，挡掉一整类攻击。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="fetch 请求响应流程图">
+          <defs>
+            <marker id="w5ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="40" y="60" width="140" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="110" y="84" text-anchor="middle" font-size="14" fill="#1a1a2e">① 点击事件</text>
+          <text x="110" y="102" text-anchor="middle" font-size="12" fill="#666">收集输入 · 初步检查</text>
+          <rect x="230" y="60" width="140" height="54" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="300" y="84" text-anchor="middle" font-size="14" fill="#1a1a2e">② fetch 发请求</text>
+          <text x="300" y="102" text-anchor="middle" font-size="12" fill="#666">POST /api/phrases</text>
+          <rect x="420" y="60" width="110" height="54" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="475" y="84" text-anchor="middle" font-size="14" fill="#1a1a2e">③ 后端处理</text>
+          <text x="475" y="102" text-anchor="middle" font-size="12" fill="#666">检查 · 存数据库</text>
+          <rect x="230" y="190" width="140" height="54" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="300" y="214" text-anchor="middle" font-size="14" fill="#1a1a2e">④ 收到响应 JSON</text>
+          <text x="300" y="232" text-anchor="middle" font-size="12" fill="#666">成功或错误原因</text>
+          <rect x="40" y="190" width="140" height="54" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="110" y="214" text-anchor="middle" font-size="14" fill="#1a1a2e">⑤ 更新页面</text>
+          <text x="110" y="232" text-anchor="middle" font-size="12" fill="#666">列表多一行 · 不刷新</text>
+          <line x1="180" y1="87" x2="228" y2="87" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w5ar)"/>
+          <line x1="370" y1="87" x2="418" y2="87" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w5ar)"/>
+          <line x1="475" y1="114" x2="380" y2="200" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w5ar)"/>
+          <line x1="230" y1="217" x2="182" y2="217" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w5ar)"/>
+          <text x="280" y="290" text-anchor="middle" font-size="13" fill="#666">等待响应时页面不卡死，这叫异步；失败要给用户明确提示</text>
+        </svg>
+        <figcaption>图：fetch 的一趟——点击、发请求、后端处理、收响应、更新页面，全程不刷新</figcaption>
+      </figure>
+      <h2>fetch：向后端要数据、给后端送数据</h2>
+      <p>现在把保存动作真正发给后端。用的是 fetch，它是浏览器自带的发请求工具：</p>
+      <pre><code>async function savePhrase(zh, es) {
+  const resp = await fetch("/api/phrases", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ zh: zh, es: es })
+  });
+  const data = await resp.json();
+  if (!resp.ok) {
+    alert("保存失败：" + (data.detail || "服务器出错"));
+    return null;
+  }
+  return data;
+}</code></pre>
+      <p>逐个词说：fetch 的第一个参数是地址，第二个参数是说明——method 是动作（POST 保存、GET 查询、DELETE 删除），headers 说明「我发的是 JSON」，body 是数据本体，JSON.stringify 把 JavaScript 对象变成 JSON 文字。await 的意思是「等响应回来再往下走」，但等待期间页面不卡死，用户还能滚动、还能点别的——这叫<strong>异步</strong>，是 JavaScript 最重要的特点。resp.json() 把响应里的 JSON 文字变回对象。resp.ok 表示服务器说「成功」，不成功时 data.detail 里是后端给的错误原因，要原样告诉用户，不要只弹一句「出错了」——这正是第 2 课说的「每一步失败都要回一个说得清的错误」，前端这边负责把它显示出来。查询列表是同样的形状，只是 method 用 GET、不用 body。</p>
+      <h2>等待和失败，页面要怎么表现</h2>
+      <p>请求发出去到响应回来，中间有几十到几百毫秒，网络差时更久。这段时间页面要给用户交代：按钮变成「保存中…」并暂时禁用，防止用户连点五下存五条一样的；超过几秒没回来，要提示「网络慢，请稍候」；彻底失败（断网、服务器没开）要明确说「没连上服务器，检查网络后重试」，并且<strong>保留用户输入的内容</strong>，不要把输入框清空让人重打。沟通桥翻译失败时保留原文、提示用常用句，就是这个道理。还有一条：fetch 本身只在断网这类情况下才抛错，服务器回「没登录」「数据不合法」时它不抛错，要靠你检查 resp.ok——新手最常见的 bug 就是忘了检查，把错误当成功处理，页面显示保存成功，其实什么都没存上。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>前端代码写得好不好，看两个地方：一是失败时页面说什么，二是用户连点会发生什么。只写成功路径的代码，演示时很顺，真实用户一用就出事：网一慢就连点、存了五条重复的；服务器一报错页面就装死。我的规矩是：每个 fetch 必须同时写好三条路——成功怎么办、服务器说失败怎么办、断网怎么办；每个会发请求的按钮，点下去立刻禁用、回来再恢复。还有调试经验：请求出问题先开开发者工具的「网络」一栏，看请求发没发出去、地址对不对、响应是什么。九成问题在那里一眼就能定位，不用在代码里猜。</div>
+      <h2>动手做</h2>
+      <p>1. 给上一课的页面加 JavaScript：点保存按钮时，把两个输入框的内容拼成一行加进列表（先不发后端），加完清空输入框。验证 textContent 的用法：故意在输入框里打一段带尖括号的文字，保存后看它是不是原样显示成文字，而不是变成页面元素。<br>2. 加初步检查：中文或西语为空时提示「先填完整」，不添加；按钮点下去立刻禁用、半秒后恢复，模拟等待，体会防连点。<br>3. 打开沟通桥，开着开发者工具「网络」一栏翻译一句，找到那个请求，点开看它的地址、method、发的数据和返回的 JSON，和本课的 fetch 对照。<br>4. 把 savePhrase 函数抄进你的页面（后端还没建，请求会失败），点保存，看失败提示长什么样；确认输入框内容还在、没有被清空。</p>
+      <h2>避坑</h2>
+      <p>别用 innerHTML 填用户输入：用 textContent，挡掉 XSS 这一整类攻击；别忘了检查 resp.ok：服务器说失败时 fetch 不抛错，不检查就会把失败当成功；别让按钮能连点：发请求时禁用，回来再恢复；别失败就清空输入：保留用户打的内容，让他改完重试；别只写成功路径：成功、服务器失败、断网三条路都要写；请求出问题别猜：先看开发者工具「网络」一栏的真实请求和响应。</p>
+      <p>到这里，不用框架的前端已经能干活了。但页面一复杂，手动找东西、改东西就会越来越乱。<a href="web-06-vue-components.html">下一课</a>学 Vue：把页面拆成组件，让数据自己驱动页面更新。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>JavaScript 的模式：找到东西 → 登记事件 → 事件里干活，听事件、改页面、跟后端说话。</li>
+          <li>填用户文字用 textContent 不用 innerHTML，挡掉 XSS。</li>
+          <li>fetch 发请求：地址加 method 加 JSON 数据，await 等响应，等待时页面不卡死。</li>
+          <li>必须检查 resp.ok，服务器失败时把错误原因原样告诉用户。</li>
+          <li>每个请求写好三条路：成功、服务器失败、断网；按钮防连点，失败保留输入。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-04-css-layout.html">← 上一课：第 4 课：CSS：让页面好看又好用</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-06-vue-components.html">下一课：第 6 课：Vue：把页面拆成组件 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

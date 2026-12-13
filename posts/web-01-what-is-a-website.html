@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 1 课：一个网站到底由什么组成：前端、后端、数据库、Nginx、域名、服务器 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 1 课：一个网站到底由什么组成：前端、后端、数据库、Nginx、域名、服务器</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块一：网站全景</div>
+      <p>欢迎来到「网站开发（全栈）」。这门课接在<a href="../dev-course.html">学习开发</a>后面：那门课打的是通用基础，这门课选一个方向走到底——做一个真正能用的网站。你已经有几个现成的例子在手边：你的博客、西语沟通桥、私人存储网站。它们看起来都是「打开浏览器就能用」，但内部组成差别很大。博客和沟通桥是<strong>静态网站</strong>：服务器上只有一堆现成的文件，谁来打开就把文件原样发过去，没有程序在背后计算。私人存储网站就不一样了：它要登录、要认人、要存文件，背后必须有一个一直在运行的程序。这一课先不写代码，先把全景看清：一个完整的网站由六层组成，每一层管什么、为什么需要它、少了它会怎样。看清全景之后，后面每一课深入一层，你都知道自己在地图的哪个位置，不会学着学着迷路。</p>
+      <h2>先分清两种网站：静态的，和带后端的</h2>
+      <p>判断一个网站需不需要后端，只问一个问题：<strong>它要不要记住东西、认人、或者算东西？</strong>你的博客不需要：文章写好就是文件，谁打开都一样，所以它只需要一个能发文件的地方，GitHub Pages 就够了，免费、省心。西语沟通桥也不需要：翻译在手机浏览器里调用现成的服务完成，它自己不存任何人的数据。私人存储网站需要：它必须知道「你是谁」（登录）、「哪些文件是你的」（权限）、「文件存在哪」（存储），这些判断必须在一个你控制的程序里做，不能放在浏览器里——因为浏览器里的代码用户能看、能改，放在那里的「检查」等于没有检查。所以记住这条分界线：<strong>展示内容用静态，要认人、存数据、守规则，就要后端。</strong>这门课学的就是后一种，也就是人们说的「全栈」：前端、后端、数据库，一整套自己搭。</p>
+      <h2>六层分别管什么</h2>
+      <p>从用户到数据，一共六层，我们从外往里说。</p>
+      <p><strong>第一层，域名。</strong>域名就是网站的名字，比如 thygh687.github.io。它解决的问题是「人记不住数字」：服务器在网络上的真实地址是一串数字（IP 地址），域名系统（DNS）负责把名字翻译成数字。你在浏览器输入名字，浏览器先问 DNS「这个名字对应哪台机器」，拿到数字再去连接。域名要花钱买、按年续费，它只是个名字，本身不存任何东西。</p>
+      <p><strong>第二层，服务器。</strong>服务器就是一台 24 小时开着、连在网上的电脑。你的 Windows 电脑关机，网站就没了，所以正式网站要放在一台不关机的机器上，可以是租的云服务器，也可以是家里常开的电脑。学习阶段我们先用你自己的电脑和虚拟机当服务器，原理完全一样，只是别人暂时访问不到。</p>
+      <p><strong>第三层，Nginx。</strong>它是服务器门口的接待员。所有访问先到它这里：要网页文件（HTML、CSS、图片），它直接把文件发出去，又快又稳；要动态数据（登录、查记录），它把请求转交给后面的后端程序，拿到结果再转交回用户。它还负责 https 加密证书，让浏览器和服务器之间的对话不被偷看。为什么不让后端程序自己接待所有人？因为后端擅长算逻辑，不擅长高效发文件和应付大量连接，各干各的长项，整体才稳。</p>
+      <p><strong>第四层，前端。</strong>前端是用户看得见、点得到的那部分，运行在浏览器里，由 HTML（结构）、CSS（样子）、JavaScript（动作）组成，模块二会逐个学，之后用 Vue 框架来组织。前端的职责是展示和交互：把数据画成页面，把用户的点击收集起来发给后端。前端代码用户能看到，所以<strong>任何秘密和规矩都不能只放在前端</strong>，这是全栈开发的第一条安全常识。</p>
+      <p><strong>第五层，后端。</strong>后端是运行在服务器上的程序，这门课用 Python + FastAPI 写。它管三件事：认人（登录、权限）、守规矩（这个人能不能看这条数据、输入合不合法）、算和存（处理请求、读写数据库）。后端是整个网站的大脑，也是唯一可信的地方——用户改不了它，所以规矩要在这里定。</p>
+      <p><strong>第六层，数据库。</strong>数据库是专门存结构化数据的地方：用户表、记录表、常用句表，一行一条、整整齐齐，还能快速查询、保证不写坏。为什么不用普通文件存？数据少的时候文件够用，数据一多、同时访问的人一多，文件就会慢、会冲突、会损坏。学习阶段用 SQLite（一个文件就是一个数据库，零安装），正式上线换 PostgreSQL，概念完全一样。</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 560 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="网站六层结构示意图">
+          <defs>
+            <marker id="w1ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <rect x="30" y="140" width="100" height="56" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="80" y="164" text-anchor="middle" font-size="14" fill="#1a1a2e">浏览器</text>
+          <text x="80" y="184" text-anchor="middle" font-size="12" fill="#666">前端在这里运行</text>
+          <rect x="200" y="40" width="130" height="50" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="265" y="62" text-anchor="middle" font-size="14" fill="#1a1a2e">域名 + DNS</text>
+          <text x="265" y="80" text-anchor="middle" font-size="12" fill="#666">名字 → 数字地址</text>
+          <rect x="200" y="140" width="130" height="56" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="265" y="164" text-anchor="middle" font-size="14" fill="#1a1a2e">Nginx</text>
+          <text x="265" y="184" text-anchor="middle" font-size="12" fill="#666">门口接待 · https</text>
+          <rect x="395" y="140" width="130" height="56" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="460" y="164" text-anchor="middle" font-size="14" fill="#1a1a2e">后端 Python</text>
+          <text x="460" y="184" text-anchor="middle" font-size="12" fill="#666">认人 · 守规矩</text>
+          <rect x="395" y="255" width="130" height="50" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="460" y="277" text-anchor="middle" font-size="14" fill="#1a1a2e">数据库</text>
+          <text x="460" y="295" text-anchor="middle" font-size="12" fill="#666">存用户和记录</text>
+          <rect x="185" y="115" width="345" height="215" rx="12" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="200" y="135" font-size="12" fill="#666">服务器（一台常开的电脑）</text>
+          <line x1="130" y1="155" x2="198" y2="80" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w1ar)"/>
+          <text x="140" y="105" font-size="12" fill="#666">先问地址</text>
+          <line x1="130" y1="175" x2="198" y2="175" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w1ar)"/>
+          <line x1="330" y1="168" x2="393" y2="168" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w1ar)"/>
+          <text x="362" y="158" text-anchor="middle" font-size="12" fill="#666">转发</text>
+          <line x1="460" y1="196" x2="460" y2="253" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w1ar)"/>
+          <text x="472" y="230" font-size="12" fill="#666">读写</text>
+        </svg>
+        <figcaption>图：一个完整网站的六层——域名指路，Nginx 接待，前端展示，后端守规矩，数据库存数据，全都跑在服务器上</figcaption>
+      </figure>
+      <h2>用你的三个项目对照一遍</h2>
+      <p>拿你自己的东西对照，概念立刻就实了。<strong>博客</strong>：有域名（thygh687.github.io）、有服务器（GitHub 的机器）、有前端文件，没有后端、没有数据库——因为它只展示，不认人。<strong>西语沟通桥</strong>：和博客一样是静态的，翻译调用的是浏览器和现成服务，它自己不存数据，所以也不需要后端。<strong>私人存储网站</strong>：六层几乎齐了——有后端程序管登录和权限，有文件存储，跑在你自己的电脑上当服务器，域名那层暂时用隧道地址代替。等这门课学完，你回头看私人存储网站，会发现它就是一个全栈网站的雏形，只是当时是我替你搭的；学完之后，你能自己看懂、自己改、自己搭一个属于你的。</p>
+      <h2>学习顺序为什么这样排</h2>
+      <p>这门课的顺序是：先全景（模块一），再前端（模块二），再后端（模块三），再数据库（模块四），最后部署上线（模块五：Linux、Nginx、域名、https），然后综合项目。为什么先前端？因为它立刻能看见成果，学一点就能在浏览器里看到变化，反馈最快。为什么部署放最后？因为部署是把已经做好的东西搬到服务器上，东西还没做出来，学部署没有对象；而且域名和服务器要花钱、要支付方式，你现在暂时没有，放在最后正好——前面全部在本机和虚拟机里学，一分钱不用花。记住这个原则：<strong>先在本机把网站做出来、跑通，最后才考虑让全世界访问它。</strong>很多新手一上来就买服务器买域名，钱花了，网站还没影，热情就耗光了。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我见过太多新手把顺序搞反：第一天买域名，第二天租服务器，第三天对着空服务器发呆，不知道下一步干什么，一个月后域名和服务器都在吃灰。正确的顺序永远是先有能跑的东西，再谈让别人访问。还有一个经验是关于「要不要后端」的判断：每次想做新功能，先问自己「这件事要不要认人、要不要存数据、规矩能不能被用户绕过」——三个问题有一个答「要」，就老老实实写后端；全都答「不要」，静态页面就够了，别为了显得高级硬加一层。层数不是越多越专业，每一层都要有它存在的理由，这正是这一课先讲全景的原因。</div>
+      <h2>动手做</h2>
+      <p>1. 打开你的博客和西语沟通桥，各想一分钟：它们有没有登录？有没有存你的数据？按本课的分界线，它们为什么不需要后端？把答案写下来，两三行就够。<br>2. 打开私人存储网站（本地版），对照六层图逐层找：哪一层是它有的，哪一层是缺的（比如域名），缺的那层现在用什么代替。<br>3. 在纸上或记事本里画一遍六层图，不看课文，画完再对照：域名、服务器、Nginx、前端、后端、数据库，每层旁边写一句它管什么。画不出来的那层，就是下一课要重点听的地方。<br>4. 想一个你以后想做的网站功能（比如沟通桥的「我的常用句」在手机和电脑之间同步），用三个问题判断它需不需要后端：要不要认人、要不要存数据、规矩能不能被绕过。</p>
+      <h2>避坑</h2>
+      <p>别一上来就买域名租服务器：先在本机把网站做出来，部署是最后一步，顺序反了钱和热情一起耗光；别把秘密和规矩放在前端：前端代码用户能看能改，登录检查、权限判断必须在后端做；别觉得层数越多越专业：静态能解决的事不要硬加后端，每一层都要有存在的理由；别把数据库当普通文件乱存：数据要结构化存放，学习用 SQLite，上线用 PostgreSQL；别在真实网站上练手：所有练习都在自己的电脑、虚拟机和自己造的测试数据上做。</p>
+      <p>全景看清了，<a href="web-02-request-journey.html">下一课</a>我们跟着一次点击走一遍全程：你在页面上点一下保存，这一下在六层之间是怎么旅行、最后变成数据库里一行记录的。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>网站分两种：静态的只发文件（博客、沟通桥），带后端的要认人、存数据、守规矩（私人存储网站）。</li>
+          <li>完整网站六层：域名指路、服务器是常开的电脑、Nginx 是门口接待、前端管展示、后端管规矩、数据库存数据。</li>
+          <li>前端代码用户能看能改，秘密和权限判断必须放在后端，这是全栈的第一条安全常识。</li>
+          <li>学习顺序：全景 → 前端 → 后端 → 数据库 → 部署上线；先在本机跑通，最后才买域名和服务器。</li>
+          <li>判断要不要后端就问三句：要不要认人、要不要存数据、规矩能不能被用户绕过。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="../dev-course.html">← 学习开发课程目录</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-02-request-journey.html">下一课：第 2 课：一次点击的一生 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
