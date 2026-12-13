@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 模块二小结：文件这一层，批处理最拿手 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 模块二小结：文件这一层，批处理最拿手</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块二：文件和文件夹</div>
+      <p>模块二三课学完，停下来串一串。这一模块是批处理真正开始帮你省时间的地方：文件操作。备份、改名、清理，这些维修里天天做的活，现在你都能写成双击就跑的脚本了。但这一模块同时也是最危险的模块——文件操作写错了，轻则复制错地方，重则删掉客户数据。所以这一模块的主题其实是两个词：<strong>效率和安全</strong>，缺一不可。</p>
+      <h2>这三课是怎么连起来的</h2>
+      <p><a href="batch-04-folders-paths.html">第 4 课</a>先认路：dir 看周围、cd /d 走过去、mkdir 先判断再建、%~dp0 定位脚本自己在哪。这一课的关键词是「确定」——确定站在哪、确定文件在哪，后面的操作才不会错位。</p>
+      <p><a href="batch-05-copy-backup.html">第 5 课</a>学备份：copy 复制文件，robocopy /E 备份整个文件夹，骨架是先显示路径、pause 确认、再复制、最后验证。这一课的关键词是「保险」——动手维修之前，先给数据上保险。</p>
+      <p><a href="batch-06-rename-delete.html">第 6 课</a>学改名和删除：ren 批量改名提效率，del 删除立规矩——echo 预览、dir 列清单、pause 确认、变量先检查、先备份后删除。这一课的关键词是「克制」——能删不等于该删，删之前三步确认。</p>
+      <p>三课的顺序是有讲究的：<strong>先认路，再备份，最后才学删除。</strong>认路不清，备份会备错地方；不会备份，删除就是裸奔。这个顺序本身就是维修工作的安全顺序，以后你给客户做任何操作，都按这个顺序想：我在哪、数据备份了吗、这一步删改安全吗。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>写一个一键备份脚本：显示来源目标、确认、robocopy 复制、验证结果，拷到哪台电脑都能跑。</li>
+        <li>批量改名整理文件：统一后缀、统一前缀，改之前先 dir 看清单。</li>
+        <li>安全地清理一类文件：列清单、预览、确认、删除，规矩一步不少。</li>
+        <li>判断一个文件脚本安不安全：路径是不是写全了、变量检查了没有、有没有预览确认。</li>
+        <li>把常用脚本攒进工具箱文件夹，文件名起清楚，随用随取。</li>
+      </ul>
+      <h2>下一步</h2>
+      <p>模块三进入维修常用命令：systeminfo 看系统、ipconfig 和 ping 查网络、tasklist 看进程，把结果自动生成报告。这一模块学完，你远程连上客户电脑，双击一个脚本，系统和网络的体检报告就出来了，不用一个窗口一个窗口点。文件操作加维修命令，你的工具箱就开始有模样了。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模块二串联——效率和安全一起学">
+          <defs><marker id="bs2ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="55" width="116" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="78" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">认路</text>
+          <text x="78" y="103" text-anchor="middle" font-size="11" fill="#666">路径确定</text>
+          <line x1="138" y1="86" x2="152" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs2ar)"/>
+          <rect x="154" y="55" width="116" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="212" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">备份</text>
+          <text x="212" y="103" text-anchor="middle" font-size="11" fill="#666">数据上保险</text>
+          <line x1="272" y1="86" x2="286" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs2ar)"/>
+          <rect x="288" y="55" width="116" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="346" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">改名删除</text>
+          <text x="346" y="103" text-anchor="middle" font-size="11" fill="#666">效率加克制</text>
+          <line x1="406" y1="86" x2="420" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs2ar)"/>
+          <rect x="422" y="55" width="116" height="62" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="480" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">工具箱</text>
+          <text x="480" y="103" text-anchor="middle" font-size="11" fill="#666">攒成资产</text>
+        </svg>
+        <figcaption>图：模块二串联——效率和安全一起学</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>模块二学完，我建议你花十分钟整理工具箱：把这几课的脚本挑能用的留下来，改成清楚的名字，比如 backup-documents.bat、safe-clean-temp.bat，放在一个固定文件夹。工具箱的价值不在脚本多，在于每个都验证过、知道它干什么。以后每学一课往里加一个，半年后你手里就是一套自己的维修工具，这比任何网上下载的「一键优化」都可靠，因为每一行都是你自己写的、自己验的。</div>
+      <h2>动手做</h2>
+      <p>1. 整理工具箱文件夹：把备份脚本、安全删除模板放进去，文件名改清楚，每个脚本打开检查注释写没写用途。<br>2. 用备份脚本真备份一次你的桌面或文档到练习文件夹，验证文件齐全、能打开。<br>3. 不看课文，独立写一个脚本：把 practice-files 里的 .txt 文件备份到 backup-txt 文件夹，带路径显示和 pause 确认。</p>
+      <h2>避坑</h2>
+      <p>别学完就把脚本丢一边：整理进工具箱，验证过的脚本才是资产；别把没验证的脚本用在客户电脑上：先在自己电脑和练习文件夹跑通；别因为熟练就省确认步骤：规矩越熟越要守，事故都出在「这次应该没事」。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>模块二顺序有讲究：先认路，再备份，最后学删除。</li>
+          <li>备份骨架和安全删除骨架是这一模块的两个模板，存好反复用。</li>
+          <li>效率和安全缺一不可：批处理删东西不进回收站，确认步骤不能省。</li>
+          <li>工具箱开始成形：每个脚本都验证过、名字清楚、注释齐全。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-06-rename-delete.html">← 上一课：第 6 课：改名与删除</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-07-system-info.html">下一课：第 7 课：系统信息一键报告 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

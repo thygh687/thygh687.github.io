@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 4 课：文件夹与路径：dir、cd、mkdir 和 %~dp0 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 4 课：文件夹与路径：dir、cd、mkdir 和 %~dp0</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块二：文件和文件夹</div>
+      <p>模块二开始干实活：文件和文件夹。这是批处理最拿手的领域，也是你维修工作里最常用的——备份、整理、批量改名，全是文件操作。但在动手之前，先要认路：脚本运行时站在哪个文件夹、怎么看周围有什么、怎么走到目标文件夹、怎么说清一个文件的完整地址。这一课讲四个东西：<code>dir</code> 看目录、<code>cd</code> 换文件夹、<code>mkdir</code> 建文件夹，还有一个最重要的变量 <code>%~dp0</code>。认路认不清，后面复制备份全会出错，而且错得悄无声息——文件复制到了意想不到的地方，你还以为成功了。</p>
+      <h2>dir：看看这个文件夹里有什么</h2>
+      <pre><code>@echo off
+dir
+echo.
+dir /b
+pause</code></pre>
+      <p><code>dir</code> 列出当前文件夹里的文件和子文件夹，带日期和大小。<code>dir /b</code> 是简洁模式，只列名字，一行一个，以后配合循环批量处理文件时最常用。还可以只看某一类：<code>dir *.txt</code> 只列 txt 文件，<code>dir *.jpg</code> 只列图片。星号的意思是「任意名字」，这种写法叫通配符，批量操作全靠它。维修时 dir 的用处很实际：脚本先 dir 一下目标文件夹，把里面有什么写进报告，你不用远程点开文件夹一个一个看。</p>
+      <h2>cd：走到目标文件夹</h2>
+      <pre><code>@echo off
+cd /d D:\repair-tools
+dir /b
+pause</code></pre>
+      <p><code>cd 文件夹路径</code> 是走进那个文件夹，之后的操作都在那里进行。注意 <code>/d</code> 这个参数：如果目标在另一个盘（比如从 C 盘去 D 盘），不加 /d 是走不过去的，cd 只换了那个盘的记录位置，人还站在原地——这是新手最常踩的坑之一，脚本看起来执行了，文件却生成在老地方。养成习惯：<strong>cd 永远带 /d</strong>。还有两个特殊写法：<code>cd ..</code> 回到上一层文件夹，<code>cd \</code> 回到当前盘的根目录。</p>
+      <h2>mkdir：建文件夹，先判断再建</h2>
+      <pre><code>@echo off
+if not exist backup mkdir backup
+echo Backup folder is ready.
+pause</code></pre>
+      <p><code>mkdir 文件夹名</code> 新建文件夹（也可以写 md，效果一样）。直接 mkdir 一个已经存在的文件夹会报错，虽然不致命，但窗口里一片红字看着吓人。所以标准写法是先判断：<code>if not exist backup mkdir backup</code>，意思是「如果 backup 不存在，就建它」。这是你第一次见到 if 判断，先记住这个固定搭配，后面模块会专门讲判断。备份脚本的开头几乎都是这一行：先确保备份文件夹存在，再往里复制。</p>
+      <h2>%~dp0：脚本自己站在哪</h2>
+      <p>这是这一课最重要的东西。<code>%~dp0</code> 代表<strong>这个批处理文件自己所在的文件夹</strong>，末尾带反斜杠。为什么重要？因为脚本运行时「当前文件夹」不一定是脚本所在的文件夹——你从桌面快捷方式启动、从别的文件夹调用，当前文件夹就变了。脚本里如果写相对路径（比如直接写 report.txt），文件就会生成到当前文件夹去，换个启动方式就换个地方，你找都找不到。用 <code>%~dp0report.txt</code> 就没这个问题：永远生成在脚本自己旁边，脚本放哪，报告就出在哪。维修工具要拷到客户电脑上跑，放在哪个文件夹你说了不算，所以规矩是：<strong>脚本读写自己旁边的文件，一律用 %~dp0 拼路径，并且加引号</strong>，比如 <code>"%~dp0report.txt"</code>。上一课的报告脚本就是这么写的，现在你知道为什么了。</p>
+      <pre><code>@echo off
+rem Show where this script lives and what is next to it
+echo Script folder: %~dp0
+echo Files next to this script:
+dir /b "%~dp0"
+pause</code></pre>
+      <p>把这个脚本拷到任意文件夹双击，它显示的永远是它自己所在的位置和旁边的文件。理解了 %~dp0，你的脚本就从「在我电脑上能跑」变成「拷到哪都能跑」，这是工具和玩具的区别。</p>
+      <h2>绝对路径与相对路径</h2>
+      <p>最后把概念说清：<strong>绝对路径</strong>从盘符写起，比如 <code>D:\repair-tools\report.txt</code>，不管站在哪都指向同一个文件；<strong>相对路径</strong>从当前文件夹算起，比如 <code>backup\report.txt</code>，站在哪不同，指的文件就不同。脚本里优先用绝对路径，或者用 %~dp0 拼出来的路径，少用裸的相对路径——相对路径是「在我这能跑、换台电脑就找不到文件」的头号原因。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="文件操作先认路">
+          <defs><marker id="b4ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="55" width="116" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="78" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">dir 看周围</text>
+          <text x="78" y="103" text-anchor="middle" font-size="11" fill="#666">有什么</text>
+          <line x1="138" y1="86" x2="152" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b4ar)"/>
+          <rect x="154" y="55" width="116" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="212" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">cd /d 走过去</text>
+          <text x="212" y="103" text-anchor="middle" font-size="11" fill="#666">跨盘带 /d</text>
+          <line x1="272" y1="86" x2="286" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b4ar)"/>
+          <rect x="288" y="55" width="116" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="346" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">mkdir 建好</text>
+          <text x="346" y="103" text-anchor="middle" font-size="11" fill="#666">先判断再建</text>
+          <line x1="406" y1="86" x2="420" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b4ar)"/>
+          <rect x="422" y="55" width="116" height="62" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="480" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">%~dp0 定位</text>
+          <text x="480" y="103" text-anchor="middle" font-size="11" fill="#666">脚本自己在哪</text>
+        </svg>
+        <figcaption>图：文件操作先认路</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>路径问题是我见过批处理出错的第一大原因，而且错得特别隐蔽：脚本不报错，窗口显示 Done，你以为成功了，其实文件生成到了另一个文件夹，或者复制的是另一个文件夹。原因几乎都是相对路径加当前文件夹不确定。我的规矩很简单：脚本里出现的每一个路径，要么是写死的绝对路径，要么是 %~dp0 拼出来的，永远不写裸相对路径。还有 cd 带 /d 这条，我自己的脚本里无一例外。把这两条变成肌肉记忆，你的脚本可靠性直接上一个台阶。</div>
+      <h2>动手做</h2>
+      <p>1. 在 batch-practice 里新建 where.bat，抄课文最后的脚本，双击运行，看它显示的脚本文件夹对不对。<br>2. 把 where.bat 拷到桌面再双击一次，对比显示有什么不同——体会 %~dp0 跟着脚本走。<br>3. 写一个脚本：用 if not exist 判断并创建 backup 文件夹，然后 dir /b 显示当前文件夹内容，确认 backup 在里面；再运行一次，确认第二次不报错。<br>4. 在练习文件夹里放几个 txt 和 jpg 文件（新建空文件改后缀就行），用 dir *.txt 只列 txt，体会通配符。<br>5. 故意写一个不带 /d 的 cd 去另一个盘（如果有 D 盘），后面跟 dir，看它列的是哪个文件夹，再加上 /d 对比。</p>
+      <h2>避坑</h2>
+      <p>别写裸相对路径：当前文件夹不确定，文件会生成到意想不到的地方，用 %~dp0 或绝对路径；别 cd 不带 /d 跨盘：走不过去还不报错，最坑；别直接 mkdir 不判断：文件夹已存在就报错，用 if not exist 先判断；别路径不加引号：带空格就拆错，"%~dp0..." 是习惯写法。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>dir 看目录，dir /b 只列名字，dir *.txt 用通配符只看一类文件。</li>
+          <li>cd 换文件夹，跨盘必须带 /d，养成 cd /d 的习惯。</li>
+          <li>mkdir 建文件夹，标准写法 if not exist 先判断再建。</li>
+          <li>%~dp0 是脚本自己所在的文件夹，读写旁边文件一律用它拼路径并加引号。</li>
+          <li>脚本里优先绝对路径，裸相对路径是换电脑就出错的头号原因。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-summary-m1.html">← 上一课：模块一小结</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-05-copy-backup.html">下一课：第 5 课：copy 与 robocopy →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

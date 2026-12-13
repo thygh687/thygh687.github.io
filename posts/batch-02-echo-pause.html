@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 2 课：echo、pause 与注释：让脚本会说话、会停住 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 2 课：echo、pause 与注释：让脚本会说话、会停住</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块一：入门</div>
+      <p>上一课你跑通了第一个批处理，里面有四行：<code>@echo off</code>、两行 <code>echo</code>、一行 <code>pause</code>。这一课把这几样东西讲透，因为它们是每一个批处理都要用的基本功：让脚本会说话（echo）、会停住等你看（pause）、会留说明给自己（注释），以及为什么第一行永远是 <code>@echo off</code>。别小看这几样——维修时你把批处理发到客户电脑上跑，脚本每一步在干什么、做到哪了、成功了没有，全靠 echo 说话；做完停住等你看结果，靠 pause；三个月后你自己回头改脚本，靠注释想起当初为什么这么写。这三样做不好，脚本功能再强也是个黑盒子。</p>
+      <h2>@echo off：为什么第一行永远是它</h2>
+      <p>默认情况下，批处理执行每一行命令之前，会先把这行命令本身显示在黑窗口里，然后再显示结果。窗口里就会变成「命令一行、结果一行」混在一起，乱糟糟的。<code>@echo off</code> 的作用就是关掉这个显示：从它之后，只显示结果，不显示命令本身。开头的 <code>@</code> 符号更进一步，连 <code>echo off</code> 这一行自己也不显示。所以几乎所有批处理的第一行都是它。做个实验你就懂了：把第一行删掉再运行，窗口里每行命令都会露出来。什么时候故意不用它？调试的时候——脚本出问题，你想看它到底执行到哪一行、每行长什么样，临时把 <code>@echo off</code> 改成 <code>@echo on</code> 或者删掉，命令全露出来，问题藏在哪一目了然。修好再改回来。</p>
+      <h2>echo：脚本的嘴巴</h2>
+      <p><code>echo</code> 后面写什么，窗口就显示什么。它有三个用法。第一，<strong>报告进度</strong>：脚本开始时 echo 一句正在做什么，做到一半 echo 一句做到哪了，做完 echo 一句完成了。维修脚本尤其需要这个，你盯着黑窗口就知道它没卡死。第二，<strong>显示空行</strong>：单独写 <code>echo.</code>（echo 后面紧跟一个点）会显示一个空行，用来把输出分段，看着清爽。第三，<strong>预览危险操作</strong>，这个最重要：写删除命令之前，先把命令写成 <code>echo del 文件名</code>，运行时它只把这句话显示出来，不真删。你看一眼它打算删的是不是对的文件，确认没错，再把 echo 去掉让它真执行。这条规矩后面讲删除时还会反复强调，先在这里种下。</p>
+      <pre><code>@echo off
+echo Step 1: checking network...
+echo.
+echo Step 2: collecting system info...
+echo.
+echo All done.
+pause</code></pre>
+      <p>注意 echo 显示的文字也只能是英文数字，中文一样会乱码。给客户看的提示就用简单英文，Step 1、Done 这种，你和客户都看得懂。</p>
+      <h2>pause：停住，让人看清结果</h2>
+      <p><code>pause</code> 执行时，窗口显示一行「Press any key to continue」然后停住，等你按任意键才继续。它的用处有两个：一是放在脚本最后，防止窗口执行完立刻关闭，你还没看清结果；二是放在关键步骤中间，比如删除之前 pause 一下，让你确认屏幕上显示的清单没问题，按键才继续删——这是给危险操作加的一道人工确认。还有一个小技巧：<code>pause &gt; nul</code> 可以让 pause 不显示那行英文提示，只默默停住，配合 echo 自己写提示语，界面更干净。初学阶段用普通 pause 就够了。</p>
+      <h2>注释：写给未来的自己</h2>
+      <p>以 <code>rem</code> 开头的行是注释，Windows 直接跳过不执行，纯粹是写给人看的说明。比如：</p>
+      <pre><code>rem This script checks the network.
+rem Written for remote repair work.
+rem Step 1: DNS test</code></pre>
+      <p>注释写什么？写「为什么」和「这一步干什么」，不要复述命令本身。比如 <code>rem ping example.org</code> 是废话，命令自己就写着；<code>rem DNS test: if this fails, check router DNS settings</code> 才有用，告诉未来的你这一步失败意味着什么。注释同样只能写英文。还有一种注释写法是 <code>::</code> 开头，效果一样，但 rem 更清楚，新手统一用 rem。</p>
+      <h2>把这四样拼成一个像样的脚本</h2>
+      <pre><code>@echo off
+rem Network quick check for remote repair
+echo =====================================
+echo   Network Quick Check
+echo =====================================
+echo.
+echo Step 1: DNS lookup
+nslookup example.org
+echo.
+echo Step 2: Ping test
+ping example.org
+echo.
+echo Check finished. Read the results above.
+pause</code></pre>
+      <p>看这个脚本的结构：注释说明用途，echo 画标题、分步骤、报进度，真正的命令只有两行，pause 收尾。以后你写的每个维修脚本都是这个骨架：<strong>注释说清用途，echo 报告进度，命令干活，pause 停住看结果</strong>。骨架立住了，后面学什么命令往里填就行。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一个像样批处理的骨架">
+          <defs><marker id="b2ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="55" width="116" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="78" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">@echo off</text>
+          <text x="78" y="103" text-anchor="middle" font-size="11" fill="#666">只显示结果</text>
+          <line x1="138" y1="86" x2="152" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b2ar)"/>
+          <rect x="154" y="55" width="116" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="212" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">echo 报告</text>
+          <text x="212" y="103" text-anchor="middle" font-size="11" fill="#666">一步一句</text>
+          <line x1="272" y1="86" x2="286" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b2ar)"/>
+          <rect x="288" y="55" width="116" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="346" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">命令干活</text>
+          <text x="346" y="103" text-anchor="middle" font-size="11" fill="#666">真正的活</text>
+          <line x1="406" y1="86" x2="420" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b2ar)"/>
+          <rect x="422" y="55" width="116" height="62" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="480" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">pause</text>
+          <text x="480" y="103" text-anchor="middle" font-size="11" fill="#666">停住看结果</text>
+        </svg>
+        <figcaption>图：一个像样批处理的骨架</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>我见过最难维护的批处理，就是通篇没有一句 echo、没有一行注释的：双击之后黑窗口一片安静，过了十秒窗口自己关了，你根本不知道它干了什么、成功没有。出了问题只能一行一行猜。反过来，写得好的脚本像个会汇报的助手：开始说一句、每步说一句、结束说一句，中间还留了注释说明为什么。维修场景里这点尤其重要——你在客户电脑上跑脚本，客户在旁边看着，屏幕上一步步显示 Step 1、Step 2、Done，客户觉得专业，你自己也心里有数。echo 不花钱，多写几句。</div>
+      <h2>动手做</h2>
+      <p>1. 在 batch-practice 文件夹里新建 check.bat，把课文最后那个网络检查脚本抄进去，双击运行，看标题、步骤、结果是不是分段清楚。<br>2. 把第一行 @echo off 删掉再运行，对比窗口里多了什么；看完把 @echo off 加回去。<br>3. 在脚本里加一行注释 rem My first repair tool，放在第一行下面，运行确认它不显示、不影响执行。<br>4. 把最后的 pause 改成 pause &gt; nul，运行看提示语有什么变化，再改回来。<br>5. 故意把 nslookup 写错成 nslookpu 运行一次，观察报错长什么样——记住报错的样子，以后看到就知道是命令写错了。</p>
+      <h2>避坑</h2>
+      <p>别不写 echo 就闷头执行：脚本要会报告进度，不然卡没卡死都不知道；别忘了 pause：没有它窗口一闪就关，结果看不见；别在 echo 和注释里写中文：一样乱码，全部用简单英文；别写复述命令的废话注释：注释写为什么和失败意味着什么；别调试完忘了把 @echo on 改回来：交付的脚本第一行应该是 @echo off。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>@echo off 关掉命令本身的显示，只留结果，几乎每个批处理都以它开头；调试时临时打开。</li>
+          <li>echo 是脚本的嘴巴：报告进度、echo. 显示空行、echo 预览危险命令。</li>
+          <li>pause 停住等按键，放在结尾看结果、放在危险操作前做人工确认。</li>
+          <li>rem 开头是注释，写为什么和失败意味着什么，只写英文。</li>
+          <li>像样的脚本骨架：注释说用途，echo 报进度，命令干活，pause 收尾。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-01-what-is-batch.html">← 上一课：第 1 课：批处理是什么</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-03-variables.html">下一课：第 3 课：变量 set →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

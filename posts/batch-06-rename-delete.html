@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 6 课：改名与删除：ren、del 和安全删除的规矩 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 6 课：改名与删除：ren、del 和安全删除的规矩</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块二：文件和文件夹</div>
+      <p>这一课讲改名和删除。改名是效率活：客户照片、扫描件一堆乱名文件，批量改成整齐的名字，靠批处理几秒钟搞定。删除是危险活：清理临时文件、删旧备份都要用它，但批处理的删除<strong>不进回收站，删了就是真没了</strong>，没有后悔药。所以这一课一半讲命令，一半讲规矩。规矩比命令重要：命令一分钟学会，规矩能让你一辈子不闯祸。</p>
+      <h2>ren：改名</h2>
+      <pre><code>@echo off
+ren "%~dp0old-name.txt" "new-name.txt"
+echo Renamed.
+pause</code></pre>
+      <p><code>ren 旧名字 新名字</code>，注意新名字只写文件名、不写路径，ren 只能改名不能搬家（搬家用 move，后面会提）。批量改名靠通配符：<code>ren *.jpeg *.jpg</code> 把所有 jpeg 后缀改成 jpg；<code>ren IMG_*.jpg photo-*.jpg</code> 把前缀统一换掉。通配符改名威力大也容易误伤，改之前先 <code>dir</code> 看一眼会命中哪些文件，心里有数再改。</p>
+      <h2>del：删除，先说清它有多危险</h2>
+      <pre><code>@echo off
+del "%~dp0temp-file.txt"
+echo Deleted.
+pause</code></pre>
+      <p><code>del 文件名</code> 删除文件。三个危险点：第一，<strong>不进回收站</strong>，删了找不回来（除非有备份）；第二，带通配符时删一片，<code>del *.txt</code> 把当前文件夹所有 txt 全删，不逐个确认；第三，路径写错就删错地方，变量为空时更可怕——比如 <code>del "%folder%\*.txt"</code> 里 folder 变量没赋值成功，路径就变成根目录下删 txt。所以删除命令的使用规矩是这一课的重点，下面一条一条立。</p>
+      <h2>安全删除的五条规矩</h2>
+      <p><strong>规矩一：先 echo 预览。</strong>删除命令先写成 <code>echo del "%~dp0*.tmp"</code>，运行只显示它打算删什么，你确认清单没错，再去掉 echo 真执行。改脚本时也一样，先预览后执行。</p>
+      <p><strong>规矩二：先 dir 列清单，再 del。</strong>脚本里删除之前先 <code>dir</code> 把要删的文件列出来、pause 停住让你看，按键才删。清单和删除用同一个通配符，保证看的和删的是同一批。</p>
+      <p><strong>规矩三：路径写全、加引号、用 %~dp0 或绝对路径。</strong>永远不要在不确定的当前文件夹里用裸通配符删除。先 cd /d 到目标文件夹，或者路径写完整。</p>
+      <p><strong>规矩四：变量先检查再用。</strong>删除路径里带变量时，先 echo 把完整路径显示出来确认不是空的、不是根目录，再执行。变量为空拼出的路径是最阴险的坑。</p>
+      <p><strong>规矩五：只在练习文件夹练，真实删除先备份。</strong>清理客户电脑之前，重要数据先备份（上一课的 robocopy），再谈删除。顺序不能反。</p>
+      <pre><code>@echo off
+rem Safe delete example: list first, confirm, then delete
+set target=%~dp0practice-files
+echo Files that will be deleted:
+dir /b "%target%\*.tmp"
+echo.
+echo Press any key to delete, or close window to cancel.
+pause
+del "%target%\*.tmp"
+echo Done.
+pause</code></pre>
+      <p>这个骨架把规矩都用上了：路径用 %~dp0 拼、加引号，先 dir 列清单，pause 人工确认，最后才 del。以后你写任何删除脚本，都从这个骨架改。</p>
+      <h2>删文件夹和清理临时文件</h2>
+      <p>删整个文件夹用 <code>rmdir /s /q 文件夹</code>，/s 是连里面一起删，/q 是不确认——这两个参数加在一起威力极大，路径写错就是一场灾难，新手阶段能不用就不用，要用必须走上面的预览确认流程。清理临时文件是维修常用活，目标是 <code>%temp%</code> 文件夹，但注意：临时文件里有些正被程序占用，删不掉会报错，这是正常的，跳过就行；也不要指望清理临时文件能解决大问题，它只是腾空间、排除干扰。清理脚本同样先列清单、再确认、后删除，规矩不打折。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="安全删除的流程——确认在前，删除在后">
+          <defs><marker id="b6ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="55" width="116" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="78" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">dir 列清单</text>
+          <text x="78" y="103" text-anchor="middle" font-size="11" fill="#666">先看清删什么</text>
+          <line x1="138" y1="86" x2="152" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b6ar)"/>
+          <rect x="154" y="55" width="116" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="212" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">echo 预览</text>
+          <text x="212" y="103" text-anchor="middle" font-size="11" fill="#666">命令长什么样</text>
+          <line x1="272" y1="86" x2="286" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b6ar)"/>
+          <rect x="288" y="55" width="116" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="346" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">pause 确认</text>
+          <text x="346" y="103" text-anchor="middle" font-size="11" fill="#666">人工把关</text>
+          <line x1="406" y1="86" x2="420" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b6ar)"/>
+          <rect x="422" y="55" width="116" height="62" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="480" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">del 执行</text>
+          <text x="480" y="103" text-anchor="middle" font-size="11" fill="#666">最后才真删</text>
+        </svg>
+        <figcaption>图：安全删除的流程——确认在前，删除在后</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>删除事故我见过太多，模式都一样：脚本在作者电脑上跑得好好的，拷到另一台电脑，当前文件夹不一样，或者变量是空的，一行 del 下去删错了地方。批处理删除不进回收站，客户数据删了就是删了，赔钱赔信誉。所以我对删除的态度是：宁可多一步确认，不可少一步。echo 预览、dir 列清单、pause 确认，这三步看着慢，实际上每次多花五秒钟，换的是永远不闯祸。维修这一行，慢就是快——不出事故的快，才是真的快。</div>
+      <h2>动手做</h2>
+      <p>1. 在 practice-files 里建几个 .tmp 空文件和几个 .txt 文件，抄课文的安全删除脚本，先只运行到 dir 列清单那步（把 del 那行改成 echo del），确认清单里只有 .tmp。<br>2. 确认无误后去掉 echo 真执行，检查 .tmp 没了、.txt 还在。<br>3. 练习批量改名：建三个 .jpeg 文件，用 ren *.jpeg *.jpg 改后缀，改之前先 dir *.jpeg 看清单。<br>4. 故意把删除脚本的 target 变量改成空值（set target=），只运行 echo 预览版，看拼出的路径变成什么样——体会变量为空的危险，千万不要真执行。<br>5. 把安全删除骨架存成 safe-delete-template.bat 放进工具箱，以后所有删除脚本从它改。</p>
+      <h2>避坑</h2>
+      <p>别删之前不预览：echo 预览、dir 列清单、pause 确认，三步一步不少；别用裸通配符在不确定的文件夹删除：路径写全加引号；别变量不检查就拼删除路径：变量为空拼出根目录最阴险；别随便用 rmdir /s /q：连文件夹一起删且不确认，路径错就是灾难；别没备份就清理客户电脑：先备份，后删除，顺序不能反。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>ren 改名，通配符可批量改，改之前先 dir 看命中哪些文件。</li>
+          <li>del 删除不进回收站，删了找不回来，通配符删一片不确认。</li>
+          <li>安全删除五规矩：echo 预览、先列清单、路径写全、变量先检查、先备份。</li>
+          <li>安全删除骨架：dir 列清单、pause 确认、del 执行，存成模板反复用。</li>
+          <li>rmdir /s /q 威力极大，新手慎用，用必须走预览确认流程。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-05-copy-backup.html">← 上一课：第 5 课：copy 与 robocopy</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-summary-m2.html">下一课：模块二小结 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

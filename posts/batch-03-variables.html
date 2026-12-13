@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 3 课：变量 set：先存起来，再反复用 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 3 课：变量 set：先存起来，再反复用</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块一：入门</div>
+      <p>上一课的脚本里，文件名、提示语都是写死的。这一课学变量：把一个值先存起来，起个名字，后面反复用。为什么需要它？想象一个备份脚本，里面十处都写着客户文件夹的路径。哪天路径变了，你要改十处，漏改一处脚本就出错。用变量的话，路径只在开头写一次，存进变量，后面十处都用变量名；路径变了只改开头一行。这就是变量的全部意义：<strong>一个东西只写一次，改的时候只改一处</strong>。学习开发课里讲过变量是贴了标签的盒子，批处理里的变量一模一样，只是写法有它自己的规矩，这一课把规矩讲清。</p>
+      <h2>set：把值装进盒子</h2>
+      <pre><code>@echo off
+set name=yufei
+set folder=D:\repair-tools
+echo Hello, %name%.
+echo Tools are in %folder%.
+pause</code></pre>
+      <p><code>set 名字=值</code> 是把值装进盒子，<code>%名字%</code> 是把盒子里的值取出来用。注意三个细节，每一个都是新手必踩的坑。第一，<strong>等号两边不能有空格</strong>：写成 <code>set name = yufei</code>，变量名就变成了带空格的「name 」，后面用 <code>%name%</code> 取不到，脚本显示一堆怪东西还不报错，最难查。第二，值后面不要随手加空格，空格也会被当成值的一部分。第三，变量名用英文小写加下划线，比如 <code>backup_folder</code>，不要用中文名，不要用空格。</p>
+      <h2>系统自带的变量</h2>
+      <p>有些变量不用你 set，Windows 已经准备好了，拿来就用：<code>%date%</code> 今天日期，<code>%time%</code> 现在时间，<code>%username%</code> 当前登录的用户名，<code>%computername%</code> 电脑名，<code>%userprofile%</code> 当前用户的个人文件夹路径，<code>%temp%</code> 临时文件夹路径。维修脚本里最常用的是后几个：报告文件名里带上电脑名和日期，一眼就知道是哪台机器、哪天查的；清理临时文件时用 <code>%temp%</code>，不用去猜每个用户的临时文件夹在哪。但要注意一个西班牙语 Windows 的坑：<code>%date%</code> 的格式跟着系统语言走，你的电脑上可能是日/月/年的顺序，还可能带斜杠。把日期直接拼进文件名，斜杠会让文件名非法、脚本报错。所以初学阶段，报告文件名先用固定名字加电脑名，日期写在报告内容里面，等你熟练了再学怎么把日期切成安全的格式。</p>
+      <h2>让用户输入：set /p</h2>
+      <pre><code>@echo off
+set /p customer=Enter customer name:
+echo Hello, %customer%. Starting check...
+pause</code></pre>
+      <p><code>set /p 变量名=提示语</code> 会停下来等用户打字，用户输入什么，变量里就是什么。后面学做菜单时全靠它：显示「按 1 查系统，按 2 查网络」，用 set /p 接住用户的选择，再判断跳到哪一步。这一课先知道它存在、会用它接一句话，判断的写法后面模块专门讲。还有一个提醒：用户输入的内容不要直接拿去拼删除命令，用户输什么你就删什么，这是事故的源头；输入要先检查、再使用，后面讲判断时会立规矩。</p>
+      <h2>变量用在路径上：引号的规矩</h2>
+      <pre><code>@echo off
+set report=C:\Users\yufei\Desktop\report.txt
+echo Report will be saved to:
+echo "%report%"
+pause</code></pre>
+      <p>路径里只要可能带空格，用的时候就把变量放在双引号里：<code>"%report%"</code>。为什么？Windows 靠空格分辨「这是命令、那是参数」，路径里有空格又没引号，它会把路径拆成两半，命令就找不到文件了。客户电脑的用户名五花八门，路径带空格太常见了。养成习惯：<strong>凡是路径变量，使用时一律加双引号</strong>，没空格时加了也没坏处。下一课讲文件夹和路径时，这条规矩会反复出现。</p>
+      <h2>一个用变量的小工具：生成报告头</h2>
+      <pre><code>@echo off
+rem Make a report header with computer name and date
+set report=%~dp0report-%computername%.txt
+echo Repair Report &gt; "%report%"
+echo Computer: %computername% &gt;&gt; "%report%"
+echo User: %username% &gt;&gt; "%report%"
+echo Date: %date% %time% &gt;&gt; "%report%"
+echo Report saved: %report%
+pause</code></pre>
+      <p>这里出现了新东西：<code>%~dp0</code> 表示这个批处理自己所在的文件夹，下一课细讲；<code>&gt;</code> 是把显示内容写进文件，<code>&gt;&gt;</code> 是追加到文件末尾。运行之后，脚本旁边会多出一个带电脑名的报告 txt，打开看看内容对不对。这个小工具已经有维修报告的雏形了：文件名认得出机器，内容里有时间。后面模块三学了 systeminfo、ipconfig，把那些命令的输出用同样的方法追加进报告，就是一个完整的一键体检脚本。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="变量的意义——存一次，用多次，改一处">
+          <defs><marker id="b3ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="55" width="150" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="95" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">set 存值</text>
+          <text x="95" y="103" text-anchor="middle" font-size="11" fill="#666">只写一次</text>
+          <line x1="172" y1="86" x2="203" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b3ar)"/>
+          <rect x="205" y="55" width="150" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="280" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">%变量% 取值</text>
+          <text x="280" y="103" text-anchor="middle" font-size="11" fill="#666">到处用</text>
+          <line x1="357" y1="86" x2="388" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b3ar)"/>
+          <rect x="390" y="55" width="150" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="465" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">改一处</text>
+          <text x="465" y="103" text-anchor="middle" font-size="11" fill="#666">全脚本生效</text>
+        </svg>
+        <figcaption>图：变量的意义——存一次，用多次，改一处</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>变量这件事，我见过最典型的事故是等号两边加了空格：脚本不报错，变量就是取不到值，输出一片空白，作者查了半天以为是命令坏了。所以记住：set 名字=值，等号两边干干净净。另一个经验是变量名起得要有意义：set a=D:\... 三天后你自己都不知道 a 是什么；set backup_folder=... 一看就懂。批处理没有复杂的结构，变量名和注释就是它全部的「说明书」，在这上面省的力气，后面都要加倍还。还有路径加引号这条，我自己的脚本里无一例外全加，因为你永远不知道客户的用户名里有没有空格。</div>
+      <h2>动手做</h2>
+      <p>1. 新建 vars.bat，把课文第一个例子抄进去运行，确认名字和路径都正确显示。<br>2. 故意把 set name=yufei 改成 set name = yufei（等号两边加空格）运行，观察显示变成什么样，再改回来——亲手踩一次这个坑，以后就不会犯。<br>3. 写一个脚本，用 echo 显示 %computername%、%username%、%userprofile%、%temp% 四个系统变量，看看你电脑上的真实值。<br>4. 把课文最后的报告头脚本抄成 report.bat 运行，打开生成的 txt 检查内容；再运行一次，看文件是被覆盖还是追加，想一想为什么。<br>5. 用 set /p 写一个脚本：问用户名字，然后 echo 一句带名字的问候。</p>
+      <h2>避坑</h2>
+      <p>别在等号两边加空格：变量名会带上空格，取不到值还不报错；别用中文变量名：只用英文小写和下划线；别把 %date% 直接拼进文件名：西班牙语 Windows 日期带斜杠，文件名会非法；别用路径变量不加引号：路径有空格命令就拆错，"%变量%" 是习惯；别把用户输入直接拼进删除命令：输入先检查再使用。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>set 名字=值 装进盒子，%名字% 取出来用；等号两边不能有空格。</li>
+          <li>变量的意义：一个东西只写一次，改的时候只改一处。</li>
+          <li>系统变量拿来就用：%computername%、%username%、%userprofile%、%temp%。</li>
+          <li>set /p 让用户打字输入，是以后做菜单的基础。</li>
+          <li>路径变量使用时一律加双引号，防空格拆错。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-02-echo-pause.html">← 上一课：第 2 课：echo、pause 与注释</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-summary-m1.html">下一课：模块一小结 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

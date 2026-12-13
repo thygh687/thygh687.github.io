@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 1 课：批处理是什么：双击一下，命令自己跑 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 1 课：批处理是什么：双击一下，命令自己跑</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块一：入门</div>
+      <p>欢迎来到「批处理实战」。先说一句让你安心的话：批处理你其实已经用过了。你之前在自己电脑上跑的 Windows 安全加固脚本，就是一个大批处理——双击之后黑窗口弹出来，一行一行自己执行，最后给你一个结果。只是那个是别人写好的，你只负责双击。这一门课的目标，是让你从「会双击别人的批处理」变成「能自己写、能看懂、能改」。为什么值得学？你做远程电脑维修，每天有很多重复、固定步骤的活：查系统信息、查网络通不通、备份客户文件夹、打开常用工具、清理临时文件。这些活你亲手做一次要几分钟，还容易漏步骤；写成批处理，双击一下，几秒钟做完，每次步骤一模一样，不会漏、不会错。这就是批处理提高工作效率的原理：<strong>把重复的步骤写下来，让电脑替你重复。</strong></p>
+      <h2>批处理到底是什么</h2>
+      <p>批处理就是一个文本文件，后缀名是 <strong>.bat</strong>。文件里面一行一条 Windows 命令，你双击它，Windows 就打开一个黑窗口（命令提示符），从第一行开始，一条一条往下执行，执行完窗口关闭。就这么简单，没有神秘的地方。你在黑窗口里亲手敲的每条命令——比如 <code>dir</code> 看文件夹里有什么、<code>ping</code> 查网络——都可以写进 .bat 文件里。区别只是：亲手敲是一次一条、敲完就忘；写进文件是存下来、随时双击、可以发给别人用。所以学批处理，本质上是学两件事：一是学 Windows 有哪些命令、每条命令干什么；二是学怎么把命令组织起来——先做什么后做什么、中间要不要判断、要不要重复。第一件事靠积累，第二件事就是编程的入门，和学习开发课里讲的变量、判断、循环完全是同一套东西，只是在批处理里写法更简单。</p>
+      <h2>它适合干什么，不适合干什么</h2>
+      <p>适合的活有三个特点：<strong>重复、步骤固定、不需要复杂界面</strong>。维修场景里到处都是：一键收集客户电脑的系统信息和网卡信息存成报告；一键查网络（DNS 通不通、ping 通不通）；一键把某个文件夹备份到移动硬盘；一键打开你常用的几个工具；一键清理临时文件腾空间。这些活写成批处理之后，你远程连上客户电脑，双击一下，报告自己生成，你看报告判断问题，不用在客户电脑上一个窗口一个窗口点来点去，省时间，也显得专业。</p>
+      <p>不适合的活也要说清：批处理没有漂亮的界面，不能做复杂的计算和数据处理，处理中文和特殊字符还容易出问题。需要窗口按钮的，用以后学的编程；需要复杂逻辑的，用 PowerShell——那是 Windows 更强的脚本工具，这门课最后会提。先把批处理学好，日常效率活基本够用，而且里面学的变量、判断、循环，到了 PowerShell 和编程里全部通用，一点不白学。</p>
+      <h2>你的第一个批处理长什么样</h2>
+      <p>下面这个就是最简单的批处理，只有四行，我们逐行看：</p>
+      <pre><code>@echo off
+echo Hello, yufei!
+echo Today is %date%.
+pause</code></pre>
+      <p>第一行 <code>@echo off</code> 的意思是「不要把命令本身显示出来，只显示结果」，几乎每个批处理都以它开头，下一课细讲。第二行 <code>echo</code> 是「显示一句话」，后面写什么，黑窗口里就显示什么。第三行里的 <code>%date%</code> 是系统自带的变量，代表今天的日期，运行时会被自动换成真实日期。第四行 <code>pause</code> 是「停住，等我按任意键」，没有它，窗口执行完一闪就关，你什么都看不见。把这四行存成一个叫 <code>hello.bat</code> 的文件，双击，你就完成人生第一个批处理了。注意一个细节：文件内容全是英文和数字，没有一个中文。这不是我偷懒，这是铁规矩——<strong>.bat 文件里只写 ASCII 英文数字，中文写进去在你的西班牙语 Windows 上会乱码，严重的直接报错不执行</strong>。你之前吃过这个亏，这门课从第一天就把规矩立死：中文说明写在课文和 README 里，.bat 里面永远纯英文。</p>
+      <h2>这门课怎么学</h2>
+      <p>顺序是按「做工具」的路线排的：模块一入门，学会看懂和改动一个批处理；模块二文件和文件夹，学会备份、改名、安全删除；后面还有维修常用命令、判断和循环、最后做成自己的工具箱菜单。每一课都有一个能直接双击运行的小脚本，你先跑起来，再改它，最后自己写。还有一条贯穿全课的安全规矩：<strong>练习只在专门的练习文件夹里做</strong>，不要拿真实文件练。批处理执行起来不眨眼，写错一行删除命令，它真删，不会问你「确定吗」。先在练习文件夹里把本事练熟，再用到客户电脑上，这是维修人员的职业习惯。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="批处理的运行方式——你写好步骤，电脑替你重复">
+          <defs><marker id="b1ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="55" width="116" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="78" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">双击 .bat</text>
+          <text x="78" y="103" text-anchor="middle" font-size="11" fill="#666">你只做这一步</text>
+          <line x1="138" y1="86" x2="152" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b1ar)"/>
+          <rect x="154" y="55" width="116" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="212" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">黑窗口打开</text>
+          <text x="212" y="103" text-anchor="middle" font-size="11" fill="#666">命令提示符</text>
+          <line x1="272" y1="86" x2="286" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b1ar)"/>
+          <rect x="288" y="55" width="116" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="346" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">逐行执行</text>
+          <text x="346" y="103" text-anchor="middle" font-size="11" fill="#666">从上到下</text>
+          <line x1="406" y1="86" x2="420" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b1ar)"/>
+          <rect x="422" y="55" width="116" height="62" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="480" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">显示结果</text>
+          <text x="480" y="103" text-anchor="middle" font-size="11" fill="#666">pause 停住看</text>
+        </svg>
+        <figcaption>图：批处理的运行方式——你写好步骤，电脑替你重复</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>我带新手学批处理，最怕两种人：一种是想先把所有命令背完再动手，背了三天就放弃了；另一种是上来就抄网上几百行的「一键优化」脚本，跑完电脑出问题，自己都不知道它干了什么。正确姿势是中间这条：从四行的小脚本开始，跑通、改动、加一行、再跑通，每次只加一个新东西。你手里那个安全加固脚本就是很好的教材——等你学完模块一，回头打开它，你会发现里面大部分行你都能看懂了。还有一条经验：批处理写得好不好，不看行数，看它出错的时候你能不能一眼找到是哪一行。所以从第一天就养成习惯：一次只改一处，改完就跑。</div>
+      <h2>动手做</h2>
+      <p>1. 在桌面新建一个文件夹，名字叫 batch-practice，以后所有练习都放这里。<br>2. 在里面新建文本文件，把课文里的四行代码抄进去，另存为 hello.bat（注意后缀是 .bat 不是 .txt，保存时文件类型选「所有文件」）。<br>3. 双击 hello.bat，看黑窗口显示什么，按任意键关掉。<br>4. 右键 hello.bat 选「编辑」，把 yufei 改成你自己的名字，再加一行 echo I am learning batch. 保存后重新双击，确认新的一行显示出来了。<br>5. 把 pause 那一行删掉保存，再双击一次，观察窗口是不是一闪就关——亲身体会 pause 的作用，然后把 pause 加回去。</p>
+      <h2>避坑</h2>
+      <p>别把中文写进 .bat：在西班牙语 Windows 上会乱码甚至报错，文件里永远只写英文和数字；别存成 .txt 还以为是批处理：后缀必须是 .bat，图标变了才算对；别一上来抄网上几百行的脚本：看不懂的脚本不要跑，尤其是带删除和改设置的；别在真实文件旁边练习：所有练习只在 batch-practice 文件夹里做；别双击之前不看内容：任何 .bat 先右键编辑看一遍，再决定跑不跑。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>批处理就是 .bat 文本文件，一行一条命令，双击后 Windows 从上到下自动执行。</li>
+          <li>它适合重复、步骤固定、不需要界面的活，正是维修工作里最多的那种。</li>
+          <li>四行就能写一个批处理：@echo off、echo、变量、pause。</li>
+          <li>铁规矩：.bat 里只写 ASCII 英文数字，中文会让西班牙语 Windows 乱码报错。</li>
+          <li>练习只在练习文件夹里做，看不懂的脚本先看再跑。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="../dev-course.html">← 学习开发课程目录</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-02-echo-pause.html">下一课：第 2 课：echo、pause 与注释 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

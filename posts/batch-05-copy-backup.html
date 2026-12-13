@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 第 5 课：copy 与 robocopy：一键备份文件夹 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 第 5 课：copy 与 robocopy：一键备份文件夹</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块二：文件和文件夹</div>
+      <p>这一课学批处理最实用的本事之一：一键备份。维修工作里，动手修之前先备份客户数据是铁律——重装系统、清理磁盘、改设置之前，重要文件先复制一份到安全地方。亲手复制容易漏文件、漏子文件夹，还慢；写成批处理，双击一下，整个文件夹连同子文件夹一起复制过去，还能生成日志确认复制了多少。这一课讲两个命令：<code>copy</code> 复制单个文件，<code>robocopy</code> 复制整个文件夹。备份的主力是 robocopy，copy 适合小活。</p>
+      <h2>copy：复制单个或一类文件</h2>
+      <pre><code>@echo off
+copy "%~dp0report.txt" "%~dp0backup\"
+copy "%~dp0*.txt" "%~dp0backup\"
+echo Copy finished.
+pause</code></pre>
+      <p><code>copy 来源 目标</code>，来源可以是单个文件，也可以带通配符复制一类文件。目标写文件夹时末尾加反斜杠，表示复制到这个文件夹里面、保持原名。copy 的局限是：它不复制子文件夹，遇到同名文件还会停下来问你要不要覆盖——脚本里被问住就卡在那里了。所以 copy 只适合简单场景，真正的备份用 robocopy。</p>
+      <h2>robocopy：备份的主力</h2>
+      <pre><code>@echo off
+rem Backup practice-files to backup folder
+set src=%~dp0practice-files
+set dst=%~dp0backup
+if not exist "%src%" mkdir "%src%"
+echo Backing up...
+robocopy "%src%" "%dst%" /E
+echo.
+echo Backup finished. Check the backup folder.
+pause</code></pre>
+      <p><code>robocopy 来源文件夹 目标文件夹 /E</code>，/E 的意思是连子文件夹一起复制，包括空文件夹。robocopy 是 Windows 自带的专业复制工具，断了能续、同名文件自动判断新旧、复制完会显示统计：复制了几个文件、几个跳过、几个失败。注意它的返回码和别的命令不一样：0 到 7 都算成功（1 表示有文件被复制），8 以上才是真失败。初学阶段不用管返回码，看窗口最后的统计和 Failed 那一列是不是 0 就够了。还有一个常用参数 <code>/MIR</code> 是镜像模式：让目标和来源一模一样，来源删了的文件目标也删——这个很危险，目标选错会删掉一大片。初学阶段<strong>不要用 /MIR</strong>，用 /E 只增不删，最安全。</p>
+      <h2>备份脚本的标准骨架</h2>
+      <pre><code>@echo off
+rem One-click backup for repair work
+set src=%USERPROFILE%\Documents
+set dst=D:\backup\documents
+echo Source: %src%
+echo Target: %dst%
+echo.
+echo Press any key to start backup, or close window to cancel.
+pause
+if not exist "%dst%" mkdir "%dst%"
+robocopy "%src%" "%dst%" /E /R:1 /W:1
+echo.
+echo Backup finished.
+pause</code></pre>
+      <p>这个骨架有三个讲究。第一，<strong>先显示来源和目标，再 pause 等确认</strong>：备份最怕来源目标写反，或者目标选错盘。先把两个路径明明白白显示出来，你看一眼没错，按键才开始。第二，<code>/R:1 /W:1</code> 是失败重试控制：robocopy 默认失败重试一百万次、每次等 30 秒，遇到一个被占用的文件能卡到天荒地老；改成重试 1 次、等 1 秒，失败就跳过并记在统计里，脚本能正常走完。第三，来源用了 <code>%USERPROFILE%</code> 系统变量，不写死用户名，拷到任何客户电脑都能用。把 Documents 换成 Desktop 或 Pictures，就是备份桌面、备份图片的脚本；目标换成移动硬盘的盘符，就是往移动硬盘备份。骨架不变，改两个变量，就是一个新工具——这就是变量加 robocopy 的威力。</p>
+      <h2>备份完要验证</h2>
+      <p>备份不是复制完就完事，要验证：打开目标文件夹，随机打开几个文件确认能打开；对比来源和目标的文件数量，robocopy 统计里的数字对不对得上；重要的备份，至少确认一次恢复流程——把备份文件拷回来能用。维修现场时间紧，验证花一分钟，能避免「以为备份了、其实没备份成功」的灾难。记住：<strong>没验证过的备份，等于没有备份。</strong></p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一键备份的标准流程">
+          <defs><marker id="b5ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="55" width="116" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="78" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">显示路径</text>
+          <text x="78" y="103" text-anchor="middle" font-size="11" fill="#666">来源和目标</text>
+          <line x1="138" y1="86" x2="152" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b5ar)"/>
+          <rect x="154" y="55" width="116" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="212" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">pause 确认</text>
+          <text x="212" y="103" text-anchor="middle" font-size="11" fill="#666">看清再动手</text>
+          <line x1="272" y1="86" x2="286" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b5ar)"/>
+          <rect x="288" y="55" width="116" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="346" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">robocopy /E</text>
+          <text x="346" y="103" text-anchor="middle" font-size="11" fill="#666">连子文件夹</text>
+          <line x1="406" y1="86" x2="420" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#b5ar)"/>
+          <rect x="422" y="55" width="116" height="62" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="480" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">验证</text>
+          <text x="480" y="103" text-anchor="middle" font-size="11" fill="#666">打开文件确认</text>
+        </svg>
+        <figcaption>图：一键备份的标准流程</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>备份这件事，我见过最惨的现场是：技术员重装系统前「备份」了客户桌面，结果复制的是快捷方式不是文件，或者备份到了同一个盘的另一个文件夹，格式化时一起没了。所以备份脚本我立三条规矩：来源目标先显示、pause 确认再执行；目标尽量是另一块盘或移动硬盘，不和来源在同一个盘；复制完必须验证，打开几个文件看。robocopy 的 /MIR 镜像模式我也见过人用错：来源目标写反，目标文件夹被镜像删空。从那以后我给新手的建议就是 /E 只增不删，慢一点、占地方一点，但永远不会因为备份把数据删了。</div>
+      <h2>动手做</h2>
+      <p>1. 在 batch-practice 里建 practice-files 文件夹，随便放几个文件，再建一个子文件夹放文件。<br>2. 抄课文的 robocopy 脚本运行，检查 backup 文件夹里文件和子文件夹是不是都齐了，看统计数字。<br>3. 往 practice-files 里再加一个新文件，重新运行脚本，看统计里复制和跳过的数字怎么变——体会 robocopy 只复制变化的。<br>4. 把骨架脚本的来源改成你的桌面（%USERPROFILE%\Desktop），目标改成练习文件夹里的 backup-desktop，先 echo 预览路径确认，再运行备份一次，验证文件都在。<br>5. 故意把来源写成一个不存在的文件夹运行，看 robocopy 怎么报错、统计里 Failed 是多少，记住失败的样子。</p>
+      <h2>避坑</h2>
+      <p>别用 /MIR 镜像模式：来源目标写反会删空目标文件夹，新手只用 /E；别不显示路径就直接复制：来源目标先 echo 显示、pause 确认；别备份到同一个盘还当保险：目标尽量另一块盘或移动硬盘；别复制完不验证：打开几个文件、对数量，没验证的备份等于没备份；别忘了 /R:1 /W:1：不加的话遇到占用文件会重试到天荒地老。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>copy 复制单个或一类文件，不带子文件夹；备份主力是 robocopy。</li>
+          <li>robocopy 来源 目标 /E 连子文件夹一起复制，只增不删最安全。</li>
+          <li>备份骨架：先显示来源目标、pause 确认、再复制、最后验证。</li>
+          <li>/R:1 /W:1 控制失败重试，避免卡死在一个占用文件上。</li>
+          <li>没验证过的备份等于没有备份，复制完要打开文件确认。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-04-folders-paths.html">← 上一课：第 4 课：文件夹与路径</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-06-rename-delete.html">下一课：第 6 课：改名与删除 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

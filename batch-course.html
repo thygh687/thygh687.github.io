@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 · 课程目录 · 网络安全手记</title>
+<meta name="description" content="批处理实战：Windows .bat 脚本从零学起，5 个模块 16 课，为远程维修提效率：一键收集系统信息、查网络、出报告、备份文件，最后做成自己的维修工具箱。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap-wide">
+    <header class="site">
+      <div class="name"><a href="index.html">网络安全手记</a></div>
+      <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+      <nav>
+        <a href="index.html">首页</a>
+        <a href="course.html">课程</a>
+        <a href="about.html">关于</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <div class="wrap-wide course-layout">
+      <aside class="sidebar">
+        <h3>分类</h3>
+        <a class="side-cat " href="course.html">网络安全</a>
+        <a class="side-cat " href="dev-course.html">学习开发</a>
+        <a class="side-cat " href="web-course.html">网站开发</a>
+        <a class="side-cat active" href="batch-course.html">批处理</a>
+        <a class="side-cat " href="sheets-course.html">表格函数</a>
+        <a class="side-cat " href="language-course.html">语言学习</a>
+        <h3>批处理实战</h3>
+        <ul>
+        <li><a href="#batch-m1">模块一：入门</a></li>
+        <li><a href="#batch-m2">模块二：文件和文件夹</a></li>
+        <li><a href="#batch-m3">模块三：维修常用命令</a></li>
+        <li><a href="#batch-m4">模块四：判断循环与菜单</a></li>
+        <li><a href="#batch-m5">模块五：综合项目</a></li>
+        </ul>
+      </aside>
+      <section class="section">
+        <div class="course-tabs"><a href="course.html">网络安全</a> <a href="dev-course.html">学习开发</a> <a href="web-course.html">网站开发</a> <a href="batch-course.html" class="active">批处理</a> <a href="sheets-course.html">表格函数</a> <a href="language-course.html">语言学习</a></div>
+        <h1 style="font-size: 28px; margin-bottom: 8px;">批处理实战：重复的活，交给 .bat</h1>
+        <p style="color: #666; margin-bottom: 8px;">批处理就是一个 .bat 文本文件，里面一行一条 Windows 命令，双击它，Windows 就从上到下自动执行。远程维修里大量重复、固定步骤的活——收集系统信息、查网络、出报告、备份文件夹——都可以写成批处理，双击一下就干完。这门课不背命令表，按做工具的顺序学：每学完一部分，手里就多一个能用的小工具，最后拼成你自己的维修工具箱。</p>
+        <p style="color: #666;">全套 5 个模块、16 课。每课都有文字讲解、一个图、一段老师经验、动手做的步骤和避坑提示。所有练习只在自己的练习文件夹里做，不拿真实文件练删除；.bat 文件里只写英文和数字，中文在西班牙语 Windows 上会乱码。</p>
+      </section>
+
+      <section class="section" id="teacher">
+        <h2 class="section-title">老师的话 <span>先改别人的，再写自己的</span></h2>
+        <p style="color: #666; margin-bottom: 8px;">学批处理最快的方法不是从空白文件开始，而是先拿一个现成的脚本，改一行、跑一次、看变化。你已经用过 Windows 安全加固批处理了——它就是一个大号的 .bat。先学会看懂和改动，再学自己写，顺序反过来会很痛苦。</p>
+        <p style="color: #666;">还有一条铁规矩从第一天就守：删除和改设置这类危险操作，先把命令写成 echo 显示出来，看清它打算做什么，确认没错再真执行。批处理执行起来不眨眼，写错一行，删错一堆文件——快是它的优点，也是它的危险。</p>
+      </section>
+
+      <section class="section" id="levels">
+        <h2 class="section-title">学习目标与等级 <span>学到哪一步，算哪一级</span></h2>
+        <h3>第 1 级 · 能看懂并改动一个批处理</h3>
+        <p><strong>学完：</strong>模块一（第 1–3 课）。<br><strong>会什么：</strong>讲清 .bat 是什么；用 echo、pause、注释让脚本会说话会停住；用 set 变量存名字、路径。<br><strong>自测：</strong>打开一个现成 .bat，把里面显示的名字和路径改成自己的，跑通。</p>
+        <h3>第 2 级 · 文件活交给脚本</h3>
+        <p><strong>学完：</strong>模块二（第 4–6 课）。<br><strong>会什么：</strong>用 dir、cd、mkdir 管文件夹；用 robocopy 一键备份；安全地改名和删除。<br><strong>自测：</strong>写一个双击就把练习文件夹备份一份的脚本。</p>
+        <h3>第 3 级 · 维修先收集证据</h3>
+        <p><strong>学完：</strong>模块三（第 7–10 课）。<br><strong>会什么：</strong>systeminfo、tasklist 看系统；ipconfig、ping、nslookup 查网络；把结果自动存成报告 txt；netstat 查端口。<br><strong>自测：</strong>双击一个脚本，生成一份包含系统和网络信息的报告文件。</p>
+        <h3>第 4 级 · 脚本会判断、会循环</h3>
+        <p><strong>学完：</strong>模块四（第 11–14 课）。<br><strong>会什么：</strong>set /p 让用户选择、if 判断、goto 做菜单、for 批量处理、errorlevel 判断成败并写日志。<br><strong>自测：</strong>做一个按数字选功能的菜单脚本，输错数字有提示。</p>
+        <h3>第 5 级 · 有自己的维修工具箱</h3>
+        <p><strong>学完：</strong>模块五（第 15–16 课）。<br><strong>会什么：</strong>把查系统、查网络、出报告、备份整合进一个主菜单工具；守安全规矩；知道下一步 PowerShell 怎么接。<br><strong>自测：</strong>远程维修时双击工具箱，选一个功能，报告自动生成。</p>
+      </section>
+
+      <section class="section" id="pitfalls">
+        <h2 class="section-title">新手最容易走的弯路 <span>先知道，别踩</span></h2>
+        <ol>
+          <li>在 .bat 里写中文 —— 西班牙语 Windows 上会乱码甚至报错，脚本里只写英文和数字。</li>
+          <li>拿真实文件练删除 —— 先在练习文件夹里试，删除命令先改成 echo 预览。</li>
+          <li>网上下载的批处理直接双击 —— 先右键编辑看懂每一行，看不懂就别跑。</li>
+          <li>路径写死盘符 —— 用 %~dp0 表示脚本自己所在文件夹，换电脑也不怕。</li>
+          <li>一上来就写大脚本 —— 一次加一个功能，跑通再加下一个。</li>
+        </ol>
+      </section>
+
+      <section class="course-stage" id="batch-m1">
+        <h2>模块一：入门 <span>3 课</span></h2>
+        <p>先看懂、再改动：批处理是什么，怎么让它说话、停住、记住东西。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/batch-01-what-is-batch.html">第 1 课：批处理是什么：双击一下，命令自己跑</a><span>.bat 是文本文件，命令从上到下自动执行</span></li>
+          <li><a href="posts/batch-02-echo-pause.html">第 2 课：echo、pause 与注释</a><span>让脚本会说话、会停住，@echo off 是什么意思</span></li>
+          <li><a href="posts/batch-03-variables.html">第 3 课：变量 set：先存起来，再反复用</a><span>名字、路径存进变量，改一处全生效</span></li>
+        </ol>
+        <p>模块一学完，先停一下：<a href="posts/batch-summary-m1.html">模块一小结：你已经能看懂并改动一个批处理了 →</a></p>
+      </section>
+
+      <section class="course-stage" id="batch-m2">
+        <h2>模块二：文件和文件夹 <span>3 课</span></h2>
+        <p>批处理最拿手的活：看目录、备份、改名、安全删除。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/batch-04-folders-paths.html">第 4 课：文件夹与路径：dir、cd、mkdir 和 %~dp0</a><span>路径写对，脚本换电脑也不怕</span></li>
+          <li><a href="posts/batch-05-copy-backup.html">第 5 课：copy 与 robocopy：一键备份文件夹</a><span>双击一下，整个文件夹备份好</span></li>
+          <li><a href="posts/batch-06-rename-delete.html">第 6 课：改名与删除：ren、del 和安全删除的规矩</a><span>删除先预览，确认了再真删</span></li>
+        </ol>
+        <p>模块二学完，先停一下：<a href="posts/batch-summary-m2.html">模块二小结：文件这一层，批处理最拿手 →</a></p>
+      </section>
+
+      <section class="course-stage" id="batch-m3">
+        <h2>模块三：维修常用命令 <span>4 课</span></h2>
+        <p>远程维修先收集证据：系统、网络、端口，一键出报告。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/batch-07-system-info.html">第 7 课：systeminfo 与 tasklist：一眼看清这台电脑</a><span>系统版本、内存、正在跑的进程</span></li>
+          <li><a href="posts/batch-08-network-check.html">第 8 课：ipconfig、ping、nslookup：网络问题先查这三样</a><span>地址、连通、DNS，一步步缩小范围</span></li>
+          <li><a href="posts/batch-09-report-txt.html">第 9 课：把结果存成报告：&gt; 与 &gt;&gt; 重定向</a><span>命令输出自动写进 txt 文件</span></li>
+          <li><a href="posts/batch-10-ports-processes.html">第 10 课：netstat 与进程排查</a><span>谁在占端口、谁在吃资源</span></li>
+        </ol>
+        <p>模块三学完，先停一下：<a href="posts/batch-summary-m3.html">模块三小结：维修先收集证据，再下判断 →</a></p>
+      </section>
+
+      <section class="course-stage" id="batch-m4">
+        <h2>模块四：判断循环与菜单 <span>4 课</span></h2>
+        <p>脚本开始像个工具：会问、会判断、会批量干活、会留日志。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/batch-11-input-if.html">第 11 课：set /p 与 if：让脚本会问、会判断</a><span>用户输入，不同答案走不同路</span></li>
+          <li><a href="posts/batch-12-goto-menu.html">第 12 课：goto 与标签：做一个数字菜单</a><span>按 1 查系统，按 2 查网络</span></li>
+          <li><a href="posts/batch-13-for-loop.html">第 13 课：for 循环：一堆文件做同一件事</a><span>批量改名、批量复制</span></li>
+          <li><a href="posts/batch-14-errorlevel-log.html">第 14 课：errorlevel 与日志</a><span>成功失败要知道，过程要留痕</span></li>
+        </ol>
+        <p>模块四学完，先停一下：<a href="posts/batch-summary-m4.html">模块四小结：脚本开始像个工具了 →</a></p>
+      </section>
+
+      <section class="course-stage" id="batch-m5">
+        <h2>模块五：综合项目 <span>2 课</span></h2>
+        <p>把前面学的拼成你的维修工具箱，并知道下一步往哪走。</p>
+        <ol class="lesson-list">
+          <li><a href="posts/batch-15-repair-toolbox.html">第 15 课：综合项目：做你的维修工具箱</a><span>主菜单整合查系统、查网络、出报告、备份</span></li>
+          <li><a href="posts/batch-16-safety-powershell.html">第 16 课：安全规矩与下一步：从批处理到 PowerShell</a><span>危险操作先确认，学完批处理接什么</span></li>
+        </ol>
+        <p>模块五学完，先停一下：<a href="posts/batch-summary-m5.html">模块五小结与全课收尾：重复的活，交给批处理 →</a></p>
+      </section>
+    </div>
+  </main>
+
+  <div class="wrap-wide">
+    <footer class="site">
+      <a href="index.html">首页</a> · <a href="course.html">课程</a> · <a href="about.html">关于</a><br>
+      网络安全手记 · 2026 · 本站由 GitHub Pages 托管
+    </footer>
+  </div>
+</body>
+</html>

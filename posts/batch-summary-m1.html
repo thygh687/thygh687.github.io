@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>批处理实战 模块一小结：你已经能看懂并改动一个批处理了 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../batch-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html">网站开发</a> <a href="../batch-course.html" class="active">批处理</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>批处理实战 模块一小结：你已经能看懂并改动一个批处理了</h1>
+      <div class="meta"><span class="tag">批处理</span>2026-12-13 · 模块一：入门</div>
+      <p>模块一三课学完，先停一下，把它们串起来。这一模块没有教你任何「厉害」的命令，教的是批处理的地基：它是什么、怎么说话、怎么存东西。地基听起来不刺激，但后面所有模块都建在它上面——文件操作、维修命令、菜单判断，每一样都要用到 echo 报告、pause 停住、变量存路径。地基不牢，后面写什么都晃。</p>
+      <h2>这三课是怎么连起来的</h2>
+      <p><a href="batch-01-what-is-batch.html">第 1 课</a>回答「批处理是什么」：一个 .bat 文本文件，一行一条命令，双击后 Windows 从上到下自动执行。它适合重复、步骤固定的活，正是维修工作里最多的那种。你还立了两条铁规矩：.bat 里只写 ASCII 英文数字，练习只在练习文件夹里做。</p>
+      <p><a href="batch-02-echo-pause.html">第 2 课</a>回答「脚本怎么和人沟通」：@echo off 只显示结果，echo 报告进度和预览危险命令，pause 停住等你看结果或确认，rem 注释写给未来的自己。像样的脚本骨架就是：注释说用途，echo 报进度，命令干活，pause 收尾。</p>
+      <p><a href="batch-03-variables.html">第 3 课</a>回答「东西怎么存起来反复用」：set 把值装进盒子，%变量% 取出来；系统变量拿来就用；set /p 接用户输入；路径变量加引号。你还做出了第一个有维修雏形的小工具：自动生成带电脑名的报告文件。</p>
+      <p>三课连起来的方式很简单：<strong>第 1 课让你敢双击、敢改；第 2 课让脚本会说话，你能看懂它在干什么；第 3 课让脚本会记东西，路径和名字不用到处写死。</strong>到这里，你打开以前那个安全加固脚本，里面的 @echo off、echo、set、pause 你全认识了，剩下的只是不认识的命令——而命令是可以一个一个查、一个一个学的。</p>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>说清批处理是什么、适合干什么活，并判断一件事值不值得写成批处理。</li>
+        <li>自己写一个四到十行的小批处理：有注释、有进度报告、有 pause 收尾，纯英文。</li>
+        <li>看懂并改动别人的简单脚本：改提示语、改变量值、加一行 echo，改完能跑。</li>
+        <li>用变量存路径和名字，用系统变量拿到电脑名、用户名、临时文件夹。</li>
+        <li>用 set /p 接用户输入，用 &gt; 和 &gt;&gt; 把结果写进报告文件。</li>
+        <li>守住安全规矩：练习在练习文件夹、删除先 echo 预览、看不懂的脚本先看再跑。</li>
+      </ul>
+      <h2>下一步</h2>
+      <p>模块二进入文件和文件夹：dir、cd、mkdir 认路，copy 和 robocopy 一键备份，ren 和 del 改名删除——删除这一课会把安全规矩讲透。文件操作是批处理最拿手的活，也是维修里最常用的：备份客户数据、整理文件夹、批量改名，都在这一模块。学完模块二，你就能写出真正帮你省时间的工具了。</p>
+<figure class="diagram">
+        <svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="模块一串联——从使用者到作者的第一步">
+          <defs><marker id="bs1ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+          <rect x="20" y="55" width="116" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="78" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">第1课 认识</text>
+          <text x="78" y="103" text-anchor="middle" font-size="11" fill="#666">敢双击敢改</text>
+          <line x1="138" y1="86" x2="152" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs1ar)"/>
+          <rect x="154" y="55" width="116" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="212" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">第2课 说话</text>
+          <text x="212" y="103" text-anchor="middle" font-size="11" fill="#666">echo/pause</text>
+          <line x1="272" y1="86" x2="286" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs1ar)"/>
+          <rect x="288" y="55" width="116" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="346" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">第3课 变量</text>
+          <text x="346" y="103" text-anchor="middle" font-size="11" fill="#666">存起来反复用</text>
+          <line x1="406" y1="86" x2="420" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#bs1ar)"/>
+          <rect x="422" y="55" width="116" height="62" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="480" y="82" text-anchor="middle" font-size="14" fill="#1a1a2e">能改脚本</text>
+          <text x="480" y="103" text-anchor="middle" font-size="11" fill="#666">地基打好</text>
+        </svg>
+        <figcaption>图：模块一串联——从使用者到作者的第一步</figcaption>
+      </figure>
+      <div class="teacher-note"><strong>老师经验：</strong>模块一看着简单，其实筛掉了一大半人——不是难，是很多人不愿意从四行脚本开始，总想直接写个大的。你的优势是你已经有真实需求：维修工作里每天都有重复活等着被自动化。带着需求学，每学一个命令就想想「这个能用在哪」，记得比背十遍都牢。还有个习惯现在就养成：写好的每个脚本都留着，放在一个工具箱文件夹里，文件名起清楚。三个月后你会发现，自己攒了一套工具，这就是效率差距的来源。</div>
+      <h2>动手做</h2>
+      <p>1. 打开你之前用的安全加固批处理（右键编辑，不要运行），从上往下看，把你认识的行数一数：@echo off、echo、set、pause、rem 各有几行。不认识的命令先跳过。<br>2. 把模块一三个练习脚本（hello、check、report）放进同一个文件夹，改名成能看懂的名字，这就是你工具箱的雏形。<br>3. 不看课文，独立写一个脚本：显示电脑名、用户名、今天日期，停住等按键。写完运行验证。</p>
+      <h2>避坑</h2>
+      <p>别跳过动手直接看下一模块：批处理是手艺，看懂不等于会写；别把练习脚本随手删掉：留着，它们是你的工具箱和复习材料；别急着改安全加固脚本：先看懂，等学完判断和循环再动它。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>模块一地基三件套：批处理是什么、脚本怎么说话、变量怎么存东西。</li>
+          <li>像样的脚本骨架：注释说用途，echo 报进度，命令干活，pause 收尾。</li>
+          <li>你已经能看懂并改动简单脚本，这是从使用者变成作者的第一步。</li>
+          <li>安全规矩贯穿全课：纯英文、练习文件夹、删除先预览。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="batch-03-variables.html">← 上一课：第 3 课：变量 set</a>
+        <a href="../batch-course.html">批处理课程目录</a>
+        <a href="batch-04-folders-paths.html">下一课：第 4 课：文件夹与路径 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
