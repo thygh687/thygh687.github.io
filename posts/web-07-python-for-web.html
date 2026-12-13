@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 7 课：Python 速成：写后端够用的那一部分 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 7 课：Python 速成：写后端够用的那一部分</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块三：后端</div>
+      <p>模块二我们把前端这一层做完了：页面长什么样、用户点了按钮之后页面怎么变，你已经有概念了。但前端有个天生的短板——它跑在用户的浏览器里，用户关掉页面，数据就没了；换一台手机，数据也跟不过去。你的西语沟通桥现在就是这样：「我的常用句」如果只存在手机浏览器里，换到电脑上就看不到。想让数据存得住、多台设备能同步，就必须有一个<strong>后端</strong>：一台一直开着的电脑上的程序，负责收数据、存数据、按规矩把数据发回去。这一课先不写接口，先把写后端要用的 Python 补齐——只补够用的那一部分，不贪多。</p>
+      <h2>为什么后端选 Python</h2>
+      <p>写后端的语言有很多，Java、Go、PHP、Node.js 都可以。我们选 Python，理由很实际：第一，它读起来最接近人话，初学者看代码不头疼，AI 写出来的 Python 你也最容易检查对不对；第二，写网站后端要用的库它都有，而且成熟；第三，你以后学网络安全、写自动化脚本，Python 也是主力语言，一份投入两处用。学一门语言最怕的是贪全——Python 能做的事情太多了，爬虫、数据分析、人工智能……这一课只学写后端真正用得上的五样：变量和数据类型、判断和循环、函数、字典和列表、以及把代码拆成文件互相引用。学习开发模块二讲过的概念（变量、判断、循环、函数）在 Python 里全都一样，只是写法略有不同，你是在复习加换写法，不是从零开始。</p>
+      <h2>Python 和 JavaScript 写法的不同</h2>
+      <p>你在前端见过 JavaScript，Python 和它有三个明显区别，先说清楚，免得混。第一，Python 靠<strong>缩进</strong>分段，不用大括号：判断、循环、函数下面缩进的代码，就是属于它的部分，缩进对不齐程序直接报错。第二，Python 里表示「真假」写 <code>True</code> 和 <code>False</code>，首字母大写；表示「没有」写 <code>None</code>。第三，Python 的字典和列表长得和 JSON 很像，这对后端是好事：后端收到的 JSON 数据，转手就是 Python 的字典，处理完再转回 JSON 发出去，中间不用翻译来翻译去。举个例子，一条常用句在 Python 里就是 <code>{"zh": "这个多少钱", "es": "¿Cuánto cuesta esto?"}</code>，取中文写 <code>phrase["zh"]</code>，和你在前端见过的写法几乎一样。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="后端数据流向图">
+      <defs><marker id="w7ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="110" y="10" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="37" text-anchor="middle" font-size="14" fill="#1a1a2e">前端页面：用户输入一句常用句</text>
+      <line x1="280" y1="52" x2="280" y2="70" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w7ar)"/>
+      <rect x="110" y="72" width="340" height="42" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="99" text-anchor="middle" font-size="14" fill="#1a1a2e">发请求到后端接口（下一课学）</text>
+      <line x1="280" y1="114" x2="280" y2="132" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w7ar)"/>
+      <rect x="110" y="134" width="340" height="42" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="161" text-anchor="middle" font-size="14" fill="#1a1a2e">Python 后端：检查、处理、决定存不存</text>
+      <line x1="280" y1="176" x2="280" y2="194" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w7ar)"/>
+      <rect x="110" y="196" width="340" height="42" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="223" text-anchor="middle" font-size="14" fill="#1a1a2e">存进数据库（模块四学）</text>
+      <line x1="280" y1="238" x2="280" y2="256" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w7ar)"/>
+      <rect x="110" y="258" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="285" text-anchor="middle" font-size="14" fill="#1a1a2e">换台设备打开，后端把数据发回来</text>
+      </svg>
+      <figcaption>图：后端存在的意义——数据不跟着某一台设备走，而是存在服务器上，谁登录谁就能拿到</figcaption>
+      </figure>
+      <h2>函数和文件：后端代码的组织方式</h2>
+      <p>后端代码写到后面会有几百上千行，全堆在一个文件里会没法维护。规矩是按职责拆文件：管接口的一个文件、管数据库的一个文件、管登录的一个文件，文件之间用 <code>import</code> 互相引用。你现在不用记拆法，只要知道一件事：看到 AI 给你的后端代码是一堆文件，这是正常的，每个文件管一摊事。函数在后端里出现的频率特别高，因为后端干的活本质上就是「收到一个请求，执行一段处理，返回一个结果」，每一段处理就是一个函数。你检查 AI 写的后端代码时，就按函数一个一个看：它收什么、做什么、返回什么，看懂了这三样，代码就看懂了大半。</p>
+      <h2>虚拟环境和包：每个项目有自己的工具箱</h2>
+      <p>Python 本身只带基础功能，写网站要用的框架（下一课的 FastAPI）是别人写好的<strong>包</strong>，需要另外安装，安装工具叫 pip。这里有个新手必踩的坑：把所有包都装到系统里，项目一多，版本互相打架，A 项目要新版、B 项目要旧版，最后谁都跑不起来。正确做法是每个项目建一个<strong>虚拟环境</strong>（venv），相当于给每个项目一个独立的工具箱，包只装进自己的工具箱，互不干扰。建虚拟环境就一条命令，建好之后每次开工先「激活」它，命令提示符前面会出现环境名字，看到名字才说明你在对的工具箱里干活。这一步看着琐碎，却是以后所有 Python 项目的地基，第一次就养成习惯。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我带新人学 Python 写后端，最常见的弯路是先去刷一整套 Python 教程，刷到面向对象、装饰器、生成器，两个月过去了，一个接口还没写出来，热情先磨没了。我的经验是反过来：先把够用的那部分学到能写接口，马上动手做东西，缺什么补什么。还有一个血泪教训是虚拟环境：我见过有人把包全装在系统里，半年后换电脑，完全想不起来项目到底依赖哪些包、什么版本，项目直接成了「只在那台电脑上能跑」的文物。所以每个项目都要有一份依赖清单文件（requirements.txt），把用到的包和版本写下来，换电脑照着清单装，一模一样。</div>
+      <h2>动手做</h2>
+      <p>在你自己的电脑上做，只用测试数据：</p>
+      <pre><code># 1. 建项目文件夹和虚拟环境（Windows PowerShell）
+mkdir phrase-server
+cd phrase-server
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+# 提示符前面出现 (.venv) 就说明激活成功
+
+# 2. 新建文件 practice.py，写入下面代码
+phrases = [
+    {"zh": "这个多少钱", "es": "¿Cuánto cuesta esto?"},
+    {"zh": "谢谢", "es": "Muchas gracias"},
+]
+
+def find_phrase(keyword):
+    for p in phrases:
+        if keyword in p["zh"]:
+            return p
+    return None
+
+result = find_phrase("多少钱")
+if result:
+    print(result["zh"], "->", result["es"])
+else:
+    print("没找到")
+
+# 3. 运行
+python practice.py
+# 应该输出：这个多少钱 -> ¿Cuánto cuesta esto?</code></pre>
+      <p>4. 自己改一改：往列表里再加两条常用句，把查找的关键词换成「谢谢」，再运行一次确认输出变了。5. 故意把某一行缩进改乱，运行看看报错长什么样，读一遍报错信息里指出的行号——以后看报错先看行号，这是基本功。</p>
+      <h2>避坑</h2>
+      <p>别想着把 Python 全学完再写后端：够用的部分先学，马上动手，缺什么补什么；别把包装到系统里：每个项目建虚拟环境，开工先激活，看到提示符前面的环境名再干活；别忘了依赖清单：装了什么包就记进 requirements.txt，换电脑照着装；别混淆 Python 和 JavaScript 的写法：Python 靠缩进分段，真假是 True/False，没有是 None；别在真实数据上练习：练习只用自己造的测试常用句、测试客户记录，真实数据等项目正式上线再说。</p>
+      <p>Python 够用的部分补齐了，下一课就用它写出第一个真正的后端接口：一个能接收请求、返回 JSON 的小程序，你能在浏览器里亲眼看到它回应。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>后端存在的意义是让数据存得住、多设备能同步：前端跑在用户浏览器里关掉就没，后端在服务器上一直开着，负责收、存、发数据。</li>
+          <li>写后端够用的 Python 就五样：变量与类型、判断与循环、函数、字典与列表、拆文件互相引用，概念和学习开发模块二相通。</li>
+          <li>Python 靠缩进分段，真假写 True/False，没有写 None；字典长得像 JSON，处理接口数据很顺手。</li>
+          <li>每个项目建虚拟环境（venv）装自己的包，互不打架；依赖写进 requirements.txt，换电脑照着装。</li>
+          <li>检查 AI 写的后端代码按函数看：收什么、做什么、返回什么，三样看懂就懂了大半。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-summary-m2.html">← 上一课：模块二小结：前端这一层</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-08-fastapi-api.html">下一课：第 8 课：FastAPI：写出你的第一个后端接口 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

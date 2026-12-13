@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 8 课：FastAPI：写出你的第一个后端接口 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 8 课：FastAPI：写出你的第一个后端接口</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块三：后端</div>
+      <p>上一课把 Python 补齐了，这一课正式写后端。先说清一个概念：后端程序本质上是一个<strong>一直运行、等着接请求</strong>的程序。前端发来一个请求（比如「把我的常用句列表给我」），后端收到、处理、把结果发回去，然后继续等下一个。写这种程序不用从零造轮子，有现成的<strong>Web 框架</strong>帮你把「接请求、拆请求、发响应」这些重复活干好，你只需要写「收到这种请求时该干什么」。我们用的框架叫 <strong>FastAPI</strong>，它是目前 Python 写接口最主流的选择之一：写法简洁，写完自动生成一个接口文档页面，你不用写前端就能在浏览器里测试每个接口。</p>
+      <h2>一个接口长什么样</h2>
+      <p>FastAPI 里一个接口就是一个函数，函数上面加一行装饰器，写明「什么方法、什么地址」触发它。比如 <code>@app.get("/phrases")</code> 的意思是：有人用 GET 方法访问 <code>/phrases</code> 这个地址时，就执行下面这个函数，函数返回什么，FastAPI 就自动转成 JSON 发回去。地址里的 <code>/phrases</code> 叫<strong>路径</strong>，是接口的门牌号。GET 是「来拿数据」，POST 是「来交数据」，这和学习开发第 13 课讲的请求方法完全对应——那一课你学的是怎么发请求，这一课你学的是怎么接请求，是一枚硬币的两面。函数返回 Python 的字典或列表，FastAPI 自动转 JSON；前端收到 JSON 再显示到页面上，整条链就通了。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FastAPI 请求处理图">
+      <defs><marker id="w8ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="110" y="10" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="37" text-anchor="middle" font-size="14" fill="#1a1a2e">浏览器打开 http://127.0.0.1:8000/phrases</text>
+      <line x1="280" y1="52" x2="280" y2="70" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w8ar)"/>
+      <rect x="110" y="72" width="340" height="42" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="99" text-anchor="middle" font-size="14" fill="#1a1a2e">uvicorn 把请求交给 FastAPI</text>
+      <line x1="280" y1="114" x2="280" y2="132" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w8ar)"/>
+      <rect x="110" y="134" width="340" height="42" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="161" text-anchor="middle" font-size="14" fill="#1a1a2e">FastAPI 按路径找到对应函数并执行</text>
+      <line x1="280" y1="176" x2="280" y2="194" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w8ar)"/>
+      <rect x="110" y="196" width="340" height="42" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="223" text-anchor="middle" font-size="14" fill="#1a1a2e">函数返回 Python 列表</text>
+      <line x1="280" y1="238" x2="280" y2="256" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w8ar)"/>
+      <rect x="110" y="258" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="285" text-anchor="middle" font-size="14" fill="#1a1a2e">FastAPI 自动转成 JSON 发回浏览器</text>
+      </svg>
+      <figcaption>图：一个请求的完整旅程——uvicorn 负责接，FastAPI 负责分发，你写的函数负责干活</figcaption>
+      </figure>
+      <h2>uvicorn 是什么，为什么还要它</h2>
+      <p>新手常问：装了 FastAPI，为什么启动命令里还有个 uvicorn？因为分工不同：FastAPI 是<strong>写接口的框架</strong>，它不管网络连接；uvicorn 是<strong>服务器程序</strong>，负责在某个端口上守着、接收网络请求、把请求转交给 FastAPI、再把响应发回去。打个比方，FastAPI 是后厨，uvicorn 是服务员兼门面。启动命令 <code>uvicorn main:app --reload</code> 的意思是：运行 main.py 里那个叫 app 的 FastAPI 程序，<code>--reload</code> 表示你改了代码它自动重启，开发时很方便（正式上线不用这个参数，模块五会讲）。程序跑起来后，你的电脑上就多了一个只对自己开放的小网站，地址是 <code>http://127.0.0.1:8000</code>，127.0.0.1 是「我自己的电脑」，8000 是门牌号（端口）。</p>
+      <h2>/docs：自动生成的接口文档页</h2>
+      <p>FastAPI 最讨人喜欢的一点：程序跑起来后，浏览器打开 <code>http://127.0.0.1:8000/docs</code>，会看到一个自动生成的文档页面，把你写的所有接口列出来，每个接口都能点「Try it out」直接发请求测试，不用写前端、不用装别的工具。这对你检查 AI 写的后端特别有用：AI 说接口写好了，你打开 /docs 挨个点一遍，返回对不对一目了然，不用等前端做好才能验收。记住这个习惯：<strong>后端写完先在 /docs 里验一遍，再接前端</strong>，问题出在哪一层立刻就分清了。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我见过太多新手把前后端一起写、一起调，页面上没数据显示，到底是前端没发请求、地址写错、后端报错、还是数据格式对不上，四个嫌疑人站成一排，查一下午。我的规矩永远是：后端先单独验收。打开 /docs，每个接口点一遍，返回的数据亲眼确认没问题，再去接前端。这样出问题时嫌疑人只剩前端一个，排查快十倍。还有一个经验：启动后端时终端窗口不要关，关了后端就停了，前端自然拿不到数据——新手十次「接口坏了」有三次是终端被自己关了，或者电脑休眠了。先看终端里程序还在不在跑，再怀疑代码。</div>
+      <h2>动手做</h2>
+      <p>接着上一课的项目文件夹，在虚拟环境里做：</p>
+      <pre><code># 1. 安装 FastAPI 和 uvicorn
+pip install fastapi uvicorn
+
+# 2. 新建 main.py，写入：
+from fastapi import FastAPI
+
+app = FastAPI()
+
+phrases = [
+    {"id": 1, "zh": "这个多少钱", "es": "¿Cuánto cuesta esto?"},
+    {"id": 2, "zh": "谢谢", "es": "Muchas gracias"},
+]
+
+@app.get("/phrases")
+def list_phrases():
+    return phrases
+
+@app.get("/phrases/{phrase_id}")
+def get_phrase(phrase_id: int):
+    for p in phrases:
+        if p["id"] == phrase_id:
+            return p
+    return {"error": "没找到这条常用句"}
+
+# 3. 启动后端（终端不要关）
+uvicorn main:app --reload
+
+# 4. 浏览器打开这三个地址看结果：
+# http://127.0.0.1:8000/phrases      -> 常用句列表 JSON
+# http://127.0.0.1:8000/phrases/1    -> 第一条常用句
+# http://127.0.0.1:8000/docs         -> 接口文档页，点 Try it out 试</code></pre>
+      <p>5. 在 /docs 里把 <code>/phrases/{phrase_id}</code> 的参数填成 99 执行一次，看看返回什么。6. 把 main.py 里的常用句改一条、保存，刷新浏览器确认数据变了（--reload 自动重启的功劳）。注意现在数据还存在代码的列表里，程序一重启就恢复原样——怎么真正存住，是模块四数据库的事。</p>
+      <h2>避坑</h2>
+      <p>别关终端：后端靠终端窗口活着，关了就停，前端拿不到数据先查这里；别把 --reload 用到正式上线：它只适合开发时改代码自动重启；别前后端一起调：后端先在 /docs 里逐个接口验收，再接前端；别把真实数据写进练习代码：练习只用自己造的测试常用句；别忘了虚拟环境：装包和启动之前，先确认提示符前面有 (.venv)，装错地方是最常见的「明明装了却找不到」的原因。</p>
+      <p>第一个接口跑起来了。但接口不是想怎么起名就怎么起名：地址怎么设计、返回什么格式、出错时怎么告诉前端，都有现成的规矩，下一课讲这套规矩——REST、JSON 和状态码。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>后端是“一直运行、等着接请求”的程序；FastAPI 帮你干接请求、拆请求、发响应的重复活，你只写“收到这种请求干什么”。</li>
+          <li>一个接口就是一个函数加一行装饰器：@app.get("/phrases") 表示 GET 访问这个路径时执行它，返回的字典/列表自动转 JSON。</li>
+          <li>uvicorn 是守端口接请求的服务器程序，FastAPI 是写接口的框架；启动命令 uvicorn main:app --reload，地址 127.0.0.1:8000 只对自己开放。</li>
+          <li>/docs 是自动生成的接口文档页，能直接点着测试每个接口；后端写完先在 /docs 验收，再接前端。</li>
+          <li>现在数据还在代码列表里，重启就没；真正存住要靠模块四的数据库。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-07-python-for-web.html">← 上一课：第 7 课：Python 速成</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-09-rest-api-design.html">下一课：第 9 课：接口怎么设计：REST、JSON 和状态码 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

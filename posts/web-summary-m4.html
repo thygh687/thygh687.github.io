@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 模块四小结：数据这一层，存得住、查得快、丢不了 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 模块四小结：数据这一层，存得住、查得快、丢不了</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块四：数据库</div>
+      <p>模块四三课学完，你的网站有了可靠的记忆：数据存得住、查得快、关系清楚、丢了能恢复。这一页把三课串起来。</p>
+      <h2>这三课是怎么连起来的</h2>
+      <p>先存得住。<a href="web-11-sqlite-sql.html">第 11 课</a>用 SQLite 建了常用句表，学了 SQL 增删改查和参数化查询。这一课的关键认识是：表、行、列、主键是数据库的基本样子，用户输入永不拼进 SQL。</p>
+      <p>再谈正式上线。<a href="web-12-postgresql.html">第 12 课</a>讲了 SQLite 和 PostgreSQL 的定位区别，以及备份恢复的铁律。这一课的关键认识是：单人小数据用 SQLite，多人长期运营用 PostgreSQL；没演练过恢复的备份等于没有备份。</p>
+      <p>最后理清关系。<a href="web-13-orm-relations.html">第 13 课</a>讲一对多靠外键、多对多靠中间表，以及 ORM 这个少写 SQL 的工具。这一课的关键认识是：一份数据只存一个地方，其他表用编号引用。</p>
+      <p>三课连起来看，一条数据的一生是：<strong>后端收到请求 → 校验输入和权限（模块三）→ 用参数化 SQL 或 ORM 写进表里，带上主人编号 → 落盘存住 → 定期备份、异地存放 → 查询时按条件和关系捞出来 → 转成 JSON 发给前端</strong>。模块三管「谁能动数据、怎么动」，模块四管「数据放在哪、怎么放才安全」，两层合起来，后端才算完整。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数据生命周期图">
+      <defs><marker id="wsm4ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="110" y="10" width="340" height="42" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="37" text-anchor="middle" font-size="14" fill="#1a1a2e">请求通过登录和权限检查（模块三）</text>
+      <line x1="280" y1="52" x2="280" y2="70" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm4ar)"/>
+      <rect x="110" y="72" width="340" height="42" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="99" text-anchor="middle" font-size="14" fill="#1a1a2e">参数化 SQL / ORM 写入表，带主人编号</text>
+      <line x1="280" y1="114" x2="280" y2="132" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm4ar)"/>
+      <rect x="110" y="134" width="340" height="42" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="161" text-anchor="middle" font-size="14" fill="#1a1a2e">数据落盘：SQLite 文件或 PostgreSQL 服务</text>
+      <line x1="280" y1="176" x2="280" y2="194" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm4ar)"/>
+      <rect x="110" y="196" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="223" text-anchor="middle" font-size="14" fill="#1a1a2e">定期备份，异地存放，演练恢复</text>
+      <line x1="280" y1="238" x2="280" y2="256" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm4ar)"/>
+      <rect x="110" y="258" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="285" text-anchor="middle" font-size="14" fill="#1a1a2e">查询按条件和关系捞出，转 JSON 返回</text>
+      </svg>
+      <figcaption>图：一条数据的一生——从请求进来，到存住、备份、再被查出来</figcaption>
+      </figure>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>设计一张表：字段、类型、主键，想清楚数据之间的关系再动手。</li>
+        <li>用 SQL 增删改查，WHERE 条件里带上主人编号，只查自己的数据。</li>
+        <li>写参数化查询防 SQL 注入，审查 AI 代码时一眼认出拼接 SQL 的危险写法。</li>
+        <li>判断项目该用 SQLite 还是 PostgreSQL，知道迁移时要核对哪些细节。</li>
+        <li>给数据库定备份计划：定时导出、异地存放、确认成功、定期演练恢复。</li>
+        <li>处理一对多和多对多关系，知道 ORM 是什么、什么时候用它。</li>
+      </ul>
+      <div class="teacher-note"><strong>老师经验：</strong>数据库这一层，平时最没存在感，出事时最致命。前端坏了用户刷新一下，后端坏了重启一下，数据丢了就是真的丢了，客户记录、用户资料找不回来。所以我对数据库的态度是：设计时慢一点、备份上舍得花时间、改结构时先演练。你现在养成的三个习惯——参数化查询、备份演练、一份数据只存一处——会让你避开绝大多数数据事故。</div>
+      <h2>动手做</h2>
+      <p>综合自查：打开你练习用的 phrases.db，依次确认——表有主键吗？查询带主人条件吗？代码里有没有拼接 SQL 的地方？备份文件存在吗、恢复演练做过吗？常用句和标签的关系是中间表吗？五项全过，模块四就算过关。哪项不过，回对应那一课补。</p>
+      <h2>避坑</h2>
+      <p>别拼 SQL、别不备份、别把数据复制多份、别在正式库练手。这四条是模块四的底线。</p>
+      <h2>下一步</h2>
+      <p>前端、后端、数据库都有了，网站在你自己的电脑上已经能完整跑起来。模块五讲最后一公里：部署上线——Linux 服务器、Nginx、域名和 https，让别人在任何地方输入域名就能打开你的网站。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>数据这一层管三件事：存得住（表和 SQL）、丢不了（备份恢复）、关系清（外键和中间表）。</li>
+          <li>SQLite 适合学习和单机，PostgreSQL 适合正式上线；SQL 主体通用，先学的不白学。</li>
+          <li>参数化查询、备份演练、一份数据只存一处，是避开数据事故的三个习惯。</li>
+          <li>下一步是部署上线：Linux、Nginx、域名、https，把网站从自己电脑搬到互联网上。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-13-orm-relations.html">← 上一课：第 13 课：表与表的关系和 ORM</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-14-linux-server.html">下一课：第 14 课：Linux 服务器 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

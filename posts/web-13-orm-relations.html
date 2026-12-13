@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 13 课：表与表的关系和 ORM · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 13 课：表与表的关系和 ORM</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块四：数据库</div>
+      <p>到现在为止，我们的表都是孤零零一张。但真实数据之间是有关系的：一个用户有很多条常用句，一个维修客户有很多次维修记录，一条常用句可以被打上多个标签（购物、出行、紧急）。这一课讲表和表之间怎么关联，以及一个让你少写很多 SQL 的工具——<strong>ORM</strong>。把关系设计对，查询就顺；设计错了，后面每个功能都在还债。</p>
+      <h2>一对多：最常见的关系</h2>
+      <p>「一个用户，多条常用句」叫<strong>一对多</strong>，是网站里最常见的关系。实现办法很简单：在「多」的那张表里加一列，记录它属于谁。常用句表里加一列 owner_id，写着这条常用句主人的用户编号——上一课建表时我们已经这么做了。这一列叫<strong>外键</strong>：它的值指向另一张表的主键。查某个用户的全部常用句，就是 <code>SELECT * FROM phrases WHERE owner_id = ?</code>；查一条常用句的主人，就拿 owner_id 去用户表里找。维修系统同理：维修记录表里加 customer_id，指向客户表；一个客户的全部维修历史，一句查询就捞出来。外键还有个保护作用：数据库可以规定 owner_id 必须是用户表里真实存在的编号，乱填会被拒绝，脏数据进不来。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="表关系图">
+      <defs><marker id="w13ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="110" y="10" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="37" text-anchor="middle" font-size="14" fill="#1a1a2e">users 用户表：id、账号、密码哈希</text>
+      <line x1="280" y1="52" x2="280" y2="70" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w13ar)"/>
+      <rect x="110" y="72" width="340" height="42" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="99" text-anchor="middle" font-size="14" fill="#1a1a2e">phrases 常用句表：id、中文、西语、owner_id</text>
+      <line x1="280" y1="114" x2="280" y2="132" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w13ar)"/>
+      <rect x="110" y="134" width="340" height="42" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="161" text-anchor="middle" font-size="14" fill="#1a1a2e">owner_id 指向 users 的 id：一对多</text>
+      <line x1="280" y1="176" x2="280" y2="194" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w13ar)"/>
+      <rect x="110" y="196" width="340" height="42" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="223" text-anchor="middle" font-size="14" fill="#1a1a2e">tags 标签表 + phrase_tags 中间表</text>
+      <line x1="280" y1="238" x2="280" y2="256" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w13ar)"/>
+      <rect x="110" y="258" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="285" text-anchor="middle" font-size="14" fill="#1a1a2e">一条常用句多个标签：多对多</text>
+      </svg>
+      <figcaption>图：表与表的关系——一对多靠外键列，多对多靠中间表</figcaption>
+      </figure>
+      <h2>多对多：需要一张中间表</h2>
+      <p>「一条常用句可以有多个标签，一个标签也可以贴在很多条常用句上」，这种两边都是多的关系叫<strong>多对多</strong>，没法靠在一张表里加一列解决——你总不能在常用句表里加 tag1、tag2、tag3 三列，标签多了就不够用。标准做法是加一张<strong>中间表</strong>，比如 phrase_tags，只有两列：phrase_id 和 tag_id，每一行表示「这条常用句贴了这个标签」。查某条常用句的全部标签，就去中间表里找 phrase_id 等于它的行，再拿 tag_id 去标签表查名字。中间表看起来多绕一步，但它能装任意多个标签，增删标签就是增删中间表的行，干净利落。以后你看到 AI 设计的表结构里有这种只有两个编号列的表，就知道它在处理多对多。</p>
+      <h2>ORM：用 Python 对象操作数据库</h2>
+      <p>手写 SQL 没问题，但写多了会发现很多重复劳动：查出来的行要转成字典、新增时要拼字段、改表结构要改一堆 SQL。<strong>ORM</strong>（对象关系映射）就是干这个的工具：你先用 Python 类定义表的样子（叫模型），之后增删改查都用 Python 代码写，ORM 在背后帮你翻译成 SQL。Python 里最常用的是 SQLAlchemy，FastAPI 官方教程也用它。用 ORM 的好处是代码整洁、少拼字符串、换数据库（SQLite 换 PostgreSQL）改动小；代价是要多学一层概念，复杂查询时它生成的 SQL 可能不够高效。我的建议是：<strong>先会手写 SQL，再用 ORM</strong>——你已经会手写了，用 ORM 时知道它在背后干什么，出问题能看懂它生成的 SQL，而不是把 ORM 当黑魔法。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>表结构设计是我审查项目时看得最细的地方，因为它改起来最贵：代码写错了改代码就行，表结构错了，数据已经存进去几万条，迁移起来伤筋动骨。两个最常见的设计错误：一是把多条数据塞进一个字段，比如在一列里用逗号拼一串标签，查的时候只能用模糊匹配，越用越痛苦——该拆中间表就拆；二是该拆的表不拆，把客户信息复制进每条维修记录，客户换了电话，要改几十行还容易漏。原则就一句：<strong>一份数据只存一个地方，其他表用编号引用它</strong>。设计表的时候多花十分钟，后面省十个小时。</div>
+      <h2>动手做</h2>
+      <p>在上一课的 phrases.db 基础上，给常用句加标签，体验一对多和多对多：</p>
+      <pre><code>import sqlite3
+conn = sqlite3.connect("phrases.db")
+cur = conn.cursor()
+cur.execute("PRAGMA foreign_keys = ON")
+
+# 标签表和中间表
+cur.execute("CREATE TABLE IF NOT EXISTS tags (id INTEGER PRIMARY KEY, name TEXT NOT NULL)")
+cur.execute("""
+CREATE TABLE IF NOT EXISTS phrase_tags (
+    phrase_id INTEGER NOT NULL,
+    tag_id INTEGER NOT NULL,
+    PRIMARY KEY (phrase_id, tag_id)
+)
+""")
+cur.executemany("INSERT OR IGNORE INTO tags (id, name) VALUES (?, ?)",
+                [(1, "购物"), (2, "出行"), (3, "紧急")])
+
+# 给现有常用句贴标签（先确保 phrases 表里有数据，没有就先跑第11课代码）
+rows = list(cur.execute("SELECT id FROM phrases"))
+if rows:
+    first_id = rows[0][0]
+    cur.executemany("INSERT OR IGNORE INTO phrase_tags VALUES (?, ?)",
+                    [(first_id, 1), (first_id, 2)])
+conn.commit()
+
+# 查：每条常用句带上它的标签名（JOIN 把三张表连起来查）
+for row in cur.execute("""
+    SELECT p.zh, t.name
+    FROM phrases p
+    JOIN phrase_tags pt ON pt.phrase_id = p.id
+    JOIN tags t ON t.id = pt.tag_id
+"""):
+    print(row)
+conn.close()</code></pre>
+      <p>运行后应该看到常用句和它的标签成对出现。再自己试：给同一条常用句再贴上「紧急」标签，重新查询确认它出现三次、每次一个标签——这就是多对多。最后想一想维修系统：客户表、维修记录表、维修员表之间各是什么关系，外键加在哪张表里，把答案写下来。</p>
+      <h2>避坑</h2>
+      <p>别把一串数据塞进一个字段：标签这类多值数据拆中间表，不要逗号拼接；别把同一份数据复制到多张表：一份数据只存一个地方，其他表用编号引用；别没学 SQL 就上 ORM：先会手写，再用工具，出问题才看得懂；别忘了外键检查要打开：SQLite 默认不强制外键，需要 PRAGMA 打开；别在正式库上直接改表结构练手：改结构先在测试库演练，备份好再动正式库。</p>
+      <p>模块四到这里，数据这一层完整了：存得住、查得快、关系清楚。模块五讲最后一公里：怎么把做好的网站部署到服务器上，让别人能通过域名打开。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>一对多是最常见的关系：在“多”的表里加外键列指向主人，比如常用句表的 owner_id 指向用户表。</li>
+          <li>多对多靠中间表：phrase_tags 只有两个编号列，一行表示一个关联，能装任意多个标签。</li>
+          <li>一份数据只存一个地方，其他表用编号引用；表结构改起来最贵，设计时多花十分钟。</li>
+          <li>ORM 是用 Python 对象操作数据库的工具（常用 SQLAlchemy），背后帮你生成 SQL；先会手写 SQL 再用它。</li>
+          <li>JOIN 能把多张表连起来一次查出关联数据，比如常用句连同它的标签名。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-12-postgresql.html">← 上一课：第 12 课：PostgreSQL</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-summary-m4.html">下一课：模块四小结：数据这一层 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

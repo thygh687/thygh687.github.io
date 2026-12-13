@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 10 课：登录、权限与后端安全底线 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 10 课：登录、权限与后端安全底线</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块三：后端</div>
+      <p>到上一课为止，你的接口有个大问题：<strong>谁都能调</strong>。知道地址的人，不用登录就能把你的常用句全删光；维修客户记录如果这样裸奔，客户的姓名电话谁都能下载。学习开发第 14 课讲过登录、权限、加密的概念，这一课把它们落到后端代码里，讲清四道防线：密码怎么存才安全、登录之后怎么证明「我是我」、怎么防止用户看别人的数据、以及用户提交的东西为什么不能直接信。这四道防线是后端的安全底线，缺一道，网站就不能上线。</p>
+      <h2>第一道：密码绝不能明文存</h2>
+      <p>用户注册时把密码发给后端，后端存进数据库——但存的不能是密码本身。正确做法是存密码的<strong>哈希值</strong>：用专门的算法（比如 bcrypt 或 argon2）把密码算成一串看不出原文的乱码，只存乱码。登录时把用户输入的密码用同样的算法再算一遍，和存的乱码对得上，就说明密码正确。哈希是单向的：从密码能算出乱码，从乱码算不回密码，所以就算数据库被偷走，攻击者也拿不到用户的真实密码。为什么这件事这么重要？因为很多人所有网站用同一个密码，你的网站明文存密码被偷，等于把用户邮箱、银行的密码一起送人。还有一条配套规矩：<strong>你自己也永远不要知道用户的密码</strong>，用户忘了密码只能走重置流程，不能「帮他查一下」——能查出来的系统，说明存的是明文。</p>
+      <h2>第二道：登录之后，靠令牌认人</h2>
+      <p>登录成功之后，前端每次发请求，后端怎么知道这个请求是谁发的？HTTP 本身是「没记性」的，每次请求都是独立的，后端不会自动记得你刚登录过。解决办法是登录成功时后端发一张<strong>令牌</strong>（token，可以理解成一张盖了章的临时通行证），前端把令牌存好，之后每次请求都把令牌放在请求头里带上，后端验章通过，才知道你是谁。令牌要有过期时间，比如 7 天，过期了重新登录；令牌也不能伪造，后端用自己的密钥签名，改一个字符验章就失败。常见的令牌格式叫 JWT，你不用手写它，FastAPI 有现成的库帮你发和验，你要懂的是这个机制：<strong>登录换令牌，请求带令牌，后端验令牌认人</strong>。令牌就是钥匙，前端要保管好，不能贴到聊天记录和截图里。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="登录令牌流程图">
+      <defs><marker id="w10ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="110" y="10" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="37" text-anchor="middle" font-size="14" fill="#1a1a2e">用户提交账号密码登录</text>
+      <line x1="280" y1="52" x2="280" y2="70" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w10ar)"/>
+      <rect x="110" y="72" width="340" height="42" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="99" text-anchor="middle" font-size="14" fill="#1a1a2e">后端核对密码哈希，对上才放行</text>
+      <line x1="280" y1="114" x2="280" y2="132" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w10ar)"/>
+      <rect x="110" y="134" width="340" height="42" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="161" text-anchor="middle" font-size="14" fill="#1a1a2e">后端发一张有过期时间的令牌</text>
+      <line x1="280" y1="176" x2="280" y2="194" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w10ar)"/>
+      <rect x="110" y="196" width="340" height="42" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="223" text-anchor="middle" font-size="14" fill="#1a1a2e">前端每次请求都在请求头带上令牌</text>
+      <line x1="280" y1="238" x2="280" y2="256" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w10ar)"/>
+      <rect x="110" y="258" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="285" text-anchor="middle" font-size="14" fill="#1a1a2e">后端验令牌，认出是谁，再处理请求</text>
+      </svg>
+      <figcaption>图：登录的完整机制——密码只存哈希，登录换令牌，之后靠令牌认人</figcaption>
+      </figure>
+      <h2>第三道：只能动自己的数据</h2>
+      <p>登录了不等于什么都能看。你有 10 条常用句，别人登录后查 <code>GET /phrases/3</code>，如果第 3 条是你的，他能不能看到？不能。这叫<strong>越权</strong>问题，是网站最常见的安全漏洞之一：接口只检查了「登录没有」，没检查「这条数据是不是他的」。防法很简单但必须每条接口都做：查数据的时候，条件里永远带上「属于当前登录用户」，比如查常用句时同时要求编号对、且主人是当前用户；对不上就返回 404（连「这条数据存在」都不告诉他）。维修客户记录更是如此：每个维修员只能看自己接的客户，管理员才能看全部——这就是权限分级。记住一句话：<strong>前端把按钮藏起来不算权限，后端不给数据才算</strong>。因为懂行的人可以绕过页面直接调接口，后端是最后一道门。</p>
+      <h2>第四道：用户提交的东西不能直接信</h2>
+      <p>用户提交的数据，可能是手滑填错的，也可能是故意来搞破坏的。后端收到任何数据，先检查再使用：必填的有没有填、长度合不合理、类型对不对。上一课你用 Pydantic 模型（PhraseIn）定义了提交格式，FastAPI 会自动帮你检查类型，中文为空我们又手动拦了一道——这就是输入校验。最危险的「直接信」是把用户输入拼进数据库查询语句里，那会造成 SQL 注入，模块四第 11 课会专门讲怎么防。还有一条：用户上传的文件要限制类型和大小，不能什么都收。原则就一句：<strong>前端校验是为了用户体验，后端校验才是为了安全</strong>，后端永远假设收到的东西可能是坏的。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我做安全审查时，查一个网站的后端，先试三件事：一是注册一个账号，看看数据库里存的密码是不是明文（是明文直接红灯）；二是登录后把接口地址里的编号改成别人的，看看能不能看到别人的数据（越权是最常见的漏洞，没有之一）；三是提交一堆乱七八糟的数据，看后端是友好地报错还是直接崩溃、甚至把报错细节全吐出来。这三件事你以后验收 AI 写的后端时，照着做一遍，就是一次像样的安全检查。还有一个经验：登录接口要限制尝试次数，同一个账号连错五次就暂停一会儿——不限制的话，攻击者可以拿字典慢慢猜密码，这叫暴力破解，防它只需要几行代码。</div>
+      <h2>动手做</h2>
+      <p>先在自己电脑上体验密码哈希，用 Python 自带的库，不用装东西：</p>
+      <pre><code>import hashlib, os
+
+# 注册时：生成随机盐，把密码算成哈希，只存盐和哈希
+salt = os.urandom(16)
+password = "my-test-password"
+hashed = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, 100_000)
+print("存进数据库的是这一串乱码：", hashed.hex())
+
+# 登录时：用同样的盐再算一遍，对得上才放行
+check = hashlib.pbkdf2_hmac("sha256", "my-test-password".encode(), salt, 100_000)
+print("密码正确吗？", check == hashed)
+check2 = hashlib.pbkdf2_hmac("sha256", "wrong-password".encode(), salt, 100_000)
+print("错密码能通过吗？", check2 == hashed)</code></pre>
+      <p>运行后观察：存的是乱码、正确密码算出来和存的一样、错密码不一样。再把 password 改一个字母，看看哈希是不是变得面目全非。正式项目里用 bcrypt 这类专门的密码哈希库，原理和你刚体验的一样，只是更抗破解。最后做一次越权自查：回到上一课的接口，想一想如果两个人都在用，查、删常用句的接口缺了哪一步检查，把缺的检查写下来。</p>
+      <h2>避坑</h2>
+      <p>别明文存密码：只存哈希，数据库被偷也不泄露真实密码，你自己也不要能查出用户密码；别让令牌永不过期：令牌要有过期时间，泄露了损失也有限；别只查登录不查归属：每条接口都要确认数据属于当前用户，前端藏按钮不算权限；别直接信用户输入：后端先校验再使用，前端校验只是为了体验；别把报错细节发给前端：友好提示给用户，细节记日志；别在练习里用真实账号密码：练习账号密码自己编，真实密码不要写进代码和聊天记录。</p>
+      <p>后端这一层的逻辑和规矩讲完了：Python、FastAPI 接口、REST 设计、登录安全。但数据还存在代码的列表里，重启就没——模块四解决「存得住」的问题，从 SQLite 开始。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>密码只存哈希不存明文：登录时把输入再算一遍哈希来核对，数据库被偷也拿不到真实密码。</li>
+          <li>登录机制是换令牌：登录成功后端发一张有过期时间、带签名的令牌，之后每次请求带上它，后端验章认人。</li>
+          <li>越权是最常见的漏洞：每条接口都要确认数据属于当前登录用户；前端藏按钮不算权限，后端不给数据才算。</li>
+          <li>用户提交的东西不能直接信：后端先校验必填、长度、类型再使用，前端校验只为体验，后端校验才为安全。</li>
+          <li>验收后端先试三件事：密码是不是明文存的、改编号能不能看别人的数据、提交乱数据会不会崩溃泄细节。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-09-rest-api-design.html">← 上一课：第 9 课：接口怎么设计</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-summary-m3.html">下一课：模块三小结：后端这一层 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 模块三小结：后端这一层，管的是逻辑和规矩 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 模块三小结：后端这一层，管的是逻辑和规矩</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块三：后端</div>
+      <p>模块三四课学完，你的网站已经有了「大脑」：一个能接请求、按规矩办事、还守着安全底线的后端。这一页把四课串起来，看看它们是怎么接力的。</p>
+      <h2>这四课是怎么连起来的</h2>
+      <p>先补工具。<a href="web-07-python-for-web.html">第 7 课</a>只补写后端够用的 Python：变量、判断、循环、函数、字典列表，加上虚拟环境这个每个项目独立的工具箱。这一课的关键认识是：不用把 Python 全学完，够用就动手，缺什么补什么。</p>
+      <p>再写出第一个接口。<a href="web-08-fastapi-api.html">第 8 课</a>用 FastAPI 写了常用句的查询接口，uvicorn 守端口接请求，/docs 自动生成文档页让你点着验收。这一课的关键认识是：后端先单独验收，再接前端，问题出在哪一层立刻分清。</p>
+      <p>然后立规矩。<a href="web-09-rest-api-design.html">第 9 课</a>把接口按 REST 设计：地址是名词、方法是动词，数据用 JSON 传，成败用状态码说。这一课的关键认识是：接口设计有全世界通用的约定，按约定写，你和 AI 都有标准可对照。</p>
+      <p>最后守底线。<a href="web-10-login-security.html">第 10 课</a>讲了四道防线：密码只存哈希、登录换令牌、只能动自己的数据、用户输入不能直接信。这一课的关键认识是：前端藏按钮不算权限，后端不给数据才算。</p>
+      <p>四课连起来的方式是：<strong>第 7 课的 Python 是写第 8 课接口的工具；第 8 课的接口按第 9 课的规矩起名和报错；第 9 课的状态码里，401 和 403 正是第 10 课登录和权限在说话</strong>。一个请求从进来、到出去的完整旅程是：uvicorn 接住 → FastAPI 按路径找到函数 → 先验令牌认人 → 检查数据归属和输入合法性 → 干活 → 用状态码加 JSON 回话。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="后端请求旅程图">
+      <defs><marker id="wsm3ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="110" y="10" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="37" text-anchor="middle" font-size="14" fill="#1a1a2e">请求进来：uvicorn 接住</text>
+      <line x1="280" y1="52" x2="280" y2="70" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm3ar)"/>
+      <rect x="110" y="72" width="340" height="42" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="99" text-anchor="middle" font-size="14" fill="#1a1a2e">FastAPI 按路径和方法找到接口函数</text>
+      <line x1="280" y1="114" x2="280" y2="132" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm3ar)"/>
+      <rect x="110" y="134" width="340" height="42" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="161" text-anchor="middle" font-size="14" fill="#1a1a2e">验令牌认人，查数据归属，校验输入</text>
+      <line x1="280" y1="176" x2="280" y2="194" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm3ar)"/>
+      <rect x="110" y="196" width="340" height="42" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="223" text-anchor="middle" font-size="14" fill="#1a1a2e">函数干活：查、增、改、删</text>
+      <line x1="280" y1="238" x2="280" y2="256" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#wsm3ar)"/>
+      <rect x="110" y="258" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="285" text-anchor="middle" font-size="14" fill="#1a1a2e">状态码 + JSON 回话给前端</text>
+      </svg>
+      <figcaption>图：一个请求在后端里的完整旅程——四课的内容各管一段</figcaption>
+      </figure>
+      <h2>现在你能做什么</h2>
+      <ul>
+        <li>说清后端为什么存在：让数据存得住、多设备同步，前端关掉页面数据还在。</li>
+        <li>用够用的 Python 写后端代码，建虚拟环境装包，依赖记进 requirements.txt。</li>
+        <li>用 FastAPI 写接口、uvicorn 启动，在 /docs 里逐个验收接口再接前端。</li>
+        <li>按 REST 设计一组接口：地址是名词、方法是动词，JSON 传数据，状态码报成败。</li>
+        <li>讲清登录机制：密码存哈希、登录换令牌、请求带令牌、后端验章认人。</li>
+        <li>验收 AI 写的后端：查密码存储、试越权、提交乱数据，三件事照着做一遍。</li>
+      </ul>
+      <div class="teacher-note"><strong>老师经验：</strong>后端这一层最容易被低估的是「规矩」二字。功能谁都能写出来，难的是写得有规矩：接口命名统一、状态码用对、每条接口都查权限。这些规矩平时看不见价值，出问题时全是救命的——排查时看一眼状态码就知道是谁的错，审查时改个编号就知道有没有越权。你以后给 AI 提需求，把这几条规矩写进提示词，AI 交出来的后端质量会直接上一个台阶。</div>
+      <h2>动手做</h2>
+      <p>把四课的东西合起来自查一遍：启动你第 9 课的接口，在 /docs 里依次完成——正常查列表、新增一条、新增一条空中文（应返回 400）、删一个不存在的编号（应返回 404）。然后回答三个问题：现在谁都能调这个接口，缺的是哪道防线？数据存在哪里，重启会怎样？如果两个人同时用，常用句会不会串？三个问题答完，你就知道模块四为什么必须学数据库了。</p>
+      <h2>避坑</h2>
+      <p>别跳过 /docs 验收直接接前端；别让接口出错也返回 200；别明文存密码、别只查登录不查数据归属；别把真实数据放进练习接口。这四条是模块三的底线，忘了哪条回哪课重看。</p>
+      <h2>下一步</h2>
+      <p>后端的大脑有了，但它现在没有记忆：数据存在代码的列表里，程序一重启全没。模块四讲数据库——先用 SQLite 把数据真正存住，学 SQL 增删改查，再认识正式上线的 PostgreSQL，最后讲表与表的关系和 ORM。学完模块四，你的常用句接口就能真正存数据了。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>后端管的是逻辑和规矩：接请求、认人、查权限、校验输入、干活、用状态码和 JSON 回话。</li>
+          <li>四课接力：Python 是工具，FastAPI 是框架，REST 是命名规矩，登录安全是底线。</li>
+          <li>验收后端的顺序：先 /docs 逐个接口试，再查密码存储、越权、乱数据三件事。</li>
+          <li>现在最大的缺口是数据存不住，重启就没——模块四的数据库来解决。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-10-login-security.html">← 上一课：第 10 课：登录、权限与后端安全底线</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-11-sqlite-sql.html">下一课：第 11 课：SQLite 与 SQL →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

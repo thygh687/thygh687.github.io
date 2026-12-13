@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网站开发 第 12 课：PostgreSQL：正式上线用的数据库 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../web-course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="course-tabs"><a href="../course.html">网络安全</a> <a href="../dev-course.html">学习开发</a> <a href="../web-course.html" class="active">网站开发</a> <a href="../sheets-course.html">表格函数</a> <a href="../language-course.html">语言学习</a></div>
+    <article>
+      <h1>网站开发 第 12 课：PostgreSQL：正式上线用的数据库</h1>
+      <div class="meta"><span class="tag">全栈网站</span>2026-12-13 · 模块四：数据库</div>
+      <p>上一课用 SQLite 把数据存住了。这一课回答一个问题：既然 SQLite 这么方便，为什么正式上线的网站大多不用它，而要用 <strong>PostgreSQL</strong>？先说结论：不是 SQLite 不好，而是定位不同。SQLite 是「一个文件、嵌在程序里」的轻量数据库，适合学习、单机工具、手机 App 本地存储；PostgreSQL 是「独立运行的数据库服务」，适合网站正式上线、多人同时读写。理解两者的区别，你以后选数据库就不会纠结，也知道什么时候该从 SQLite 搬家。</p>
+      <h2>SQLite 的短板在哪</h2>
+      <p>SQLite 最大的特点是简单：没有独立的服务进程，后端程序直接读写那个 .db 文件。简单带来的限制是<strong>并发</strong>：同一时刻写数据的人多了，它会排队甚至报错「database is locked」。你的常用句网站如果只有你一个人用，SQLite 其实够用一辈子；但维修客户系统如果几个维修员同时接单、改状态，写入撞车就会频繁发生。另外，SQLite 的权限管理、备份工具、数据类型都比较基础，数据量大了查询优化的手段也少。判断标准很简单：<strong>单人用、数据量小、图省事，用 SQLite；多人同时写、要正式上线、用 PostgreSQL</strong>。很多真实项目就是这么走的：先用 SQLite 把功能做出来验证，确定要长期运营再迁移。</p>
+      <figure class="diagram">
+      <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="数据库迁移图">
+      <defs><marker id="w12ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+      <rect x="110" y="10" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="37" text-anchor="middle" font-size="14" fill="#1a1a2e">学习阶段：SQLite，一个 .db 文件</text>
+      <line x1="280" y1="52" x2="280" y2="70" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w12ar)"/>
+      <rect x="110" y="72" width="340" height="42" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="99" text-anchor="middle" font-size="14" fill="#1a1a2e">功能验证通过，决定长期运营</text>
+      <line x1="280" y1="114" x2="280" y2="132" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w12ar)"/>
+      <rect x="110" y="134" width="340" height="42" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="161" text-anchor="middle" font-size="14" fill="#1a1a2e">迁移到 PostgreSQL：独立数据库服务</text>
+      <line x1="280" y1="176" x2="280" y2="194" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w12ar)"/>
+      <rect x="110" y="196" width="340" height="42" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="223" text-anchor="middle" font-size="14" fill="#1a1a2e">多人同时读写不打架，权限备份齐全</text>
+      <line x1="280" y1="238" x2="280" y2="256" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#w12ar)"/>
+      <rect x="110" y="258" width="340" height="42" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+      <text x="280" y="285" text-anchor="middle" font-size="14" fill="#1a1a2e">定期备份，定期演练恢复</text>
+      </svg>
+      <figcaption>图：数据库的成长路线——先轻量验证，正式运营再搬到 PostgreSQL</figcaption>
+      </figure>
+      <h2>PostgreSQL 多了什么</h2>
+      <p>PostgreSQL 是一个独立运行的服务程序，后端通过网络连接它（哪怕在同一台服务器上，也是走连接）。它强在四点：第一，<strong>并发好</strong>，几百人同时读写也能处理得井井有条；第二，<strong>数据规矩严</strong>，类型、外键、唯一约束这些检查做得细，脏数据很难混进去；第三，<strong>权限和备份成熟</strong>，可以给不同程序开不同账号、只给必要的权限，备份恢复有标准工具；第四，<strong>功能丰富</strong>，以后要做复杂查询、全文搜索、地理位置，都有现成能力。代价是它需要安装、配置、维护，连接信息（地址、端口、账号、密码）要管理好——密码不能写进代码，要放环境变量或配置文件里，这和第 10 课讲的密钥保管是同一条规矩。</p>
+      <h2>备份和恢复：数据库的保险</h2>
+      <p>数据存进数据库不等于安全了。服务器硬盘会坏、程序会有 bug 把数据改坏、人会手滑删错表。真正的保险是<strong>备份</strong>：定期把数据库导出成一份副本，存到另一台机器或另一个地方。PostgreSQL 的标准备份工具叫 pg_dump，一条命令导出整个库；恢复用 pg_restore 或 psql 把副本导回去。这里有一条铁律：<strong>没演练过恢复的备份，等于没有备份</strong>。很多团队备份做了三年，真出事时发现备份文件是坏的、或者根本不知道怎么恢复。所以规矩是：备份要自动定时做，副本要异地存一份，并且每隔一段时间真的恢复一次到测试环境，确认数据完整。你的维修客户记录、用户常用句，都是丢了找不回来的东西，备份这件事从上线第一天就要做。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我处理过最痛的一次数据事故：一个小团队的网站数据库被误删了表，他们说「我们有备份」，结果翻出来发现备份脚本三个月前就报错停了，没人看日志，最新的一份备份是三个月前的。客户数据丢了三个月，靠聊天记录一条条补，补了一个星期。从那以后我的规矩是：备份做完要有人确认成功，最好自动检查备份文件大小和时间，异常就报警；并且每季度真恢复一次。还有一个经验是关于迁移的：从 SQLite 迁到 PostgreSQL，SQL 语句大体通用，但自增主键、布尔类型、时间处理这些细节有方言差别，迁移时逐项核对，别假设复制粘贴就能跑。</div>
+      <h2>动手做</h2>
+      <p>这一课先不装 PostgreSQL（部署模块会一起装），先把备份恢复的概念在 SQLite 上练熟，原理相通：</p>
+      <pre><code># 1. 备份：把数据库文件复制一份带日期的副本
+# Windows PowerShell 里在项目文件夹执行：
+Copy-Item phrases.db "phrases-backup-2026-12-13.db"
+
+# 2. 演练恢复：用 Python 打开备份文件，确认数据完整
+python -c "import sqlite3; conn=sqlite3.connect('phrases-backup-2026-12-13.db'); print(list(conn.execute('SELECT COUNT(*) FROM phrases')))"</code></pre>
+      <p>3. 模拟事故：把 phrases.db 改名成 phrases.db.broken（假装它坏了），然后把备份副本复制回 phrases.db，再运行上一课的查询代码，确认数据回来了。4. 写一份你的备份计划：多久备一次、副本存哪、谁确认成功、多久演练一次恢复。正式上线用 PostgreSQL 时，pg_dump 导出、异地存放、定期恢复演练，照这个计划执行。</p>
+      <h2>避坑</h2>
+      <p>别把数据库密码写进代码：连接信息放环境变量或配置文件，代码公开也不泄露；别只备份不演练恢复：没恢复过的备份等于没有备份；别把备份和原库存在同一块硬盘：硬盘坏了两个一起没，副本要异地；别在多人同时写的场景硬撑 SQLite：写入撞车频繁就该迁移 PostgreSQL；别直接在正式数据库上改数据练手：练习和演练恢复都在测试库做。</p>
+      <p>数据库选型和备份讲完了。还剩一个结构问题：用户和常用句、客户和维修记录，这些数据之间是有关系的，表和表之间怎么关联？下一课讲关系和 ORM。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>SQLite 是嵌入式轻量库：一个文件、不用服务，适合学习和单机小项目；短板是多人同时写会撞车。</li>
+          <li>PostgreSQL 是独立数据库服务：并发好、规矩严、权限备份成熟，正式上线用它，代价是要安装维护。</li>
+          <li>选型标准：单人小数据用 SQLite，多人同时写、长期运营用 PostgreSQL；SQL 主体通用，迁移时核对细节方言。</li>
+          <li>备份是数据库的保险：定期导出、异地存放、确认成功，并且定期真恢复演练——没演练过的备份等于没有。</li>
+          <li>数据库连接密码不能写进代码，放环境变量或配置文件。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="web-11-sqlite-sql.html">← 上一课：第 11 课：SQLite 与 SQL</a>
+        <a href="../web-course.html">网站开发课程目录</a>
+        <a href="web-13-orm-relations.html">下一课：第 13 课：表与表的关系和 ORM →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
