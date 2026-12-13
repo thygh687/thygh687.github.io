@@ -1,5 +1,5 @@
 // 西语沟通桥离线缓存：页面和常用句断网可用；语音识别和在线翻译需要联网。
-const CACHE = "talk-bridge-v1";
+const CACHE = "talk-bridge-v2";
 const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
 
 self.addEventListener("install", event => {

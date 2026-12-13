@@ -19,6 +19,13 @@
   header button.on { background: #fff; color: #1d6fb8; font-weight: 700; }
   #status { flex: none; padding: 5px 12px; font-size: 12.5px; background: #dce9f4; color: #33506b; }
   #status.warn { background: #fde8e0; color: #8a3b16; }
+  #autobar { flex: none; display: flex; gap: 8px; padding: 8px 12px; background: #e7f4e9; border-bottom: 1px solid #cfe3d2; }
+  #autoBtn { flex: 1; padding: 13px 8px; font-size: 16px; font-weight: 800; border: none; border-radius: 14px;
+    background: #1e8a3c; color: #fff; cursor: pointer; }
+  #autoBtn.on { background: #d63a2f; }
+  #autoLangBtn { flex: none; padding: 13px 12px; font-size: 14px; font-weight: 700; border-radius: 14px;
+    border: 2px solid #1e8a3c; background: #fff; color: #14632a; cursor: pointer; }
+  .dst.draft { opacity: .55; }
   main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   .panel { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 12px; min-height: 0; }
   .panel.other { background: #fff7e8; border-bottom: 3px dashed #c9a24d; }
@@ -93,6 +100,10 @@
   <button id="faceBtn" title="对方那半边倒过来，隔着柜台面对面用">面对面</button>
 </header>
 <div id="status">准备中…</div>
+<div id="autobar">
+  <button id="autoBtn">▶ 实时模式：点一次开始，之后不用每句点按钮</button>
+  <button id="autoLangBtn" hidden>正在听中文 ⇄ 切换</button>
+</div>
 
 <main>
   <section class="panel other" id="panelOther">
@@ -313,14 +324,22 @@ async function translate(text, from, to) {
 
 /* ---------- 朗读 ---------- */
 function speak(text, lang) {
-  if (!text || !("speechSynthesis" in window)) return;
+  if (!text || !("speechSynthesis" in window)) return Promise.resolve();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === "es" ? "es-ES" : "zh-CN";
   u.rate = 0.92;
   const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(lang));
   if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
+    u.onend = finish;
+    u.onerror = finish;
+    // 安卓上 onend 偶尔不触发，用时长兜底，避免实时模式卡住
+    setTimeout(finish, Math.min(20000, 1800 + text.length * 380));
+    speechSynthesis.speak(u);
+  });
 }
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
@@ -338,54 +357,109 @@ let busy = false;
 async function communicate(text, from) {
   text = (text || "").trim();
   if (!text || busy) return;
+  draftSeq++; // 作废还没回来的实时草稿译文
+  if (autoMode) stopListening(); // 朗读期间关麦，避免自己听自己
   const to = from === "zh" ? "es" : "zh";
   const srcEl = from === "zh" ? $("srcZh") : $("srcEs");
   const dstEl = from === "zh" ? $("dstEs") : $("dstZh");
   srcEl.textContent = text;
+  dstEl.classList.remove("draft");
   dstEl.textContent = "翻译中…";
   busy = true;
+  let ok = false;
   try {
     const out = await translate(text, from, to);
     dstEl.textContent = out;
     addHist(text, out, from + ">" + to);
-    speak(out, to);
-    setStatus(navigator.onLine ? "翻译好了，已读给对方听。点大字可以全屏给对方看。" : "现在没网，常用句还能用。", !navigator.onLine);
+    ok = true;
+    setStatus(autoMode
+      ? (to === "es" ? "已读给对方听，接下来自动听对方说西班牙语…" : "已读给你听，接下来自动听你说中文…")
+      : (navigator.onLine ? "翻译好了，已读给对方听。点大字可以全屏给对方看。" : "现在没网，常用句还能用。"), !navigator.onLine);
+    await speak(out, to); // 等读完再开麦，避免把朗读声又听进去
   } catch (e) {
     dstEl.textContent = "";
     setStatus("翻译失败：多半是没网或翻译服务忙。先点下面「常用句」，断网也能读。", true);
-  } finally { busy = false; }
+  } finally {
+    busy = false;
+    // 实时模式轮流听：翻译成功就换对方的语言听回复；失败就继续听原来的人重说
+    if (autoMode) { autoLang = ok ? to : from; updateAutoUI(); scheduleAutoListen(350); }
+  }
+}
+
+/* 说话时先给草稿译文（实时感），说完以正式译文为准 */
+let draftSeq = 0, draftTimer = null;
+function scheduleDraft(text, from) {
+  text = (text || "").trim();
+  if (text.length < 4) return;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(async () => {
+    const seq = ++draftSeq;
+    const to = from === "zh" ? "es" : "zh";
+    try {
+      const out = await translate(text, from, to);
+      if (seq !== draftSeq || busy) return;
+      const dstEl = from === "zh" ? $("dstEs") : $("dstZh");
+      dstEl.textContent = out;
+      dstEl.classList.add("draft");
+    } catch (e) { /* 草稿失败不打扰，等正式翻译 */ }
+  }, 900);
+}
+
+/* 按文字猜实际说的语言，轮次猜错时尽量纠正 */
+function detectSpokenLang(text, expected) {
+  const han = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+  const latin = (text.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g) || []).length;
+  if (han >= 2 && han >= latin) return "zh";
+  if (latin >= 4 && han === 0) return "es";
+  return expected;
 }
 
 /* ---------- 语音识别 ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recognizer = null, listeningBtn = null;
+let recognizer = null, listeningBtn = null, listenSeq = 0;
 function stopListening() {
+  listenSeq++; // 让旧识别器的回调全部作废
   if (recognizer) { try { recognizer.stop(); } catch (e) {} recognizer = null; }
   if (listeningBtn) { listeningBtn.classList.remove("listening"); listeningBtn = null; }
 }
-function listen(lang, btn) {
+function listen(lang, btn, opts) {
+  opts = opts || {};
   if (!SR) { setStatus("这个浏览器不支持语音识别。请用 Chrome 或 Edge 打开，或者打字、点常用句。", true); return; }
-  if (listeningBtn === btn) { stopListening(); return; }
+  if (autoMode && !opts.auto) {
+    // 实时模式中点某个麦克风 = 改成听这个人，不用先停
+    autoLang = lang; updateAutoUI(); stopListening(); scheduleAutoListen(150);
+    setStatus(lang === "zh" ? "好，改成听你说中文。" : "好，改成听对方说西班牙语。");
+    return;
+  }
+  if (!autoMode && listeningBtn === btn) { stopListening(); setStatus("停了。再点一次继续说。"); return; }
   stopListening();
+  const seq = ++listenSeq;
   const rec = new SR();
   recognizer = rec; listeningBtn = btn;
   rec.lang = lang === "zh" ? "zh-CN" : "es-ES";
   rec.interimResults = true;
   rec.continuous = false;
   btn.classList.add("listening");
-  setStatus(lang === "zh" ? "正在听你说中文…说完停一下自动翻译" : "Escuchando… 正在听对方说西班牙语");
+  setStatus(autoMode
+    ? (lang === "zh" ? "🔴 实时模式：正在听你说中文，说完停一下就自动翻译" : "🔴 实时模式：正在听对方说西班牙语 / Escuchando español…")
+    : (lang === "zh" ? "正在听你说中文…说完停一下自动翻译" : "Escuchando… 正在听对方说西班牙语"));
   const srcEl = lang === "zh" ? $("srcZh") : $("srcEs");
-  let finalText = "";
+  let finalText = "", recError = "";
   rec.onresult = ev => {
+    if (seq !== listenSeq) return;
+    lastActivity = Date.now();
     let interim = "";
     for (const res of ev.results) {
       if (res.isFinal) finalText += res[0].transcript;
       else interim += res[0].transcript;
     }
     srcEl.textContent = finalText + interim;
+    if (interim) scheduleDraft(finalText + interim, lang);
   };
   rec.onerror = ev => {
-    stopListening();
+    if (seq !== listenSeq) return;
+    recError = ev.error;
+    if (autoMode && (ev.error === "no-speech" || ev.error === "aborted")) return; // 没人说话，onend 会自动重开
     const msgs = {
       "not-allowed": "麦克风被拒绝了：点浏览器地址栏旁边的锁/设置，允许麦克风，再试。",
       "no-speech": "没听到声音，靠近一点再按一次。",
@@ -393,17 +467,89 @@ function listen(lang, btn) {
       "audio-capture": "找不到麦克风，检查一下设备。"
     };
     setStatus(msgs[ev.error] || ("语音识别出错：" + ev.error + "，可以打字或点常用句。"), true);
+    if (autoMode) stopAuto(); // 断网/没权限时别死循环重试
   };
   rec.onend = () => {
-    const wasBtn = listeningBtn;
-    stopListening();
-    if (finalText.trim()) communicate(finalText, lang);
-    else if (wasBtn) setStatus("没听清，再按一次慢慢说，或者打字。", true);
+    if (seq !== listenSeq) return;
+    recognizer = null;
+    if (listeningBtn) { listeningBtn.classList.remove("listening"); listeningBtn = null; }
+    if (finalText.trim()) {
+      const detected = detectSpokenLang(finalText, lang);
+      if (detected !== lang) srcEl.textContent = "";
+      communicate(finalText, detected);
+    } else if (autoMode) {
+      scheduleAutoListen(400); // 没人说话就继续听，不用点按钮
+    } else if (!recError) {
+      setStatus("没听清，再按一次慢慢说，或者打字。", true);
+    }
   };
-  try { rec.start(); } catch (e) { stopListening(); setStatus("语音识别启动失败，可以打字或点常用句。", true); }
+  try { rec.start(); } catch (e) {
+    if (autoMode) { scheduleAutoListen(800); }
+    else { stopListening(); setStatus("语音识别启动失败，可以打字或点常用句。", true); }
+  }
 }
 $("micZh").addEventListener("click", () => listen("zh", $("micZh")));
 $("micEs").addEventListener("click", () => listen("es", $("micEs")));
+
+/* ---------- 实时模式：点一次开始，之后轮流自动听 ---------- */
+let autoMode = false, autoLang = "zh", autoTimer = null, lastActivity = 0, wakeLock = null;
+function updateAutoUI() {
+  $("autoBtn").textContent = autoMode
+    ? "■ 停止实时翻译"
+    : "▶ 实时模式：点一次开始，之后不用每句点按钮";
+  $("autoBtn").classList.toggle("on", autoMode);
+  $("autoLangBtn").hidden = !autoMode;
+  $("autoLangBtn").textContent = autoLang === "zh" ? "正在听中文 ⇄ 切换" : "正在听西语 ⇄ 切换";
+}
+async function keepScreenOn() {
+  try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {}
+}
+function scheduleAutoListen(delay) {
+  clearTimeout(autoTimer);
+  if (!autoMode) return;
+  autoTimer = setTimeout(() => {
+    if (!autoMode || busy) return;
+    if (Date.now() - lastActivity > 5 * 60 * 1000) {
+      stopAuto("5 分钟没人说话，实时模式自动停了，省电。要用再点一次「实时模式」。");
+      return;
+    }
+    listen(autoLang, autoLang === "zh" ? $("micZh") : $("micEs"), { auto: true });
+  }, delay || 300);
+}
+function startAuto() {
+  if (!SR) { setStatus("这个浏览器不支持语音识别，实时模式用不了。请用 Chrome 或 Edge 打开。", true); return; }
+  autoMode = true;
+  autoLang = "zh"; // 默认你先开口；对方先说就点「切换」
+  lastActivity = Date.now();
+  updateAutoUI();
+  keepScreenOn();
+  setStatus("🔴 实时模式开了：你先说中文，翻译读完会自动听对方的西班牙语，轮流来，不用再点按钮。");
+  scheduleAutoListen(100);
+}
+function stopAuto(reason) {
+  autoMode = false;
+  clearTimeout(autoTimer);
+  stopListening();
+  if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+  updateAutoUI();
+  if (reason) setStatus(reason);
+}
+$("autoBtn").addEventListener("click", () => {
+  if (autoMode) { stopAuto("实时模式停了。也可以点蓝色/橙色按钮一句一句说。"); speechSynthesis && speechSynthesis.cancel(); }
+  else startAuto();
+});
+$("autoLangBtn").addEventListener("click", () => {
+  if (!autoMode) return;
+  autoLang = autoLang === "zh" ? "es" : "zh";
+  lastActivity = Date.now();
+  updateAutoUI();
+  stopListening();
+  setStatus(autoLang === "zh" ? "改成听你说中文。" : "改成听对方说西班牙语。");
+  scheduleAutoListen(150);
+});
+document.addEventListener("visibilitychange", () => {
+  if (autoMode && document.visibilityState === "visible") keepScreenOn();
+});
 
 /* ---------- 打字 ---------- */
 function bindType(inputId, btnId, from) {
@@ -426,13 +572,18 @@ function showBig(text, sub, lang) {
   bigLang = lang;
   $("bigshow").classList.add("open");
 }
-$("playEs").addEventListener("click", () => speak($("dstEs").textContent, "es"));
-$("playZh").addEventListener("click", () => speak($("dstZh").textContent, "zh"));
+function speakGuarded(text, lang) {
+  if (!autoMode) { speak(text, lang); return; }
+  stopListening();
+  speak(text, lang).then(() => scheduleAutoListen(350));
+}
+$("playEs").addEventListener("click", () => speakGuarded($("dstEs").textContent, "es"));
+$("playZh").addEventListener("click", () => speakGuarded($("dstZh").textContent, "zh"));
 $("bigEs").addEventListener("click", () => showBig($("dstEs").textContent, $("srcZh").textContent, "es"));
 $("bigZh").addEventListener("click", () => showBig($("dstZh").textContent, $("srcEs").textContent, "zh"));
 $("dstEs").addEventListener("click", () => showBig($("dstEs").textContent, $("srcZh").textContent, "es"));
 $("dstZh").addEventListener("click", () => showBig($("dstZh").textContent, $("srcEs").textContent, "zh"));
-$("bigplay").addEventListener("click", () => speak($("bigtext").textContent, bigLang));
+$("bigplay").addEventListener("click", () => speakGuarded($("bigtext").textContent, bigLang));
 $("bigclose").addEventListener("click", () => $("bigshow").classList.remove("open"));
 
 /* ---------- 面对面 ---------- */
@@ -460,7 +611,10 @@ function renderPhrases(cat) {
       $("dstEs").textContent = es;
       addHist(zh, es, "zh>es");
       $("phraseSheet").classList.remove("open");
-      speak(es, "es");
+      if (autoMode) {
+        stopListening();
+        speak(es, "es").then(() => { autoLang = "es"; updateAutoUI(); scheduleAutoListen(350); });
+      } else speak(es, "es");
       setStatus("已读给对方听。点大字可以全屏给对方看。");
     });
     phraseList.appendChild(b);
@@ -488,18 +642,19 @@ $("histBtn").addEventListener("click", () => {
     d.children[1].textContent = item.dst;
     d.addEventListener("click", () => {
       $("histSheet").classList.remove("open");
-      if (item.dir === "zh>es") { $("srcZh").textContent = item.src; $("dstEs").textContent = item.dst; speak(item.dst, "es"); }
-      else { $("srcEs").textContent = item.src; $("dstZh").textContent = item.dst; speak(item.dst, "zh"); }
+      if (item.dir === "zh>es") { $("srcZh").textContent = item.src; $("dstEs").textContent = item.dst; speakGuarded(item.dst, "es"); }
+      else { $("srcEs").textContent = item.src; $("dstZh").textContent = item.dst; speakGuarded(item.dst, "zh"); }
     });
     list.appendChild(d);
   }
   $("histSheet").classList.add("open");
 });
 $("clearBtn").addEventListener("click", () => {
-  stopListening();
+  draftSeq++;
   speechSynthesis && speechSynthesis.cancel();
-  for (const id of ["srcZh", "dstEs", "srcEs", "dstZh"]) $(id).textContent = "";
-  setStatus("清空了，可以开始下一句。");
+  for (const id of ["srcZh", "dstEs", "srcEs", "dstZh"]) { $(id).textContent = ""; $(id).classList.remove("draft"); }
+  if (autoMode) { lastActivity = Date.now(); setStatus("清空了，实时模式还在听，继续说就行。"); }
+  else setStatus("清空了，可以开始下一句。");
 });
 document.querySelectorAll("[data-close]").forEach(b =>
   b.addEventListener("click", () => b.closest(".sheet").classList.remove("open")));
@@ -508,7 +663,7 @@ document.querySelectorAll("[data-close]").forEach(b =>
 function refreshStatus() {
   if (!SR) setStatus("这个浏览器不支持语音说话：请用 Chrome（安卓）或 Edge/Chrome（Windows）打开。打字和常用句现在就能用。", true);
   else if (!navigator.onLine) setStatus("现在没网：常用句可以点、可以读；语音翻译要联网。", true);
-  else setStatus("点蓝色大按钮说中文，或点橙色按钮让对方说西班牙语。常用句断网也能用。");
+  else setStatus("点绿色「实时模式」一次，之后轮流说话自动翻译；或点蓝色/橙色按钮一句一句说。常用句断网也能用。");
 }
 window.addEventListener("online", refreshStatus);
 window.addEventListener("offline", refreshStatus);
