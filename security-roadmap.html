@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网络安全学习路线图总览 · 网络安全手记</title>
+<meta name="description" content="网络安全专业版图与学习顺序：终端威胁、账号身份、网络流量、钓鱼社工、事件响应、Web与云、手机物联网、供应链审计、隐私法律、AI安全">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="index.html">首页</a>
+      <a href="course.html" class="active">课程</a>
+      <a href="about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h1>网络安全学习路线图总览</h1>
+      <div class="meta"><span class="tag">路线图</span>2026-12-17 · 全景与顺序</div>
+      <p>网络安全不是一门课，是一张地图。只学自己想到的那一块，会漏掉真正重要的部分：现代攻击大多不攻电脑本身，而是攻账号、攻人、攻供应链。这一页把专业版图摊开，标清每一块学什么、为什么重要、和已有课程怎么接、按什么顺序学。已经上线的标“已上线”，规划中的标“待建专题”，学完一块勾一块。</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 560 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="网络安全学习路线图">
+          <defs>
+            <marker id="rmar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker>
+          </defs>
+          <text x="280" y="24" text-anchor="middle" font-size="14" fill="#1a1a2e">推荐顺序：先守终端和账号，再看网络和人，最后做响应</text>
+          <rect x="20" y="45" width="120" height="52" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="80" y="68" text-anchor="middle" font-size="13" fill="#1a1a2e">1 终端威胁</text>
+          <text x="80" y="88" text-anchor="middle" font-size="11" fill="#666">已上线专题</text>
+          <rect x="165" y="45" width="120" height="52" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="225" y="68" text-anchor="middle" font-size="13" fill="#1a1a2e">2 账号身份</text>
+          <text x="225" y="88" text-anchor="middle" font-size="11" fill="#666">下一个专题</text>
+          <rect x="310" y="45" width="120" height="52" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="370" y="68" text-anchor="middle" font-size="13" fill="#1a1a2e">3 网络流量</text>
+          <text x="370" y="88" text-anchor="middle" font-size="11" fill="#666">Wi-Fi / DNS / VPN</text>
+          <rect x="455" y="45" width="90" height="52" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="500" y="68" text-anchor="middle" font-size="13" fill="#1a1a2e">4 钓鱼社工</text>
+          <text x="500" y="88" text-anchor="middle" font-size="11" fill="#666">攻人</text>
+          <line x1="140" y1="71" x2="165" y2="71" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#rmar)"/>
+          <line x1="285" y1="71" x2="310" y2="71" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#rmar)"/>
+          <line x1="430" y1="71" x2="455" y2="71" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#rmar)"/>
+          <rect x="20" y="130" width="120" height="52" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="80" y="153" text-anchor="middle" font-size="13" fill="#1a1a2e">5 事件响应</text>
+          <text x="80" y="173" text-anchor="middle" font-size="11" fill="#666">中招后怎么办</text>
+          <rect x="165" y="130" width="120" height="52" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="225" y="153" text-anchor="middle" font-size="13" fill="#1a1a2e">6 Web 与云</text>
+          <text x="225" y="173" text-anchor="middle" font-size="11" fill="#666">网站 / API / 密钥</text>
+          <rect x="310" y="130" width="120" height="52" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="370" y="153" text-anchor="middle" font-size="13" fill="#1a1a2e">7 手机物联网</text>
+          <text x="370" y="173" text-anchor="middle" font-size="11" fill="#666">权限 / 摄像头</text>
+          <rect x="455" y="130" width="90" height="52" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="500" y="153" text-anchor="middle" font-size="13" fill="#1a1a2e">8 供应链</text>
+          <text x="500" y="173" text-anchor="middle" font-size="11" fill="#666">软件审计</text>
+          <line x1="500" y1="97" x2="500" y2="130" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#rmar)"/>
+          <line x1="455" y1="156" x2="430" y2="156" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#rmar)"/>
+          <rect x="165" y="215" width="120" height="52" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="225" y="238" text-anchor="middle" font-size="13" fill="#1a1a2e">9 隐私法律</text>
+          <text x="225" y="258" text-anchor="middle" font-size="11" fill="#666">GDPR / 合规</text>
+          <rect x="310" y="215" width="120" height="52" rx="8" fill="#fdf2f8" stroke="#1a1a2e" stroke-width="1.5"/>
+          <text x="370" y="238" text-anchor="middle" font-size="13" fill="#1a1a2e">10 AI 安全</text>
+          <text x="370" y="258" text-anchor="middle" font-size="11" fill="#666">注入 / AI 诈骗</text>
+          <text x="280" y="305" text-anchor="middle" font-size="12" fill="#666">基础课（组成原理、操作系统、网络、Linux）是地基，专题是在地基上盖楼</text>
+        </svg>
+        <figcaption>图：十个方向的推荐学习顺序——先终端与账号，再网络与人，然后响应、Web/云、手机物联网、供应链，最后隐私法律与 AI 安全穿插学</figcaption>
+      </figure>
+
+      <h2>地基：已有主课程</h2>
+      <p><a href="course.html">网络安全主课程</a>十个模块是地基：组成原理、操作系统、计算机网络、Linux、编程与工具、安全基础、Web 安全、渗透与防御、云安全、安全运营。专题不替代主课程，而是把某一块挖深。学专题时遇到不懂的基础概念，回主课程对应模块补。</p>
+
+      <h2>1. 终端威胁与凭据窃取（已上线）</h2>
+      <p>软件装在电脑上能偷什么、监听什么：本地文件、明文密码、浏览器密码库、Cookie、键盘记录、扩展、流氓浏览器、远程木马、中国大厂应用的数据收集。<a href="endpoint-threat-course.html">进入专题（12 课）→</a> 这是你终端安全审计工具的理论根基，先学完这一块。</p>
+
+      <h2>2. 账号与身份安全（下一个专题，待建）</h2>
+      <p>现代攻击大多不攻电脑，直接攻账号。学什么：密码为什么被撞库、双重验证的几种强弱、通行密钥原理、OAuth“用 Google 登录”背后的令牌、账号恢复流程怎么被攻破、SIM 卡劫持、邮箱为什么是所有账号的总钥匙。学完能独立给自己和客户做一次账号安全体检。</p>
+
+      <h2>3. 网络与流量安全（待建）</h2>
+      <p>Wi-Fi 加密与假热点、路由器安全、DNS 劫持与加密 DNS、中间人攻击、HTTPS 到底防什么不防什么、VPN 原理与选型、抓包看流量。你在西班牙给客户远程支持，网络是天天要判断的东西。</p>
+
+      <h2>4. 钓鱼与社会工程（待建）</h2>
+      <p>假邮件、假客服、假银行短信、二维码诈骗、AI 换脸与语音克隆诈骗、商务邮件诈骗。技术防线最弱的一环是人，这一专题学攻击者的话术结构和识别方法，也学怎么培训客户和员工。</p>
+
+      <h2>5. 事件响应与取证（待建）</h2>
+      <p>中招后先干什么：隔离、留证据、看日志、判断偷了什么、什么时候改密码、什么时候重装。勒索软件处置、账号被盗处置、流氓软件清理的标准流程。这是安全负责人的核心能力，也是你审计工具报告之后的那一步。</p>
+
+      <h2>6. Web 与云安全（主课程已有，专题待建）</h2>
+      <p>网站漏洞、云存储配置错误、API 密钥泄露、数据库暴露、登录安全设计。你在做网站和动态站，这一块决定你的产品安不安全。主课程<a href="course.html#m7">模块七 Web 安全</a>和<a href="course.html#m9">模块九云安全</a>先学，专题再挖实战。</p>
+
+      <h2>7. 手机与物联网安全（待建）</h2>
+      <p>手机权限与沙盒、应用数据收集、摄像头与智能家居、打印机、NAS、路由器固件。家里和店里这些设备常是网络入口，却最少人管。</p>
+
+      <h2>8. 供应链与软件审计（待建）</h2>
+      <p>下载的软件可不可信：数字签名、哈希校验、开源组件漏洞、安装包捆绑、更新通道劫持、软件物料清单。就是你的软件安全审查框架和终端审计工具在做的事，系统化成方法论。</p>
+
+      <h2>9. 隐私与法律（待建，穿插学）</h2>
+      <p>GDPR 基本义务、客户数据怎么处理、数据泄露通知、Cookie 同意、跨境数据。你在欧盟做业务，这是合规底线，不学迟早吃亏。</p>
+
+      <h2>10. AI 安全（待建，穿插学）</h2>
+      <p>提示注入、AI 诈骗、把敏感数据喂给 AI 的风险、AI 生成钓鱼内容。新的方向，增长最快，了解原理即可，不必深挖。</p>
+
+      <div class="teacher-note"><strong>老师经验：</strong>初学者最容易犯的错是追着热点学：今天学渗透、明天学 AI、后天学云，半年后每样都懂一点、每样都不能干活。专业路线是先把地基和最贴近工作的四块（终端、账号、网络、钓鱼）学扎实，能独立处理真实问题，再横向扩展。判断一块学没学透的标准很简单：能不能不用查资料，给客户讲清原理、判断风险、给出处置步骤。讲不清，就是还没学透，回去补那一课。</div>
+
+      <h2>怎么用这张图</h2>
+      <p>每周学一个专题里的 2 到 3 课，每课动手做必须做完并截图记录。学完一个专题，做一次综合实战：比如终端专题学完，给一台电脑做完整审计并写报告。不要同时开两个专题。遇到不懂的基础概念，回主课程补，不要跳过。</p>
+
+      <div class="summary-box"><strong>本页小结</strong>
+        <ul>
+          <li>网络安全是十个方向的地图：终端、账号、网络、钓鱼、响应、Web/云、手机物联网、供应链、隐私法律、AI 安全。</li>
+          <li>推荐顺序：终端威胁（已上线）→ 账号身份 → 网络流量 → 钓鱼社工 → 事件响应，其余随后，隐私与 AI 穿插。</li>
+          <li>主课程十个模块是地基，专题是挖深；学完一块勾一块，不同时开两个专题。</li>
+          <li>学透的标准：能给客户讲清原理、判断风险、给出处置步骤。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="course.html">← 课程目录</a>
+        <a href="endpoint-threat-course.html">终端威胁专题 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
