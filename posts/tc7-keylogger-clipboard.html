@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 7 课：键盘记录、截屏与剪贴板监听 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 7 课：键盘记录、截屏与剪贴板监听</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 7 课</div>
+      <p>有些恶意软件不偷存好的密码，专门盯着你“正在输入”的东西：键盘记录记按键，截屏看画面，剪贴板监听等你复制粘贴。这一课讲这三种监听的原理、迹象和防法。只讲原理和防御，不讲制作。</p>
+      <h2>键盘记录：记按键和窗口</h2>
+      <p>键盘记录器在系统里挂一个钩子，每次按键都抄一份，同时记下当前窗口标题。于是攻击者看到的不只是字符，而是“在银行网站输入了什么、在聊天窗口输入了什么”。密码框显示圆点没用，按键在显示之前就被记下了。</p>
+      <p>它常和窃密软件、远程木马一起出现，单独存在的多是间谍软件。迹象很难靠肉眼发现，靠的是终端审计：不认识的常驻进程、异常的开机启动、杀毒软件的历史记录。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三种监听，盯着输入">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">三种监听，盯着输入</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">键盘记录</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">记按键和窗口</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">定时截屏</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">站在背后看</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">剪贴板监听</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">等你复制粘贴</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">打包回传</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">攻击者汇总</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">复制密码后随手覆盖，粘贴地址核对首尾</text>
+</svg>
+<figcaption>图：存好的密码和正在输入的密码，都有人盯着</figcaption>
+</figure>
+      <h2>截屏与摄像头麦克风</h2>
+      <p>截屏是系统提供的正常功能，会议软件共享屏幕用的就是它。恶意软件定时截屏，等于在你背后站着看。摄像头和麦克风同理：权限给了，程序就能开。Windows 的隐私设置里能看到哪些应用用过摄像头麦克风，指示灯亮起时要留意是不是你自己在用。</p>
+      <p>防法是权限最小化：不用的应用关掉摄像头麦克风权限；重要会议和输入密码时，留意有没有不认识的程序在运行。物理遮挡摄像头贴纸是最便宜有效的办法。</p>
+      <h2>剪贴板：复制粘贴的暗道</h2>
+      <p>剪贴板是全系统共享的：你复制密码，任何程序都能读；你复制加密货币地址，恶意软件能偷偷换成攻击者的地址，你粘贴时不细看，钱就转错了人。淘宝口令、微信复制识别，用的也是剪贴板读取——正常功能和恶意利用是同一条通道。</p>
+      <p>习惯防法：复制密码用完后，随手复制一段无关文字覆盖；粘贴钱包地址、银行卡号时，核对首尾几位；密码管理器自动填充比复制粘贴更安全，因为不经过剪贴板。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我审计时查剪贴板风险，常问客户一个问题：你复制密码之后，下一次复制是什么时候？多数人答不上来，说明密码在剪贴板里躺了很久。剪贴板不是保险箱，是公告栏。养成覆盖习惯只要一秒，能堵住一整类监听。</div>
+      <h2>动手做</h2>
+      <p>1. 设置 → 隐私 → 摄像头/麦克风，看哪些应用有权限、最近用过，不认识的关掉。<br>2. 现在复制一段文字，想一想：这段内容此刻哪些程序能读？然后复制另一段覆盖它，养成习惯。<br>3. 检查密码管理器有没有自动填充功能，有就用它代替复制粘贴密码。</p>
+      <h2>避坑</h2>
+      <p>别以为密码框显示圆点就防住了键盘记录；别复制密码后长时间不覆盖剪贴板；别粘贴钱包地址不核对就发送；别给不用的应用留摄像头麦克风权限。</p>
+      <p>相关章节：<a href="m6c7-endpoint-email.html">模块六第 7 章：终端安全</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>键盘记录记按键加窗口标题，圆点显示防不住。</li>
+          <li>截屏和摄像头是正常功能被恶意利用，靠权限最小化防。</li>
+          <li>剪贴板是全系统公告栏，复制密码后要覆盖。</li>
+          <li>自动填充比复制粘贴更安全。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="tc6-stealer.html">← 上一课</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc8-browser-extensions.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

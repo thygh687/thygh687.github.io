@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 9 课：流氓浏览器与广告软件——能力与证据分开 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 9 课：流氓浏览器与广告软件——能力与证据分开</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 9 课</div>
+      <p>Pulse、Wave、OneLaunch 这类流氓浏览器，是很多人电脑上“自己长出来”的软件。这一课用真实案例拆它：怎么进来、怎么赖着、能看到什么、不能断定什么。核心原则还是那句：<strong>能力和证据分开</strong>——它技术上能做的，和它实际被证实做的，是两回事。</p>
+      <h2>怎么进来，怎么赖着</h2>
+      <p>入口主要是捆绑安装：装免费工具时被顺带装上，选项预勾选或藏小字。装在用户目录 AppData，不需要管理员权限，不弹 UAC，你毫无察觉。住下后靠计划任务登录自启、更新程序定期修复、改默认浏览器和搜索引擎赚钱。桌面没图标、卸载列表找不到、任务管理器启动项看不到，是它的典型藏法——它走计划任务，不走启动项。</p>
+      <p>它用的是 Chromium 内核，和 Chrome、Edge 同源，真的是个能用的浏览器，有合法数字签名。这就是杀毒软件常把它标为 PUP（潜在有害程序）而不是病毒的原因：灰色地带，行为流氓，但不算明确犯罪。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="流氓浏览器的套路">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">流氓浏览器的套路</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">捆绑安装</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">AppData 无 UAC</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">计划任务自启</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">藏在任务里</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">改默认与搜索</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">赚流量钱</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">更新程序修复</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">删了又回来</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">没登录过风险低，登录过按可能泄露处理</text>
+</svg>
+<figcaption>图：Pulse、Wave 的共同手法：进来无声，赖着靠任务和更新</figcaption>
+</figure>
+      <h2>能看到什么，不能断定什么</h2>
+      <p>你在它里面浏览、搜索、登录、保存密码，它全能看到——它就是浏览器本身（第 8 课讲的扩展同理，扩展在页面里，流氓浏览器是整个页面归它）。它还能通过更新程序下发新组件，能力上限随更新变化。</p>
+      <p>但没有证据证明 Pulse 这类软件批量偷本地文件或偷 Chrome 里保存的密码。风险分级看事实：从未打开过、没登录过、没导入过数据，风险低，卸载清理即可；在里面登录过或保存过密码，按可能泄露处理，改密码加撤销会话（第 5、6 课）。不夸大、不轻视，按证据处置，这就是审计的专业度。</p>
+      <h2>清理要点</h2>
+      <p>只删浏览器本体不够：计划任务、更新程序、默认浏览器设置、搜索设置、快捷方式都要一起清，否则下次登录它又回来。清理前先只读检查、留报告，确认组件清单再动手；清理后重启验证托盘和任务是否消失，再跑 Defender 和 Malwarebytes 复核。</p>
+      <p>广告软件同理：工具栏、搜索劫持、通知弹窗，靠改设置赚钱。浏览器通知权限被不明网站拿到，是广告弹窗的主要来源，定期清理（第 8 课扩展治理一起做）。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我处理 Pulse 这类案子，先问三个问题：打开过吗？登录过吗？导入过浏览器数据吗？三个都否，清理完就结案；有任何一个是，立刻升级处置，改密码撤销会话。同样一款软件，处置完全不同，差别不在软件，在事实。审计不是贴标签，是按证据分级。</div>
+      <h2>动手做</h2>
+      <p>1. 打开任务计划程序，找不认识的、指向 AppData 的任务，记录名称和路径，先不删。<br>2. 设置 → 应用，看有没有你不认识的浏览器；再看默认浏览器是不是你选的那个。<br>3. 浏览器设置里查搜索引擎和通知权限，不明网站的通知取消掉。</p>
+      <h2>避坑</h2>
+      <p>别只删浏览器文件夹，计划任务和更新程序会把它装回来；别因为“没证据偷密码”就留着它，灰色软件的更新通道本身就是风险；别在流氓浏览器里登录任何账号试试看；别把广告弹窗当小事，通知权限被劫持说明设置已被改过。</p>
+      <p>相关章节：<a href="m6c5-malware.html">模块六第 5 章：恶意软件全家福</a>、<a href="tc8-browser-extensions.html">专题第 8 课：浏览器扩展权限</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>流氓浏览器靠捆绑进 AppData，靠计划任务和更新程序赖着。</li>
+          <li>它能看到你在它里面的一切，但批量偷文件无证据，能力与证据分开。</li>
+          <li>风险按事实分级：没打开过低，登录过按可能泄露处理。</li>
+          <li>清理要连任务、更新、默认设置一起清，重启验证。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="tc8-browser-extensions.html">← 上一课</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc10-rat-persistence.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

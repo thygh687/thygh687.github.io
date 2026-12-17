@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题：终端威胁与凭据窃取 · 网络安全手记</title>
+<meta name="description" content="恶意软件、流氓软件、浏览器扩展能窃取监听什么：原理、证据与防御，12 课专题">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="index.html">首页</a>
+      <a href="course.html" class="active">课程</a>
+      <a href="about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+      <h1>专题：终端威胁与凭据窃取 <span>12 课 + 小结</span></h1>
+      <p>软件装在电脑上，到底能窃取、监听什么？本地文件、明文文档里的密码、正在输入的登录密码、浏览器保存的密码、Cookie、剪贴板——这一专题逐个拆原理：程序的权限、浏览器密码库、窃密软件、键盘记录、浏览器扩展、流氓浏览器、远程木马、中国大厂应用的数据收集，最后落到防御体系与终端审计。能力和证据分开讲，不夸大、不轻视。</p>
+      <p>建议先学<a href="posts/m6c5-malware.html">模块六第 5 章：恶意软件全家福</a>认种类，再进本专题拆原理。动手练习只在自己电脑观察或虚拟机里做，绝不运行真实恶意软件。</p>
+      <ol class="lesson-list">
+          <li><a href="posts/tc1-program-permissions.html">专题第 1 课：程序的权限——软件以谁的身份运行</a></li>
+          <li><a href="posts/tc2-windows-privilege.html">专题第 2 课：Windows 账号、管理员、SYSTEM 与 UAC</a></li>
+          <li><a href="posts/tc3-plaintext-files.html">专题第 3 课：本地文件与明文密码——文档密码等于没锁</a></li>
+          <li><a href="posts/tc4-browser-passwords.html">专题第 4 课：浏览器保存密码的原理——数据库加 DPAPI</a></li>
+          <li><a href="posts/tc5-cookie-session.html">专题第 5 课：Cookie 与会话劫持——偷登录状态比偷密码值钱</a></li>
+          <li><a href="posts/tc6-stealer.html">专题第 6 课：窃密软件 Stealer——运行一次，几秒偷完</a></li>
+          <li><a href="posts/tc7-keylogger-clipboard.html">专题第 7 课：键盘记录、截屏与剪贴板监听</a></li>
+          <li><a href="posts/tc8-browser-extensions.html">专题第 8 课：浏览器扩展的权限——它在页面里面</a></li>
+          <li><a href="posts/tc9-rogue-browsers.html">专题第 9 课：流氓浏览器与广告软件——能力与证据分开</a></li>
+          <li><a href="posts/tc10-rat-persistence.html">专题第 10 课：远程木马与持久化——它怎么住下来</a></li>
+          <li><a href="posts/tc11-chinese-apps.html">专题第 11 课：中国大厂应用的数据收集——过度收集不等于窃密</a></li>
+          <li><a href="posts/tc12-defense-audit.html">专题第 12 课：防御体系与终端审计——把前面十一课变成习惯</a></li>
+          <li><a href="posts/tc-summary.html">专题小结：把原理变成习惯</a></li>
+      </ol>
+      <p><a href="course.html">← 回课程目录</a></p>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

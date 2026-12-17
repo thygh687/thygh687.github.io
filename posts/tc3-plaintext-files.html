@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 3 课：本地文件与明文密码——文档密码等于没锁 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 3 课：本地文件与明文密码——文档密码等于没锁</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 3 课</div>
+      <p>这一课回答最具体的问题：我把账号密码写在文档里，软件能偷走吗？答案是能，而且不需要任何破解。只要文件你能打开，以你的身份运行的程序就能读。明文密码文档对程序来说不是保险柜，是一张贴在冰箱上的纸条。</p>
+      <h2>窃密软件怎么搜文件</h2>
+      <p>窃密软件（第 6 课细讲）进门后按清单搜：桌面、文档、下载、图片文件夹，按扩展名挑 txt、doc、xls、pdf、钱包文件、密钥文件，再按文件名关键词挑“密码”“账号”“wallet”“key”。搜到就压缩打包，几秒内发走。它不需要知道你的密码写在哪，它把整片区域都搬走，回去慢慢翻。</p>
+      <p>微信电脑版的聊天文件、浏览器下载记录、云盘同步文件夹，都是同样的道理：<strong>放在本地、你能打开、程序就能读。</strong>云同步还多一层风险：本地被加密或删除，云端可能跟着同步。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="明文文件对程序敞开">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">明文文件对程序敞开</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">密码写进文档</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">明文存放</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">程序以你身份运行</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">共享权限</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">批量搜文件</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">按扩展名和关键词</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">打包发走</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">几秒完成</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">加密容器只在锁定时有效，用完立刻锁</text>
+</svg>
+<figcaption>图：明文密码不需要破解，读走即可</figcaption>
+</figure>
+      <h2>加密盘：解锁前后是两个世界</h2>
+      <p>加密容器（如 VeraCrypt 加密盘、BitLocker）没解锁时，里面是乱码，程序读到也解不开。解锁之后，它变成一个普通盘符，你能打开，程序就能读——加密只在“关着”的时候有效。</p>
+      <p>所以正确用法是：敏感文件放加密容器，用时解锁，用完立刻锁定；不要让加密盘整天挂着。勒索软件和窃密软件最喜欢整天挂着的加密盘和一直插着的移动硬盘。</p>
+      <h2>明文密码的正确归宿</h2>
+      <p>密码应该放在<strong>密码管理器</strong>里：一个主密码锁住整个库，锁定时库文件是加密的，程序偷走也打不开（前提是主密码够强）。浏览器保存密码是次选，第 4 课讲它的原理和弱点。明文文档、聊天记录、备忘录、Excel 表格，都是最差的选择——它们对任何程序敞开，还常常被同步到云端。</p>
+      <p>已经写了明文密码怎么办：先把密码逐个改掉（因为你不知道有没有被读过），再把文档删除并清空回收站，最后迁到密码管理器。顺序不能反：先删文档不改密码，等于把纸条撕了但锁没换。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我见过一家小公司，财务把网银密码写在桌面“密码.txt”里，还同步到了云盘。审计时我没碰那台电脑，只问了一句：如果今天有个窃密软件运行五秒，你觉得它会先拿什么？财务自己把文件删了。记住：文件名里带“密码”两个字，等于给小偷标了重点。</div>
+      <h2>动手做</h2>
+      <p>1. 在你的文档和桌面搜一搜：有没有写着密码、账号的文件？有的话列个清单，先别删。<br>2. 看微信电脑版聊天文件存在哪个文件夹，大小多少。想一想这些记录被偷走的后果。<br>3. 如果你用加密盘，检查它现在是锁定还是挂着。养成用完锁定的习惯。</p>
+      <h2>避坑</h2>
+      <p>别把密码文档改名伪装，窃密软件按内容和扩展名搜，改名没用；别把明文密码发微信、邮件给自己，等于多存几份；别以为删了文档就安全了，密码必须改，因为不知道有没有被读过；别让加密盘和移动硬盘整天挂着。</p>
+      <p>相关章节：<a href="m6c9-identity-sso-mfa.html">模块六第 9 章：身份认证与 MFA</a>、<a href="m6c12-physical-asset-privacy.html">模块六第 12 章：物理与隐私</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>明文密码文档对任何以你身份运行的程序敞开，不需要破解。</li>
+          <li>窃密软件按扩展名和关键词批量搜文件，压缩发走。</li>
+          <li>加密容器只在锁定时有效，解锁后和普通文件一样。</li>
+          <li>密码归宿是密码管理器；已写明文的，先改密码再删文档。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="tc2-windows-privilege.html">← 上一课</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc4-browser-passwords.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

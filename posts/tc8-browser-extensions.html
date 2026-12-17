@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 8 课：浏览器扩展的权限——它在页面里面 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 8 课：浏览器扩展的权限——它在页面里面</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 8 课</div>
+      <p>浏览器扩展装在浏览器里，活在网页内部。你输入的每个字、看到的每个页面，它都可能先看到。这一课讲扩展权限怎么分级、为什么广告拦截和密码管理器需要高权限、以及怎么治理扩展不让它变成监听器。</p>
+      <h2>扩展为什么能看输入</h2>
+      <p>扩展的本职是改页面：拦截广告要看页面请求，翻译要读页面文字，密码管理器要往密码框里填。浏览器给扩展开了接口，扩展申请权限，用户点同意。申请了“读取和更改所有网站数据”的扩展，技术上能读你在任何页面输入的内容，包括密码——它就在页面里面，HTTPS 加密在它之后才发生。</p>
+      <p>这不是漏洞，是设计。风险在于：你把这么大的权限给了谁。知名扩展被收购后变坏、山寨扩展仿冒知名扩展、扩展更新后偷偷加权限，都是真实发生过的事件。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="扩展活在页面里面">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">扩展活在页面里面</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">你输入密码</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">页面内</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">扩展先看到</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">权限决定范围</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">HTTPS 加密</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">之后才发生</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">发给网站</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">网络上安全</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">扩展数量个位数，每个都知道干什么的</text>
+</svg>
+<figcaption>图：HTTPS 防网络上的人，防不了页面里的扩展</figcaption>
+</figure>
+      <h2>权限最小化</h2>
+      <p>装扩展先看三件事：发布者是谁、用户量和评价、申请的权限和功能配不配。一个查词典的扩展要“所有网站数据加剪贴板”，就不配。能用网站版解决的，不装扩展；装了不用的，删掉而不是禁用了事。</p>
+      <p>企业环境会用策略白名单管扩展，家庭用户靠自律：扩展数量控制在个位数，每个都知道是干什么的。定期打开扩展页清点，像清点钥匙一样。</p>
+      <h2>企业策略强制扩展：劫持信号</h2>
+      <p>家庭电脑的浏览器如果出现“由企业策略安装”的扩展，删都删不掉，基本就是被流氓软件劫持了：它往注册表写企业策略，强制安装自己的扩展。我们的终端审计工具专门查这一项。</p>
+      <p>正常扩展从官方商店装、能自由删除、权限说得清。反之，来源不明、删不掉、权限过大的，按劫持处理：先查策略和计划任务，再清理。</p>
+      <h2>权限逐项看：每个词是什么意思</h2>
+      <p>扩展申请的权限都写在清单里，逐项翻译成人话：<strong>tabs</strong> 能看你打开了哪些标签页的标题和网址；<strong>history</strong> 能读全部浏览历史；<strong>cookies</strong> 能读网站的 Cookie，包括登录令牌（第 5 课的通行证）；<strong>webRequest</strong> 能看和改网络请求，广告拦截靠它，劫持搜索也靠它；<strong>scripting</strong> 能往页面里注入脚本，改页面内容；<strong>&lt;all_urls&gt;</strong> 是范围开关，意思是以上能力对所有网站生效；<strong>clipboard</strong> 读写剪贴板（第 7 课的公告栏）；<strong>nativeMessaging</strong> 能和电脑上的本地程序通信，等于扩展的手伸出了浏览器，权限最高一档，普通扩展几乎不需要。</p>
+      <p>判断标准还是配不配：广告拦截要 webRequest 加 all_urls，配；密码管理器要 scripting 填密码，配；一个天气扩展要 cookies、history、nativeMessaging，不配，直接删。</p>
+      <h2>内容脚本与后台脚本：它怎么动手</h2>
+      <p>扩展有两部分。<strong>内容脚本</strong>注入到你打开的页面里，能读页面 DOM（页面结构）和输入框内容：你打的密码、看到的余额、聊天记录，它都能读；也能改页面：注入广告、把下载按钮换成假的、把页面上显示的钱包地址换成攻击者的，你复制粘贴就中招（第 7 课剪贴板替换的页面版）。<strong>后台脚本</strong>在浏览器后台常驻，监听标签页、请求和 Cookie 变化，把收集到的数据打包回传。内容脚本负责在页面里看，后台脚本负责汇总发送，分工和窃密软件一模一样（第 6 课）。</p>
+      <p>偷 Cookie 和令牌是扩展作恶的重灾区：有 cookies 权限加 all_urls，它能把各网站登录令牌整批拿走，会话劫持不用等窃密软件进门。所以 cookies 权限只给真正需要的扩展。</p>
+      <h2>商店审核、被收购、侧载与仿冒</h2>
+      <p>官方商店有审核，但审核是抽查不是担保：扩展上架时干净，积累用户后被收购、换主人、更新加恶意代码，是真实发生过的链条。更新时权限扩大，浏览器会提示，那个提示要认真看：一个老扩展突然要 cookies 权限，就是信号。</p>
+      <p><strong>侧载</strong>是绕过商店直接装扩展文件，流氓软件常用这招；<strong>企业策略强制安装</strong>更进一步，删都删不掉（上一节讲过）。<strong>假扩展仿冒</strong>靠名字和图标像知名扩展，发布者却不同。防法：只从官方商店装、认准发布者、看用户量、更新扩权时停一停。</p>
+      <h2>审计自己的扩展清单</h2>
+      <p>动手做里让你打开 chrome://extensions 逐个看权限详情，就是一次完整审计：记录每个扩展的名字、发布者、权限、来源（商店还是侧载还是策略）。说不清用途的删，权限不配的删，来源不明的删。剩下的应该是个位数，每个你都能一句话说清它干什么。这份清单留档，下次对比新出现的扩展。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我审计浏览器，第一件事是数扩展。见过一台电脑装了三十多个扩展，半数主人不认识，还有两个是同一功能的山寨版。我说这相当于把家门钥匙复印了三十把发出去，还不知道发给了谁。扩展治理没有技术含量，全是习惯：少装、认准发布者、定期清点。</div>
+      <h2>动手做</h2>
+      <p>1. 打开 chrome://extensions（Edge 是 edge://extensions），逐个点开权限详情并记录：名字、发布者、权限、来源。数一数装了几个，逐个说出它干什么。说不出的，删掉。<br>2. 点开每个扩展的权限详情，看有没有“所有网站数据”，想一想它的功能配不配。<br>3. 看有没有“由企业策略安装”或删不掉的扩展，有的话截图记录，按劫持处理。</p>
+      <h2>避坑</h2>
+      <p>别装山寨扩展，认准发布者和官方商店；别给小功能扩展大权限；别留着不用的扩展，禁用不等于删除；别在家庭电脑容忍删不掉的扩展。</p>
+      <p>相关章节：<a href="m6c7-endpoint-email.html">模块六第 7 章：终端安全</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>扩展活在页面里面，输入内容它先看到，HTTPS 在之后。</li>
+          <li>权限要和功能配，数量控制在个位数，定期清点。</li>
+          <li>删不掉的企业策略扩展是劫持信号。</li>
+          <li>少装、认准发布者、定期清点，是扩展治理的全部。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="tc7-keylogger-clipboard.html">← 上一课</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc9-rogue-browsers.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

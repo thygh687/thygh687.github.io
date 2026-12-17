@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 10 课：远程木马与持久化——它怎么住下来 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 10 课：远程木马与持久化——它怎么住下来</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 10 课</div>
+      <p>远程木马（RAT）是长期监听的代表：住进电脑，远程看屏、记键盘、翻文件、开摄像头。这一课讲它靠什么“住下来”——持久化机制。理解持久化，你就理解了终端审计为什么要查计划任务、服务、启动项、策略和 COM 注册。</p>
+      <h2>持久化：重启后还在</h2>
+      <p>恶意软件最怕重启后消失，所以要找一个“每次开机/登录自动运行”的位置，这叫<strong>持久化</strong>。常见位置：注册表 Run 启动项、启动文件夹、计划任务、系统服务、浏览器扩展和企业策略、COM 注册、WMI 事件订阅、快捷方式劫持。流氓浏览器用计划任务（第 9 课），远程木马常用服务和启动项，高级一点的用 WMI 和策略。</p>
+      <p>审计查的就是这些位置：每个自启项都要能回答“谁装的、指向哪个文件、签名是谁”。答不上来的，就是线索。我们的终端审计工具把这些位置逐个扫，就是这个道理。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="持久化：住下来的位置">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">持久化：住下来的位置</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">计划任务</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">登录自启</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">服务与启动项</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">开机自启</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">策略与扩展</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">浏览器内常驻</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">COM 与 WMI</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">隐蔽位置</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">答不上来的自启项，就是审计线索</text>
+</svg>
+<figcaption>图：每个自启项都要能回答：谁装的、指向哪、签名是谁</figcaption>
+</figure>
+      <h2>远程控制能做什么</h2>
+      <p>住下之后，攻击者通过网络发指令：看屏幕、记键盘、开摄像头麦克风、浏览和下载文件、运行命令、再装其他恶意软件。等于有人坐在你电脑前，只是你看不见。正常远程控制软件（AnyDesk、TeamViewer）能力相同，区别在谁装的、谁在控制——所以审计里它们列在“程序”类，由用户确认，不直接定罪。</p>
+      <p>摄像头指示灯、风扇无故狂转、鼠标自己动，是晚期迹象；早期往往什么感觉都没有。靠感觉发现远程木马不现实，靠审计清单和杀毒软件行为监控。</p>
+      <h2>清除的难点</h2>
+      <p>远程木马常有多个组件互相守护：删一个，另一个把它装回来；还有更新通道换新版本。所以清理要先摸清全部持久化点，一次清干净，重启验证，再全盘扫描。确认被远程控制过，处置按窃密升级：改密码、撤销会话、检查银行和邮箱的登录记录。</p>
+      <p>防线在入口：远程木马多靠钓鱼附件、破解软件、假更新进来。入口守住，持久化无从谈起；入口失守，审计清单是最后防线。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我做终端审计，持久化清单是必查项。经验是：正常软件的自启项，名称、路径、签名三者一致；恶意软件的自启项，总有一处对不上——名字仿冒系统程序、路径在临时目录、签名缺失或对不上发布者。审计就是找“对不上”的地方，这比背病毒名单管用。</div>
+      <h2>动手做</h2>
+      <p>1. 任务管理器 → 启动，逐个看自启程序，认不出的记录名称。<br>2. 打开任务计划程序，找指向 AppData、Temp、下载目录的任务。<br>3. 用终端审计工具跑一遍，看报告里计划任务、服务、启动项几类有没有你不认识的。</p>
+      <h2>避坑</h2>
+      <p>别只删一个文件就宣布清理完成，守护组件会装回来；别把正常远程控制软件和木马混为一谈，看谁装的谁在控制；别靠“电脑没异常”判断没被控制，早期远程木马毫无感觉；别在确认被控制后只杀毒不改密码。</p>
+      <p>相关章节：<a href="m6c7-endpoint-email.html">模块六第 7 章：终端安全</a>、<a href="m6c3-threat-actors-attack.html">模块六第 3 章：威胁行为者与 ATT&CK</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>持久化是恶意软件重启后还在的机制：任务、服务、启动项、策略、COM、WMI。</li>
+          <li>远程木马等于有人坐在你电脑前，能力与正常远程软件相同，区别在谁控制。</li>
+          <li>审计找名称、路径、签名对不上的自启项。</li>
+          <li>清理要一次清全部持久化点，重启验证，密码按泄露处理。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="tc9-rogue-browsers.html">← 上一课</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc11-chinese-apps.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

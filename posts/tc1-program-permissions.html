@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 1 课：程序的权限——软件以谁的身份运行 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 1 课：程序的权限——软件以谁的身份运行</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 1 课</div>
+      <p>很多人问：一个软件装到电脑上，它能偷看我的文件吗？能记录我输入的密码吗？这一课先给一个总答案，后面十一课再逐个拆开讲。<strong>软件在谁的账号下运行，就继承谁的权限。</strong>你登录 Windows 后双击运行一个程序，它默认就能读你能读的文件、看你屏幕上的内容、记录你的输入。正常软件和恶意软件的差别，不在“能不能”，在“做不做、明着做还是偷偷做”。</p>
+      <p>把电脑想成一栋房子：你登录账号，等于拿到这套房子的钥匙。你请进门的每一个程序，都共享你这把钥匙。装修工（正常软件）只进他该进的房间；小偷（恶意软件）拿着同样的钥匙翻遍所有抽屉。门锁没有坏，问题出在钥匙给了谁。</p>
+      <h2>权限是怎么来的：进程继承账号</h2>
+      <p>Windows 里每个运行中的程序叫一个<strong>进程</strong>。进程启动时，系统给它一张“身份牌”（访问令牌），写明它属于哪个用户、有什么权限。之后它读文件、连网络、开摄像头，系统都按这张身份牌放行。普通用户双击的程序，身份牌就是普通用户；右键“以管理员身份运行”，身份牌升级；系统服务用的是 SYSTEM，权限最高。</p>
+      <p>为什么这样设计？因为软件要替你干活：浏览器要读你的下载文件夹，办公软件要打开你的文档，备份工具要读全部文件。如果每个程序都要单独申请每一份文件，电脑根本没法用。代价是：<strong>你运行的任何程序，默认都能碰你能碰的一切。</strong>这就是终端安全的地基——运行什么，比装什么更重要。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="一把钥匙，共享给所有程序">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">一把钥匙，共享给所有程序</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">你登录账号</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">拿到钥匙</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">双击运行程序</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">共享钥匙</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">正常软件</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">只进该进的房间</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">恶意软件</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">翻遍所有抽屉</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">运行什么，比装什么更重要</text>
+</svg>
+<figcaption>图：程序继承运行它的账号权限；差别在行为，不在能力</figcaption>
+</figure>
+      <h2>正常、流氓、恶意：差别在行为不在能力</h2>
+      <p><strong>正常软件</strong>技术上权限一样大，但只用它需要的部分：有签名、有厂商、行为写在隐私政策里、卸载干净。你信任的不是它的能力上限，而是它的行为约束。</p>
+      <p><strong>流氓软件/广告软件</strong>（流氓浏览器、假清理工具）主要赚广告和流量：改主页、改搜索、弹窗、后台常驻。它们技术上也能读文件，但通常不批量偷，怕被杀毒软件定性为病毒。</p>
+      <p><strong>恶意软件</strong>（窃密、远程木马、勒索）就是冲着数据来的：偷文件、记键盘、加密要钱。判断一款软件属于哪类，看证据：它实际做了什么、偷偷做了什么、卸载后留下了什么，而不是只看它“理论上能做什么”。能力和证据要分开，这是安全审计的第一课。</p>
+      <h2>什么时候权限会被放大</h2>
+      <p>三种情况权限会变大：第一，你点了 UAC 弹窗的“是”，程序升到管理员；第二，程序被装成系统服务或计划任务，开机以 SYSTEM 身份运行；第三，程序利用漏洞提权，不经你同意自己升级。后面第 2 课专门讲这三级权限的上限。</p>
+      <p>反过来，权限也能被关小：浏览器沙盒把网页关在小房间里，手机应用要逐项申请权限，虚拟机把整个系统隔开。防御的本质，就是<strong>让不可信的程序拿到尽可能小的钥匙</strong>。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我做终端审计时最常说的一句话是：先别问这软件是不是病毒，先问它以谁的身份在运行、它实际碰了什么。见过太多人把明文密码文档放在桌面，然后问杀毒软件为什么没拦住——杀毒软件拦的是已知坏人，拦不住你亲手请进门、拿着你钥匙的程序。权限意识，比杀毒软件先一步。</div>
+      <h2>动手做</h2>
+      <p>1. 打开任务管理器 → 详细信息，找几个你认识的程序，看“用户”列：是不是你的账号名？再找几个系统进程，用户是 SYSTEM 或 LOCAL SERVICE。记下区别。<br>2. 右键一个普通程序，选“以管理员身份运行”，看 UAC 弹窗写了什么发布者。先别点是，点否，体会一下这道门。<br>3. 想一想你电脑上常驻的程序：输入法、云盘、聊天软件。它们各拿着你的钥匙，分别在替你干什么？有没有你不认识的？</p>
+      <h2>避坑</h2>
+      <p>别以为“没装”就等于“没运行”：便携版、解压即用的程序一样拿钥匙；别以为杀毒软件没报警就等于软件只做了它说的事：没报警只说明没匹配已知坏行为；别把权限问题想成非黑即白：同一款远程控制软件，你用是工具，诈骗犯用是作案工具，判断要看谁在用、怎么装进来的。</p>
+      <p>相关章节：<a href="m6c5-malware.html">模块六第 5 章：恶意软件全家福</a>、<a href="m6c7-endpoint-email.html">模块六第 7 章：终端安全</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>软件在谁的账号下运行，就继承谁的权限；你能读的文件，它默认都能读。</li>
+          <li>正常、流氓、恶意软件的差别在行为和证据，不在能力上限。</li>
+          <li>UAC、系统服务、漏洞提权会放大权限；沙盒和虚拟机能关小权限。</li>
+          <li>防御本质：让不可信程序拿到尽可能小的钥匙。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="../endpoint-threat-course.html">← 专题目录</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc2-windows-privilege.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

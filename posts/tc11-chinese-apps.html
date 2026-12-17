@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 11 课：中国大厂应用的数据收集——过度收集不等于窃密 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 11 课：中国大厂应用的数据收集——过度收集不等于窃密</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 11 课</div>
+      <p>网上常说淘宝、微信、抖音、360 是“随身监听器”。这一课用审计的方法拆：它们分别收集什么、技术上能碰什么、没有证据做什么。结论先说：<strong>主要问题是过度收集和数据管辖，不是偷你浏览器密码。</strong>把过度收集说成窃密，是不专业的；把过度收集说成没事，也是不专业的。</p>
+      <h2>逐个看：收集什么</h2>
+      <p><strong>微信</strong>：聊天、文件、朋友圈、支付、小程序数据在腾讯服务器，内容不是端到端加密，依法可调取。电脑版聊天文件明文存在本地，成为窃密软件的目标——它本身不是小偷，但把贵重物品放在门口。</p>
+      <p><strong>淘宝/支付宝</strong>：购物、支付、实名、地址、位置、设备指纹和风控数据。淘宝口令靠读剪贴板实现，你复制了什么它打开就知道（第 7 课剪贴板通道）。</p>
+      <p><strong>抖音</strong>：观看、停留、搜索、位置、通讯录推荐，画像精度最高，因为推荐算法靠它。相机、麦克风、相册权限给了就能用。</p>
+      <p><strong>360</strong>：杀毒软件装驱动进内核，扫描所有文件、监控所有程序，技术上能看到一切——这是杀毒软件的工作方式，Defender 也一样。区别在信任：360 有捆绑、弹窗、推广的历史，云查杀上传文件哈希甚至样本。问题不是能不能，是信不信它只做杀毒。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="过度收集与窃密的区别">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">过度收集与窃密的区别</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">应用内收集</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">画像与广告</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">剪贴板口令</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">正常功能通道</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">电脑版权限大</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">无沙盒隔离</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">窃密无证据</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">不下无据结论</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">既不恐慌，也不当没事，按证据判断</text>
+</svg>
+<figcaption>图：主要问题是过度收集和数据管辖，不是偷浏览器密码</figcaption>
+</figure>
+      <h2>技术上能碰什么，没有证据做什么</h2>
+      <p>电脑版应用以你的身份运行，技术上能读你的文件（第 1 课）。但没有公开证据证明淘宝、微信、抖音批量偷本地文档或浏览器保存密码；真这么做，会被杀毒软件定性、被安全研究曝光，代价远大于收益。它们赚钱靠的是应用内数据和广告画像，不需要偷。</p>
+      <p>手机和电脑差别大：手机有沙盒，应用碰不到别的应用数据，权限逐项申请；Windows 没有这种隔离，电脑版权限大得多。所以能用网页版或手机版，就不用电脑版；电脑版微信的本地记录要当敏感文件保护。</p>
+      <h2>数据管辖与你的选择</h2>
+      <p>这些应用的数据主要存在中国服务器，受中国法律管辖，实名制下账号与真实身份绑定。这是事实陈述，不是阴谋论：你用不用、用多少、给什么权限，是基于事实的选择。</p>
+      <p>务实做法：权限只给必要的，位置、通讯录、相册能关就关；剪贴板复制密码后覆盖；360 不用，Defender 够了；重要工作和生活账号与这些应用隔离，浏览器分开配置文件。既不恐慌，也不当没事。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>客户问我中国软件是不是监听器，我从不直接答是或不是。我带他看三件事：权限清单给了什么、数据存在哪、本地留了什么文件。看完他自己有判断。安全专业人士的价值不是站队，是把“听说”变成“证据”：能证实的说满，不能证实的不说。</div>
+      <h2>动手做</h2>
+      <p>1. 手机上逐个看淘宝、微信、抖音的权限：位置、通讯录、相册、麦克风，不必要的关掉。<br>2. 电脑上看微信聊天文件目录在哪、多大，想一想它被窃密软件拿走的后果。<br>3. 如果装了 360，确认 Defender 是否被它顶替；考虑卸载 360，只用 Defender。</p>
+      <h2>避坑</h2>
+      <p>别把过度收集直接说成窃密，没有证据的结论站不住；别因为是大厂就把所有权限都给；别用电脑版处理敏感文件还开着微信电脑版；别装两个杀毒软件互相打架。</p>
+      <p>相关章节：<a href="m6c12-physical-asset-privacy.html">模块六第 12 章：物理与隐私</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>淘宝微信抖音主要问题是过度收集和数据管辖，不是偷浏览器密码。</li>
+          <li>360 权限最高，问题在信任，不在能力。</li>
+          <li>手机有沙盒，Windows 电脑版权限大得多，能用网页版不用电脑版。</li>
+          <li>本地聊天记录是窃密目标，要当敏感文件保护。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="tc10-rat-persistence.html">← 上一课</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc12-defense-audit.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 6 课：窃密软件 Stealer——运行一次，几秒偷完 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 6 课：窃密软件 Stealer——运行一次，几秒偷完</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 6 课</div>
+      <p>窃密软件是现在最常见的偷密码方式。它的特点是不常驻、不破坏：运行一次，几秒钟偷完就走，杀毒软件事后查到它，数据已经发出去了。这一课拆它的完整流程和目标清单，让你知道一次“就运行了个小工具”到底丢了什么。</p>
+      <h2>五秒流程</h2>
+      <p>第一步，收集：浏览器密码库、Cookie、自动填充、历史记录，聊天软件令牌，加密货币钱包，桌面和文档里的文件，系统信息，截屏一张。第二步，打包：压缩成一个包。第三步，发送：通过网络发到攻击者控制的服务器或聊天频道。第四步，自删：删掉自己，假装没来过。</p>
+      <p>整个过程不需要管理员权限，不需要你再点任何东西。你看到的可能只是“程序没反应”或闪退一下。等杀毒软件报警隔离，包已经在路上了——这就是为什么窃密软件的事后清理重点不是删文件，而是<strong>改密码、撤销会话</strong>。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="窃密软件的五秒">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">窃密软件的五秒</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">运行一次</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">破解工具等入口</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">批量收集</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">密码 Cookie 文件</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">打包发送</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">发到攻击者服务器</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">自删消失</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">假装没来过</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">在干净设备上改密码，别在中招电脑上改</text>
+</svg>
+<figcaption>图：不常驻、不破坏，偷完就走；事后重点是改密码撤销会话</figcaption>
+</figure>
+      <h2>目标清单</h2>
+      <p>浏览器全家桶：Chrome、Edge、Firefox 及各种套壳浏览器的密码、Cookie、信用卡自动填充。聊天与社交：Telegram、Discord 的登录令牌。钱：加密货币钱包文件和浏览器钱包扩展。文件：桌面、文档里按关键词挑的文档。系统：电脑名、用户名、IP、硬件信息，用来给偷来的数据标价分类。</p>
+      <p>偷来的数据在黑市按“日志”打包出售，一份几美元到几十美元。买家拿 Cookie 直接登你的账号，拿密码去撞其他网站（你重复用的密码全线失守）。这就是为什么一个网站泄露、多个账号遭殃：撞库。</p>
+      <h2>入口和防御</h2>
+      <p>入口还是老三样：破解软件、游戏外挂、假更新、钓鱼附件、“免费工具”。防御也对应：软件只从官网下，破解版等于把钥匙交给陌生人；密码不重复，撞库撞不穿；重要账号开双重验证并保护会话；Defender 潜在有害应用防护打开。</p>
+      <p>怀疑中了窃密软件，处置顺序：断网、从另一台干净设备改邮箱密码并退出所有设备、再改银行和工作账号、最后重装或深度清理本机。顺序反了，在被偷的电脑上改新密码，新密码可能被再偷一次。</p>
+      <p>还有一条常被忽略的窃密通道：<strong>恶意浏览器扩展</strong>。它不用进你的电脑文件系统，就在浏览器里，靠 cookies 和页面权限偷令牌、读输入（第 8 课细讲）。审计时扩展清单和文件清单要一起看。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>审计里最难跟客户解释的是：杀毒软件已经把病毒删了，为什么还要改所有密码？因为窃密软件的活在运行那五秒就干完了，删除它只是删了作案工具，赃物已经寄出去了。我通常打比方：小偷进屋拍了你所有证件的照片，你把小偷赶走，照片还在他手机里。换锁（改密码）和作废旧证件（撤销会话）才是正事。</div>
+      <h2>动手做</h2>
+      <p>1. 列一下你浏览器保存密码的网站数、聊天软件登录状态、钱包类应用——这就是一份窃密软件的目标清单，看完你就知道损失面。<br>2. 检查有没有重复使用的密码，至少邮箱、银行、工作三处必须各不相同。<br>3. 记住处置顺序并写下来：断网、干净设备改邮箱、退出所有设备、改其他重要账号、清理本机。</p>
+      <h2>避坑</h2>
+      <p>别以为杀毒软件删了病毒就没事了，数据可能已经发走；别在中招电脑上改新密码；别用破解、外挂、免费工具，它们是窃密软件最常见的外衣；别所有网站同一个密码，撞库一撞全穿。</p>
+      <p>相关章节：<a href="m6c5-malware.html">模块六第 5 章：恶意软件全家福</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>窃密软件运行一次几秒偷完：收集、打包、发送、自删。</li>
+          <li>目标：浏览器密码与 Cookie、聊天令牌、钱包、文件、系统信息。</li>
+          <li>事后重点是改密码和撤销会话，不是只删文件。</li>
+          <li>处置顺序：断网、干净设备改邮箱、退出所有设备、再清理本机。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="tc5-cookie-session.html">← 上一课</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc7-keylogger-clipboard.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

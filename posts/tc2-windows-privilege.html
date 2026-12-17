@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 2 课：Windows 账号、管理员、SYSTEM 与 UAC · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 2 课：Windows 账号、管理员、SYSTEM 与 UAC</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 2 课</div>
+      <p>上一课说程序共享你的钥匙。这一课把钥匙分级：普通用户、管理员、SYSTEM，三级权限各自能碰到什么上限。理解了这三级，你就明白为什么 UAC 弹窗那一下“是”那么重要，也明白为什么日常用普通账号、管理员账号单独放，是企业安全的基本动作。</p>
+      <h2>三级权限的上限</h2>
+      <p><strong>普通用户</strong>：读自己的文件、改自己的设置、装用户目录软件（AppData）。碰不到其他用户的桌面、改不了系统文件、装不了驱动。听起来受限，但偷你的浏览器密码、记你的键盘、加密你的文档，普通权限全够了——这正是窃密软件不需要管理员的原因。</p>
+      <p><strong>管理员</strong>：读所有用户的文件、改系统设置、装服务和驱动、关杀毒软件、抓系统内存里的登录凭据。管理员权限等于整栋楼的总钥匙。</p>
+      <p><strong>SYSTEM</strong>：操作系统自己的身份，比管理员还高，杀毒软件、系统服务用它运行。攻击者拿到 SYSTEM，基本等于接管整台机器，只剩固件和硬件层面的防线。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三级权限，层层放大">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">三级权限，层层放大</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">普通用户</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">自己的文件</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">管理员</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">整台电脑</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">SYSTEM</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">系统本身</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">UAC 弹窗</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">升级的门</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">点“是”之前，看发布者、程序名、时机</text>
+</svg>
+<figcaption>图：权限越高，能碰的东西越多；UAC 是普通到管理员的门</figcaption>
+</figure>
+      <h2>UAC：那道确认门</h2>
+      <p>UAC（用户账户控制）是 Windows 的确认门：程序要升到管理员时，屏幕变暗，弹出“是否允许此应用对你的设备进行更改”。这道门防的不是病毒本身，而是<strong>防程序背着你自己升级</strong>。你点了“是”，等于亲手把总钥匙递过去。</p>
+      <p>看 UAC 弹窗要看三件事：发布者是谁（有没有签名）、程序名你认不认识、这个时机对不对（你刚双击了安装包，还是什么都没做它自己弹出来）。自己弹出来的、发布者未知的，一律点否。很多捆绑安装就是靠你顺手点“是”完成的。</p>
+      <h2>为什么企业要分账号</h2>
+      <p>企业电脑通常这样配：日常办公用普通账号，装软件、改设置时才用管理员账号输密码。好处是：钓鱼邮件里的木马以普通身份运行，碰不到系统层，扩散和破坏都被关在小房间里；攻击者想提权，还得再攻破一道。</p>
+      <p>家庭电脑多数人只有一个管理员账号，UAC 是唯一的门。更稳妥的做法：新建一个普通账号日常使用，管理员账号设强密码只在装软件时用。麻烦一点，但把大多数恶意软件的上限压在普通级。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我给客户做加固，第一件事就是把日常账号降为普通用户。有人嫌麻烦，我就问他：你家大门钥匙和保险柜钥匙是同一把吗？日常进出用大门钥匙，保险柜钥匙单独放。电脑也一样。UAC 弹窗不是打扰，是保险柜在问你：确定要开吗？</div>
+      <h2>动手做</h2>
+      <p>1. 设置 → 账户，看你的账号类型是管理员还是标准用户。<br>2. 任务管理器 → 详细信息，找一个 SYSTEM 用户的进程，右键“打开文件位置”，看看它在系统目录里。<br>3. 想一想最近一次 UAC 弹窗：是什么程序、你点了什么？如果记不清，下次弹窗先停三秒看发布者。</p>
+      <h2>避坑</h2>
+      <p>别为了省事把 UAC 调到最低或关闭，那等于拆掉保险柜门；别用管理员账号日常上网办公，木马的上限直接拉满；别以为普通权限就绝对安全，偷密码、加密文档普通权限全够，普通账号是减损不是免死。</p>
+      <p>相关章节：<a href="m6c10-access-control-pam.html">模块六第 10 章：访问控制与特权账号</a>、<a href="m6c13-hardening-baseline.html">模块六第 13 章：加固基线</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>普通用户够偷你的数据，管理员够接管整机，SYSTEM 是系统本身。</li>
+          <li>UAC 防的是程序背着你升级；点“是”等于亲手递总钥匙。</li>
+          <li>看弹窗三件事：发布者、程序名、时机。</li>
+          <li>日常普通账号、管理员单独放，是企业和家庭都适用的基本动作。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="tc1-program-permissions.html">← 上一课</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc3-plaintext-files.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>

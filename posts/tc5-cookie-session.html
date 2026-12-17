@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专题第 5 课：Cookie 与会话劫持——偷登录状态比偷密码值钱 · 网络安全手记</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="site">
+    <div class="name"><a href="../index.html">网络安全手记</a></div>
+    <div class="desc">记录一个初学者成为网络安全工程师的日常。</div>
+    <nav>
+      <a href="../index.html">首页</a>
+      <a href="../course.html">课程</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+
+  <main>
+    <article>
+
+      <h1>专题第 5 课：Cookie 与会话劫持——偷登录状态比偷密码值钱</h1>
+      <div class="meta"><span class="tag">网络安全专题</span>2026-12-17 · 终端威胁与凭据窃取 · 第 5 课</div>
+      <p>你登录网站后，浏览器记住了你，下次打开不用再输密码。记住你的不是密码，是一张“通行证”——Cookie 里的会话令牌。这一课讲为什么攻击者越来越爱偷通行证而不是密码，以及双重验证为什么挡不住这一招。</p>
+      <h2>会话令牌是什么</h2>
+      <p>登录成功后，网站发给浏览器一串随机令牌，存在 Cookie 里。之后每次请求，浏览器自动带上令牌，网站认令牌不认人：谁出示令牌，谁就是你。令牌有效期从几小时到几周不等，“记住我”勾上，有效期更长。</p>
+      <p>这和酒店房卡一个道理：前台核对身份证（密码加验证码）后发房卡，之后进门只刷房卡。房卡被偷，贼不用知道你的身份证号，直接刷卡进门。</p>
+<figure class="diagram">
+<svg viewBox="0 0 560 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="偷房卡，不用偷身份证">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#1a1a2e"/></marker></defs>
+<text x="280" y="28" text-anchor="middle" font-size="14" fill="#1a1a2e">偷房卡，不用偷身份证</text>
+<rect x="20" y="55" width="118" height="62" rx="8" fill="#eff6ff" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="79" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">输入密码加验证码</text>
+<text x="79" y="102" text-anchor="middle" font-size="11" fill="#666">前台核对</text>
+<line x1="138" y1="86" x2="154" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="154" y="55" width="118" height="62" rx="8" fill="#fefce8" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="213" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">网站发令牌</text>
+<text x="213" y="102" text-anchor="middle" font-size="11" fill="#666">Cookie 通行证</text>
+<line x1="272" y1="86" x2="288" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="288" y="55" width="118" height="62" rx="8" fill="#fef2f2" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="347" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">令牌被偷</text>
+<text x="347" y="102" text-anchor="middle" font-size="11" fill="#666">窃密软件打包</text>
+<line x1="406" y1="86" x2="422" y2="86" stroke="#1a1a2e" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="422" y="55" width="118" height="62" rx="8" fill="#f0fdf4" stroke="#1a1a2e" stroke-width="1.5"/>
+<text x="481" y="82" text-anchor="middle" font-size="13" fill="#1a1a2e">直接进门</text>
+<text x="481" y="102" text-anchor="middle" font-size="11" fill="#666">不用密码不用码</text>
+<text x="280" y="165" text-anchor="middle" font-size="13" fill="#1a1a2e">怀疑被偷：改密码加退出所有设备</text>
+</svg>
+<figcaption>图：会话劫持绕过密码和双重验证，偷的是已登录状态</figcaption>
+</figure>
+      <h2>会话劫持怎么发生</h2>
+      <p>窃密软件偷浏览器数据库时，密码和 Cookie 一起拿。攻击者把 Cookie 导入自己的浏览器，打开网站就是你的登录状态：不用密码、不用验证码、不用你的手机。这就是<strong>会话劫持</strong>。</p>
+      <p>双重验证（MFA）防的是“拿密码登录”这一步，防不了“拿已登录的通行证”。这不是 MFA 没用，而是防线位置不同：MFA 守大门，会话劫持是偷房卡。两个都要防：MFA 照开，同时保护好终端，别让通行证被偷。</p>
+      <h2>被偷了怎么办</h2>
+      <p>怀疑会话被偷，改密码还不够，要在网站设置里“退出所有设备”或“撤销所有会话”，让旧令牌失效。邮箱、银行、工作账号优先处理。很多网站改密码时会自动撤销其他会话，但不是全部，手动确认一遍。</p>
+      <p>日常习惯：重要网站不用时退出登录；“记住我”只在自己的主力设备勾；公共电脑绝不登录重要账号。通行证有效期越短、存放设备越少，被偷的损失越小。</p>
+      <div class="teacher-note"><strong>老师经验：</strong>我处理过一起邮箱被盗：用户开了双重验证，密码也没泄露，攻击者还是进去了。查下来是他下载的破解软件带窃密功能，Cookie 被打包带走。用户问我双重验证是不是没用。我说有用，它挡住了拿密码硬闯的人；但这次贼偷的是房卡。防线要分层，没有一层能单独保平安。</div>
+      <h2>动手做</h2>
+      <p>1. 打开你邮箱的安全设置，找“登录活动”或“设备”页面，看有哪些设备登录着，有没有不认识的。<br>2. 找“退出所有设备”选项的位置，知道它在哪，出事时不用现找。<br>3. 检查浏览器里“记住我”的重要网站有几个，不常用的退出登录。</p>
+      <h2>避坑</h2>
+      <p>别以为开了双重验证就万事大吉，通行证被偷照样进门；别在公共电脑勾“记住我”；别只改密码不撤销会话，旧令牌可能还有效；别把 Cookie 当无害小文件，它就是你的登录身份。</p>
+      <p>相关章节：<a href="m6c9-identity-sso-mfa.html">模块六第 9 章：身份认证与 MFA</a>。</p>
+      <div class="summary-box"><strong>本课小结</strong>
+        <ul>
+          <li>会话令牌是登录通行证，网站认令牌不认人。</li>
+          <li>会话劫持偷通行证，绕过密码和双重验证。</li>
+          <li>MFA 守大门，会话保护防偷房卡，两层都要。</li>
+          <li>怀疑被偷：改密码、退出所有设备、撤销会话。</li>
+        </ul>
+      </div>
+      <div class="lesson-nav">
+        <a href="tc4-browser-passwords.html">← 上一课</a>
+        <a href="../endpoint-threat-course.html">专题目录</a>
+        <a href="tc6-stealer.html">下一课 →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site">网络安全手记 · 2026</footer>
+</div>
+</body>
+</html>
